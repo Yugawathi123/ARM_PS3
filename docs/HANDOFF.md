@@ -38,7 +38,7 @@ Stale copies, safe for you to delete once you're happy:
 files: `ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}` and `artifacts/android/feed.bloom`,
 ~2.8 MB). They stay in .gitignore but are committed with `git add -f` (tracked files are not affected by
 .gitignore); after retraining, re-add them the same way. Dry-run on a clean CPU-only checkout: all pass. No secrets needed.
-User decisions (2026-12-04): commit the model files, repo `Yugawathi123/ARM-PS3` is public, push `restructure-v2`.
+User decisions (2026-12-04): commit the model files, repo `Yugawathi123/ARM_PS3` is public (re-created 2026-12-15 as ARM_PS3 to clear a stale contributor cache), push `restructure-v2`.
 
 ## Your to-dos
 1. **Add real messages** (most important; the acceptance metrics can't be measured on Indian SMS without them).
