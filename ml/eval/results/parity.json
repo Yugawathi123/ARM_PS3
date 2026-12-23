@@ -17,5 +17,14 @@
     "pass": true,
     "pte": "url_v2.pte"
   },
+  "dga_v1": {
+    "n": 200,
+    "max_logit_diff": 9.5367431640625e-06,
+    "max_prob_diff": 2.83765145936421e-07,
+    "max_attr_diff": 7.191300392150879e-05,
+    "mean_logit_diff": 1.8009543418884277e-06,
+    "pass": true,
+    "pte": "dga_v1.pte"
+  },
   "runtime": "ExecuTorch 1.4.0 Python runtime, XNNPACK, x86-64 (WSL). Not yet on the phone (no adb device)."
 }

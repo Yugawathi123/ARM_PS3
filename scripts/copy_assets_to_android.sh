@@ -10,11 +10,12 @@ APP=android/app/src/main/assets
 TESTDIR=android/android-assets            # read by EngineParityTest (app/../android-assets)
 SHIP=(engine_v2.json psl_v2.txt allowlist_v2.txt confusables_v2.tsv scripts_v2.tsv feed.bloom
       message_v2.json message_v2.pte url_v2.json url_v2.pte llm_config.json
-      net_v1.json flow_v1.json flow_v1.pte net_demo.pcap)           # network checker (ml/network_model/export*.py)
+      net_v1.json flow_v1.json flow_v1.pte net_demo.pcap            # network checker (ml/network_model/export*.py)
+      dga_v1.json dga_v1.pte)                                      # DNS Guard DGA model (ml/dga_model/train.py)
 GOLD=(url_parse_goldens.json engine_v2_goldens.json llm_fixtures.json
       net_goldens.json flow_v1_weights.json)                         # test only (JVM parity tests)
 PARITY=(artifacts/parity/message_v2_goldens.json artifacts/parity/url_v2_goldens.json   # Phase 3 Kotlin encoder test
-        artifacts/parity/flow_v1_goldens.json)                       # flow model .pte on the phone
+        artifacts/parity/flow_v1_goldens.json artifacts/parity/dga_v1_goldens.json)   # .pte on the phone
 mkdir -p "$APP" "$TESTDIR"
 for f in "${SHIP[@]}"; do [[ -f $SRC/$f ]] || { echo "missing $SRC/$f - run scripts/build_all.sh first"; exit 1; }; done
 # the app's asset folder is generated: it holds exactly SHIP (+ ASSET_MANIFEST.json), so stale files from an older

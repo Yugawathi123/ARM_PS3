@@ -56,9 +56,21 @@ def url_samples():
     return [(r["id"], r["url"], canon(r["url"])) for r in out]
 
 
+def dga_samples():
+    rows = [json.loads(l) for l in open(DATA_PROCESSED / "dga.jsonl", encoding="utf-8") if '"test"' in l]
+    rng = random.Random(7)
+    dga = rng.sample([r for r in rows if r["label"] == "dga"], 90)
+    bn = rng.sample([r for r in rows if r["label"] == "benign"], 90)
+    odd = [r for r in rows if "xn--" in r["domain"] or len(r["domain"]) > 64][:20]
+    out = (dga + bn + odd)[:N]
+    return [(f"{r['family']}:{r['domain']}", r["domain"], r["domain"]) for r in out]
+
+
 def goldens(name, samples):
     if name == "message_v2":
         from ml.message_model.calibrate import load_model
+    elif name == "dga_v1":
+        from ml.dga_model.train import load_model
     else:
         from ml.url_model.calibrate import load_model
     model, spec = load_model()
@@ -97,7 +109,7 @@ print(json.dumps({"n": len(dl), "max_logit_diff": max(dl), "max_prob_diff": max(
 
 def main():
     report = {}
-    for name, sampler in (("message_v2", message_samples), ("url_v2", url_samples)):
+    for name, sampler in (("message_v2", message_samples), ("url_v2", url_samples), ("dga_v1", dga_samples)):
         gpath = goldens(name, sampler())
         pte = ROOT / "artifacts" / "android" / f"{name}.pte"
         r = subprocess.run([str(ET_PY), "-c", ET_SCRIPT, str(gpath), str(pte)], capture_output=True, text=True)

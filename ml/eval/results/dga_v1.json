@@ -1,0 +1,314 @@
+{
+ "model": "dga_v1",
+ "params": 69313,
+ "temperature": 1.0880223144833607,
+ "thresholds": {
+  "flag": 0.4920461773872376,
+  "high": 0.9762535691261293
+ },
+ "val": {
+  "flag": {
+   "n": 35807,
+   "positives": 5989,
+   "negatives": 29818,
+   "tp": 5792,
+   "fp": 299,
+   "tn": 29519,
+   "fn": 197,
+   "precision": 0.9509111804301429,
+   "recall": 0.967106361663049,
+   "fpr": 0.01002750016768395,
+   "roc_auc": 0.9981209458156461,
+   "pr_auc": 0.9918964463013611,
+   "ece": 0.007610648711341941
+  }
+ },
+ "test": {
+  "flag": {
+   "n": 57751,
+   "positives": 27934,
+   "negatives": 29817,
+   "tp": 19088,
+   "fp": 308,
+   "tn": 29509,
+   "fn": 8846,
+   "precision": 0.9841204372035471,
+   "recall": 0.6833249803107324,
+   "fpr": 0.010329677700640574,
+   "roc_auc": 0.9226205265594746,
+   "pr_auc": 0.9376544172471301,
+   "ece": 0.14456299491182584
+  },
+  "high": {
+   "n": 57751,
+   "positives": 27934,
+   "negatives": 29817,
+   "tp": 15910,
+   "fp": 31,
+   "tn": 29786,
+   "fn": 12024,
+   "precision": 0.9980553290257825,
+   "recall": 0.5695568124865755,
+   "fpr": 0.0010396753529865513,
+   "roc_auc": 0.9226205265594746,
+   "pr_auc": 0.9376544172471301,
+   "ece": 0.14456299491182584
+  }
+ },
+ "test_per_family": {
+  "chinad": {
+   "n": 3000,
+   "recall_flag": 0.989,
+   "recall_high": 0.9503333333333334,
+   "examples_missed": [
+    "tan3almu3z79yed7.cn",
+    "dqh5cunzne8fia9t.cn",
+    "l10h8wecmxtcsxx7.cn",
+    "meyd3lmyj9jetoku.cn",
+    "ihvd4womuo6s3bai.cn"
+   ]
+  },
+  "corebot": {
+   "n": 1920,
+   "recall_flag": 1.0,
+   "recall_high": 0.9984375,
+   "examples_missed": []
+  },
+  "mydoom": {
+   "n": 1499,
+   "recall_flag": 0.8992661774516344,
+   "recall_high": 0.7278185456971314,
+   "examples_missed": [
+    "meehsmasws.in",
+    "repwhanpws.org",
+    "psrnaarnar.in",
+    "emperswean.ws",
+    "aheaehpnar.com"
+   ]
+  },
+  "necurs": {
+   "n": 3000,
+   "recall_flag": 0.9613333333333334,
+   "recall_high": 0.8713333333333333,
+   "examples_missed": [
+    "seaxbpitxaouie.de",
+    "dxxxxma.com",
+    "scoxvny.tv",
+    "jcycjblac.net",
+    "mhomsilowrswe.ir"
+   ]
+  },
+  "nymaim2": {
+   "n": 3000,
+   "recall_flag": 0.038,
+   "recall_high": 0.0036666666666666666,
+   "examples_missed": [
+    "spot-glossary.hn",
+    "stores-poetry.win",
+    "studio-lines.by",
+    "tight-journal.vn",
+    "venuesimaging.lk"
+   ]
+  },
+  "padcrypt": {
+   "n": 1152,
+   "recall_flag": 0.8932291666666666,
+   "recall_high": 0.7100694444444444,
+   "examples_missed": [
+    "lfoodbccaonfoadf.online",
+    "beabdbaddaccbcmn.de",
+    "dfodfonkfeannkec.de",
+    "olfofdldcfoddfbm.co.uk",
+    "ncmkdankmfnckbbc.co.uk"
+   ]
+  },
+  "pushdo": {
+   "n": 3000,
+   "recall_flag": 0.2816666666666667,
+   "recall_high": 0.07966666666666666,
+   "examples_missed": [
+    "hurosonafti.kz",
+    "jupkirlatgaf.kz",
+    "heopiseisuku.kz",
+    "nuhatbeok.kz",
+    "manxoqheabeo.kz"
+   ]
+  },
+  "qakbot": {
+   "n": 3000,
+   "recall_flag": 0.982,
+   "recall_high": 0.9086666666666666,
+   "examples_missed": [
+    "sjhopafix.net",
+    "ukseojeztu.org",
+    "abbtaoyte.com",
+    "etaugsticfl.com",
+    "bhemglgeyl.org"
+   ]
+  },
+  "sharkbot": {
+   "n": 336,
+   "recall_flag": 1.0,
+   "recall_high": 0.9970238095238095,
+   "examples_missed": []
+  },
+  "suppobox": {
+   "n": 3000,
+   "recall_flag": 0.024333333333333332,
+   "recall_high": 0.0006666666666666666,
+   "examples_missed": [
+    "forwardguard.net",
+    "degreefence.net",
+    "forwardfence.net",
+    "answerairplane.net",
+    "glassairplane.net"
+   ]
+  },
+  "symmi": {
+   "n": 2816,
+   "recall_flag": 0.890625,
+   "recall_high": 0.53515625,
+   "examples_missed": [
+    "guhaularak.ddns.net",
+    "engicepi.ddns.net",
+    "osinkiigurowes.ddns.net",
+    "ugaphiciah.ddns.net",
+    "qimousowet.ddns.net"
+   ]
+  },
+  "tinba": {
+   "n": 2211,
+   "recall_flag": 0.9579375848032564,
+   "recall_high": 0.8136589778380823,
+   "examples_missed": [
+    "newstatinru.ru",
+    "phpsitegooddecoder.com",
+    "santaluable.com",
+    "santanyr.com",
+    "ervaluable.com"
+   ]
+  }
+ },
+ "test_benign_false_alarms": [
+  {
+   "domain": "ccvjsjjkkkliuwyys.com",
+   "p": 1.0
+  },
+  {
+   "domain": "tnr69-00.top",
+   "p": 0.9982
+  },
+  {
+   "domain": "hboehm.info",
+   "p": 0.9976
+  },
+  {
+   "domain": "ryutsuu.biz",
+   "p": 0.9969
+  },
+  {
+   "domain": "qafqazinfo.az",
+   "p": 0.9968
+  },
+  {
+   "domain": "c4cgmn8trk.com",
+   "p": 0.9953
+  },
+  {
+   "domain": "itrnznre.top",
+   "p": 0.9947
+  },
+  {
+   "domain": "13512455780.com",
+   "p": 0.9942
+  },
+  {
+   "domain": "qxwdjzcl.com",
+   "p": 0.994
+  },
+  {
+   "domain": "delovoymir.biz",
+   "p": 0.993
+  },
+  {
+   "domain": "jlfafafa3.com",
+   "p": 0.9928
+  },
+  {
+   "domain": "tcl.tk",
+   "p": 0.9925
+  },
+  {
+   "domain": "zgygfsxzsyjy.com",
+   "p": 0.9912
+  },
+  {
+   "domain": "dyndns.biz",
+   "p": 0.991
+  },
+  {
+   "domain": "gxegobox.com",
+   "p": 0.9893
+  },
+  {
+   "domain": "whqsq.xyz",
+   "p": 0.9888
+  },
+  {
+   "domain": "r1wquow.com",
+   "p": 0.9881
+  },
+  {
+   "domain": "celecoxib4x4.com",
+   "p": 0.9879
+  },
+  {
+   "domain": "bpcnitrkl.in",
+   "p": 0.9858
+  },
+  {
+   "domain": "okudumyazdim.net",
+   "p": 0.9855
+  },
+  {
+   "domain": "o0o0.jp",
+   "p": 0.9841
+  },
+  {
+   "domain": "pnwqdq.com",
+   "p": 0.9839
+  },
+  {
+   "domain": "lgmgjxdff.com",
+   "p": 0.9828
+  },
+  {
+   "domain": "0x0.st",
+   "p": 0.9823
+  },
+  {
+   "domain": "bmbtg.uz",
+   "p": 0.9822
+  },
+  {
+   "domain": "qq808ab.com",
+   "p": 0.9819
+  },
+  {
+   "domain": "szjxpxjdzb.com",
+   "p": 0.9818
+  },
+  {
+   "domain": "ltkxfsbl.com",
+   "p": 0.9791
+  },
+  {
+   "domain": "dkcpa.top",
+   "p": 0.9786
+  },
+  {
+   "domain": "fmgyl.top",
+   "p": 0.9774
+  }
+ ]
+}

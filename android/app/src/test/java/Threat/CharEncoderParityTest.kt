@@ -26,4 +26,5 @@ class CharEncoderParityTest {
 
     @Test fun messageIdsMatchPython() = check("message_v2", normalizeFirst = true)
     @Test fun urlIdsMatchPython() = check("url_v2", normalizeFirst = false)
+    @Test fun dgaIdsMatchPython() = check("dga_v1", normalizeFirst = false)
 }
