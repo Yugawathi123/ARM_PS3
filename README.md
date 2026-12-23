@@ -1,8 +1,8 @@
 <p align="center"><img src="docs/brand/expose_logo_200.png" width="140" alt="Expose logo: a shield with a hat-wearing scammer and a magnifying glass"></p>
 
 <h1 align="center">Expose</h1>
-<p align="center"><b>On-device scam message and fake-link checker for Android</b><br>
-Rules + char-CNNs + Llama 3.2 1B on ExecuTorch · no internet permission · project codename YUGA</p>
+<p align="center"><b>On-device scam message, fake-link and network-attack checker for Arm devices</b><br>
+Rules + char-CNNs + flow model + Llama 3.2 1B on ExecuTorch · no cloud · project codename YUGA</p>
 
 Expose is an Android app that tells you whether an SMS or a link looks like a scam, and shows **why**. All of it
 runs on the phone:
@@ -12,6 +12,14 @@ runs on the phone:
   validator checks that headline against the evidence before it is shown.
 
 The app has **no internet permission**. Nothing you check leaves the phone.
+
+**Network intrusion detection** ([docs/NETWORK.md](docs/NETWORK.md)). The same engine design watches network
+traffic:
+- **YUGA Sentinel** on a Raspberry Pi 5 monitors a home or small-office network live and shows a LAN dashboard;
+- the app's **Network** tab checks a capture file (.pcap / .pcapng).
+
+Behaviour rules catch port scans, sweeps, floods, password guessing, DNS tunnelling, malware beaconing, ARP spoofing
+and IoT Telnet attacks. A flow model trained on CIC-IDS2017 adds evidence, and Llama explains alerts on the Pi.
 
 Built for the Arm AI challenge (problem statement 3). Project codename: YUGA.
 
@@ -36,27 +44,32 @@ History entry is blurred because it is a real bank SMS.</sub></p>
 | **What to do** | Action cards: don't click, block the sender, use the official site, call 1930, report on cybercrime.gov.in. |
 | **Learn** | Cards on common Indian scams (UPI collect, KYC, parcel, digital arrest, fake job) and a swipe quiz, all offline. |
 | **History** | Encrypted (SQLCipher), codes and numbers hidden, deleted after 30 days, can be turned off. |
+| **Network** | Pick a capture file: every device that attacked or behaved like an infected machine is listed with the reasons and what to do. The Pi Sentinel does the same live for a whole network. |
 | **How you check** | Paste the text, share it to Expose, or select it and choose "Check with Expose". The app never reads your SMS or notifications. |
 
 ## Results (measured: see [docs/EVALUATION.md](docs/EVALUATION.md))
 
 | | |
 |---|---|
-| Held-out messages | scam recall **98.75%**, benign false-alarm rate **0.54%** |
-| Golden suite (301 hand-written cases) | 298 pass, 3 known issues; **0** benign cases marked High risk |
+| Held-out messages | scam recall **97.5%**, benign false-alarm rate **0.41%**, 0 benign marked High risk (v2.1; was 98.75% / 0.54% before the everyday-message fix) |
+| Golden suite (325 hand-written cases) | **325/325** pass; **0** benign cases marked High risk; everyday OTP, missed-call, bank and delivery messages stay Safe-looking |
 | Disguised scams (look-alike letters, leetspeak) | 74/74 caught |
+| Network: flow model (CIC-IDS2017) | random split: 99.9% attack recall at 1% false positives; **unseen Friday: 50.6%** (misses new port scans and bots, which the rules catch) |
+| Network: test captures | 12/12 expected verdicts (11 attack types + normal traffic); phone (Kotlin) = Pi (Python) on every flow, signal and verdict |
 | Phone and PC agree | **4818/4818** verdicts (OPPO CPH2553, MediaTek MT6833, 2x Cortex-A76 + 6x Cortex-A55) |
 | Phone speed | verdict median **16 ms** after warm-up (0.9 s on the first check); Llama load 4.6 s; first token ~31 s |
 | Limit (not met) | links: phishing recall 67% on the time-split URL test set, 1 benign link marked High risk |
+| Limit (network) | test captures are synthetic; the Pi 5 has not been benchmarked yet and real-network false-alarm rates are unmeasured |
 | Limit (Llama) | Llama explanations take 66–97 s on this phone; 1 of 5 passed the validator in the benchmark (the others fall back to fixed wording) |
 
 ## Repository layout
 
 ```
-core/        Python reference engine: normaliser, rules, URL parser, policy, explanation validator
+core/        Python reference engine: normaliser, rules, URL parser, policy, explanation validator; core/network = NIDS
+sentinel/    Raspberry Pi 5 Sentinel: live capture, replay, LAN dashboard, Llama explanations
 shared/      Data shared by Python and Android: rules (YAML), brands, allowlists, golden cases, Learn content
 ml/          Datasets, training, calibration, export to ExecuTorch (.pte), evaluation and benchmark results
-android/     The Kotlin app (Jetpack Compose); threat/v2 = engine port, yuga/app = app and UI
+android/     The Kotlin app (Jetpack Compose); threat/v2 = engine port, threat/net = network checker, yuga/app = app and UI
 scripts/     One-command setup, build, asset copy, Llama push, phone benchmark
 tests/       Python tests (rules, URL normaliser, policy, validator, golden suite)
 docs/        Brief, architecture, evaluation report, progress log, handoff notes
@@ -85,7 +98,9 @@ Without it, Expose uses its fixed explanations.
 
 **Tests:**
 - Python: `python tests/run_golden_v2.py`, `tests/test_rules.py`, `tests/test_policy.py`, `tests/test_explain_v2.py`,
-  `tests/test_url_normalize.py`.
+  `tests/test_url_normalize.py`, `tests/test_network.py`.
+- Network on a PC or Pi: `python sentinel/yuga_sentinel.py --pcap capture.pcap`, or the demo with a dashboard:
+  `python sentinel/yuga_sentinel.py --replay artifacts/android/net_demo.pcap --speed 0 --dashboard 127.0.0.1:8080 --hold`.
 - Phone: `adb shell am instrument -w -e class yuga.app.OnDeviceTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`.
 - Speed benchmark: `scripts/phone_benchmark.sh`.
 
@@ -94,7 +109,7 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 ## Privacy
 
 - No internet, SMS, notification-listener or contacts permission (checked in the merged manifest).
-- Checks run only on text you paste, share or select.
+- Checks run only on text you paste, share or select, or a capture file you pick (read once, not kept).
 - Links are never opened to check them.
 - History is encrypted, masked, kept 30 days and can be switched off.
 
@@ -102,4 +117,5 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the engine, the policy and the Llama validator fit together.
 - [docs/EVALUATION.md](docs/EVALUATION.md): every number, with how to reproduce it.
+- [docs/NETWORK.md](docs/NETWORK.md): network intrusion detection (Pi Sentinel and the app's Network tab).
 - [docs/PROGRESS.md](docs/PROGRESS.md): what was built in each phase and why.

@@ -86,6 +86,11 @@ class RuleEngine:
                 none=[_compile(p, frags) for p in r.get("none", [])],
                 link=r.get("link"), tests=r.get("tests", {}), computed=r.get("computed")))
             assert r.get("computed") in (None, "disguised_text"), r["id"]
+        ev = m.get("everyday") or {}
+        self.everyday = [(t["id"], [_compile(x, frags) for x in t["any"]], t.get("tests", {}))
+                         for t in ev.get("templates", [])]
+        self.everyday_blockers = [_compile(x, frags) for x in ev.get("blockers", [])]
+        self.everyday_blocker_tests = ev.get("blocker_tests", {})
         self.url_checks = {c["id"]: c for c in u["checks"]}
         for c in u["checks"]:
             assert c["severity"] in SEVERITIES, c["id"]
@@ -140,6 +145,18 @@ class RuleEngine:
             out.append({"id": r.id, "detector": "rules", "severity": r.severity, "fact": r.fact,
                         "span": span, "url": None})
         return out
+
+    def everyday_type(self, text):
+        """Policy v2.1 row 4b: the routine-message type this text matches ("otp", "missed_call", ...), or None if
+        it matches none or contains a call-to-action blocker. Says nothing about rules or links: the policy checks
+        those. Runs on the de-disguised, normalised text (not negation-blanked)."""
+        t = deobfuscate(normalize(text)).clean
+        if any(rx.search(t) for rx in self.everyday_blockers):
+            return None
+        for tid, pats, _ in self.everyday:
+            if any(rx.search(t) for rx in pats):
+                return tid
+        return None
 
     # ---------------- URLs ----------------
     def _url_signal(self, cid, info, **kw):

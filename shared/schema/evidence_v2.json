@@ -42,7 +42,8 @@
         "rule_row": {"type": "integer", "minimum": 1, "maximum": 7},
         "rule_id": {"type": "string"}, "reason": {"type": "string"}, "policy_version": {"type": "string"},
         "counted": {"type": "array", "items": {"type": "string"}},
-        "ml_bands": {"type": "object"}
+        "ml_bands": {"type": "object"},
+        "benign_context": {"enum": ["otp", "missed_call", "bank_transaction", "service_update"], "description": "policy v2.1 row 4b: the routine-message type that stopped the message model from warning on its own"}
       }
     },
     "explanation": {

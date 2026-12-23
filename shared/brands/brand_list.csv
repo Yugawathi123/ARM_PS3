@@ -21,15 +21,17 @@ yes,Yes Bank,bank_in,yesbank.in yesbank.bank.in,=yesbank
 idfc,IDFC FIRST Bank,bank_in,idfcfirstbank.com idfcfirst.bank.in,idfcfirst idfcfirstbank
 boi,Bank of India,bank_in,bankofindia.co.in bankofindia.bank.in,bankofindia
 federal,Federal Bank,bank_in,federalbank.co.in federalbank.bank.in,federalbank
-paytm,Paytm,upi,paytm.com paytm.in paytmbank.com paytmmoney.com paytmpayments.com,paytm
-phonepe,PhonePe,upi,phonepe.com,phonepe
+paytm,Paytm,upi,paytm.com paytm.in paytmbank.com paytmmoney.com paytmpayments.com paytm.me,paytm
+phonepe,PhonePe,upi,phonepe.com phon.pe,phonepe
 gpay,Google Pay,upi,google.com google.co.in,gpay googlepay
 bhim,BHIM / NPCI,upi,npci.org.in bhimupi.org.in,bhim bhimupi npci
 cred,CRED,upi,cred.club,credclub
 mobikwik,MobiKwik,upi,mobikwik.com,mobikwik
-amazon,Amazon,ecommerce,amazon.in amazon.com amazon.co.uk amazon.de amazon.ae amazon.jobs amazonpay.in amazonaws.com media-amazon.com amazon.dev aws.dev a2z.com,=amazon amazonpay
+amazon,Amazon,ecommerce,amazon.in amazon.com amazon.co.uk amazon.de amazon.ae amazon.jobs amazonpay.in amazonaws.com media-amazon.com amazon.dev aws.dev a2z.com amzn.in amzn.to amzn.eu,=amazon amazonpay
 flipkart,Flipkart,ecommerce,flipkart.com fkrt.it,flipkart
-myntra,Myntra,ecommerce,myntra.com,=myntra
+myntra,Myntra,ecommerce,myntra.com myntr.it,=myntra
+swiggy,Swiggy,ecommerce,swiggy.com swiggy.in swig.gy,swiggy
+zomato,Zomato,ecommerce,zomato.com zoma.to,zomato
 meesho,Meesho,ecommerce,meesho.com,meesho
 jio,Jio,telecom,jio.com jiomart.com jiocinema.com jiosaavn.com jiohotstar.com,jio myjio reliancejio
 airtel,Airtel,telecom,airtel.in airtel.com airtelxstream.in,airtel

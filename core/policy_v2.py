@@ -7,7 +7,8 @@ bundle:
   signals          list of signal dicts. Rules: {"id", "severity"}. ML: {"id": "ml.message"|"ml.url", "band":
                    "none"|"flag"|"high", "url"?}. Unknown or malformed entries are ignored (no evidence).
   failed           list of detector ids that errored or timed out
-  links            list of {"url", "allowlisted": bool} for the links in the input
+  links            list of {"url", "allowlisted": bool, "official": bool} for the links in the input
+  everyday         routine-message type from rule_engine.everyday_type ("otp", "missed_call", ...) or None
 """
 from functools import lru_cache
 from pathlib import Path
@@ -31,7 +32,8 @@ def _drop(band):
 
 
 def _result(row, rid, verdict, reason, **extra):
-    return {"verdict": verdict, "rule_row": row, "rule_id": rid, "reason": reason, **extra}
+    return {"verdict": verdict, "rule_row": row, "rule_id": rid, "reason": reason,
+            **{k: v for k, v in extra.items() if v is not None}}
 
 
 def decide(bundle):
@@ -56,15 +58,24 @@ def decide(bundle):
     # row 4: allowlist lowers ML-only evidence by one band
     allowed = {l["url"] for l in links if l.get("allowlisted")}
     all_links_allowed = bool(links) and all(l.get("allowlisted") for l in links)
+    # row 4b: a recognised routine message (OTP, missed call, bank alert, ...) with no medium/critical rule signal
+    # and no unofficial link: the message model alone may not warn. Rules, link checks and the URL model still count.
+    everyday = bundle.get("everyday")
+    routine = bool(everyday) and not any(s.get("severity") == "medium" for s in sigs) \
+        and all(l.get("official", l.get("allowlisted")) for l in links)
+    ctx = everyday if routine else None
+    official = {l["url"] for l in links if l.get("official", l.get("allowlisted"))}
     bands = {}
     for s in sigs:
-        if s["id"] not in ("ml.message", "ml.url"):
+        if not s["id"].startswith("ml."):        # ml.message, ml.url, ml.flow (network)
             continue
         b = s.get("band") if s.get("band") in BANDS else "none"
         if s["id"] == "ml.url" and s.get("url") in allowed:
             b = _drop(b)
         if s["id"] == "ml.message" and all_links_allowed:
             b = _drop(b)
+        if routine and (s["id"] == "ml.message" or s.get("url") in official):
+            b = "none"
         key = s["id"] + ("|" + s["url"] if s.get("url") else "")
         bands[key] = b
 
@@ -79,15 +90,15 @@ def decide(bundle):
     counted = sorted(units)
     if len(units) >= 2:
         return _result(5, "combined_signals", "HIGH_RISK", "Two or more independent warning signs.",
-                       counted=counted, ml_bands=bands, policy_version=version)
+                       counted=counted, ml_bands=bands, policy_version=version, benign_context=ctx)
     if len(units) == 1 or flag_only:
         why = "One warning sign." if units else "The wording or link resembles known scams (ML only)."
         return _result(5, "combined_signals", "SUSPICIOUS", why, counted=counted, ml_bands=bands,
-                       policy_version=version)
+                       policy_version=version, benign_context=ctx)
 
     if failed:
         return _result(6, "detector_failure", "INCONCLUSIVE",
                        "A check could not finish (" + ", ".join(sorted(set(failed))) + "), so YUGA cannot say "
-                       "nothing was found.", ml_bands=bands, policy_version=version)
+                       "nothing was found.", ml_bands=bands, policy_version=version, benign_context=ctx)
     return _result(7, "nothing_found", "SAFE_UNVERIFIED", "No threats found (not verified safe).",
-                   ml_bands=bands, policy_version=version)
+                   ml_bands=bands, policy_version=version, benign_context=ctx)

@@ -60,6 +60,13 @@ def engine_config(eng):
                        "all": [x(p) for p in r.get("all", [])], "any": [x(p) for p in r.get("any", [])],
                        "none": [x(p) for p in r.get("none", [])]} for r in m["rules"]],
             "tests": {r["id"]: r.get("tests", {}) for r in m["rules"]},
+            # policy v2.1 row 4b: routine-message recognisers and their call-to-action blockers
+            "everyday": {
+                "templates": [{"id": t["id"], "any": [x(p) for p in t["any"]], "tests": t.get("tests", {})}
+                              for t in m.get("everyday", {}).get("templates", [])],
+                "blockers": [x(p) for p in m.get("everyday", {}).get("blockers", [])],
+                "blocker_tests": m.get("everyday", {}).get("blocker_tests", {}),
+            },
         },
         "url_rules": {
             "version": u["version"],

@@ -1,8 +1,9 @@
 # YUGA: Architecture (SMS + URL subset)
 
 Source: *YUGA Threat Assistant — Architecture v2* (Word, 2026-12-02). This file keeps only what the current
-scope needs: message text and links on Android. Network, App Risk, IoT and the Pi node are out of scope, and
-the code leaves room for them.
+scope needs: message text and links on Android. App Risk is out of scope. **Network intrusion detection and the
+Pi node were added on 2026-12-22** (same principles, same policy table, same validator): see
+[NETWORK.md](NETWORK.md).
 
 The status column shows the state on branch `restructure-v2` after Phase 3. Evidence is in `docs/AUDIT.md`.
 
@@ -40,9 +41,14 @@ input (paste / ACTION_SEND / ACTION_PROCESS_TEXT)
 | 2 | Threat-feed hit | HIGH_RISK |
 | 3 | Critical rule (asks for OTP/PIN/password, remote-access app, brand look-alike domain). No allowlist overrides this | HIGH_RISK |
 | 4 | Exact allowlisted eTLD+1 and no critical rule | ML-only signals drop one band (sender names are never allowlisted) |
+| 4b (v2.1) | Recognised everyday message (OTP, missed call, bank transaction, service update), no medium/critical rule, no call-to-action blocker, every link official | The message model's band is set to none; `policy.benign_context` names the type |
 | 5 | Two independent medium signals → HIGH_RISK; one medium signal or one high ML band → SUSPICIOUS | |
 | 6 | Detector error, timeout or conflicting strong signals | INCONCLUSIVE (never SAFE_UNVERIFIED, never HIGH_RISK) |
 | 7 | Nothing found | SAFE_UNVERIFIED |
+
+Network alerts use the same rows, once per device: rule signals are `net.*` (critical/medium/low), the flow model
+is `ml.flow` (an ML band, so ML alone gives at most SUSPICIOUS). Independence groups: `recon` (port scan, host
+sweep), `dns_abuse` (DNS tunnel, DGA), `ml` (all model signals).
 
 Missing or empty signals mean "no evidence", not risk. Same input + same bundle versions = same verdict.
 The golden suite needs ≥ 300 cases, ≥ 150 of them benign, and runs on every change.

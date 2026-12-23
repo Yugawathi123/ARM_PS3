@@ -12,12 +12,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.net.Uri
+import android.provider.OpenableColumns
+import threat.net.NetReport
 import threat.v2.EvidenceV2
 import threat.v2.llm.Explanation
 import yuga.app.ui.LearnContent
 import yuga.app.ui.ThemeMode
 
-enum class Tab { Home, Learn, History, Settings }
+enum class Tab { Home, Network, Learn, History, Settings }
 
 /**
  * What the Result screen shows. The template explanation is ready at once; for HIGH_RISK / SUSPICIOUS the
@@ -69,6 +72,63 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val learn: LearnContent by lazy { LearnContent.parse(getApplication<Application>().assets.open("learn.json").use { String(it.readBytes()) }) }
 
     private var llmJob: Job? = null
+
+    // ---- network check (a capture file the user picks; read once, analysed on the phone, never uploaded or kept)
+    var netChecking by mutableStateOf(false)
+        private set
+    var netResult by mutableStateOf<NetReport?>(null)
+        private set
+    var netFileName by mutableStateOf("")
+        private set
+
+    /** Captures above this are refused (a phone check is for a few minutes of traffic; the Pi Sentinel does live). */
+    val netMaxBytes = 64L * 1024 * 1024
+
+    fun checkCapture(uri: Uri) {
+        if (netChecking) return
+        val cr = getApplication<Application>().contentResolver
+        var name = "capture"
+        var size = -1L
+        runCatching {
+            cr.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cur ->
+                if (cur.moveToFirst()) {
+                    name = cur.getString(0) ?: name
+                    if (!cur.isNull(1)) size = cur.getLong(1)
+                }
+            }
+        }
+        if (size > netMaxBytes) { message = "This capture is ${size / 1_000_000} MB. Expose checks captures up to ${netMaxBytes / 1_000_000} MB."; return }
+        runCapture(name) {
+            cr.openInputStream(uri)?.use { inp ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(1 shl 16)
+                var total = 0L
+                while (true) {
+                    val n = inp.read(buf); if (n < 0) break
+                    total += n
+                    if (total > netMaxBytes) throw IllegalArgumentException("larger than ${netMaxBytes / 1_000_000} MB")
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            } ?: throw IllegalStateException("the file could not be opened")
+        }
+    }
+
+    fun checkDemoCapture() = runCapture("Demo capture (home network with 4 attacks)") { c.demoCapture() }
+
+    private fun runCapture(name: String, read: () -> ByteArray) {
+        netChecking = true
+        netFileName = name
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.Default) {
+                runCatching { c.netEngine.analyze(withContext(Dispatchers.IO) { read() }) }
+            }
+            r.onSuccess { netResult = it }.onFailure { message = "This capture could not be read: ${it.message}" }
+            netChecking = false
+        }
+    }
+
+    fun newNetCheck() { netResult = null; netFileName = "" }
 
     init {
         refreshLlamaStatus()

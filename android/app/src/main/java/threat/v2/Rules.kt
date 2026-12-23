@@ -160,6 +160,12 @@ class RulesV2(private val a: EngineAssets, private val n: UrlNorm, private val b
                 if (o.isNull("computed")) null else o.getString("computed"))
         }
     }
+    // policy v2.1 row 4b: routine-message recognisers (rule_engine.everyday_type)
+    private val everyday = mr.optJSONObject("everyday")
+    private val everydayTemplates: List<Pair<String, List<Regex>>> = everyday?.getJSONArray("templates")?.let { arr ->
+        (0 until arr.length()).map { arr.getJSONObject(it).let { o -> o.getString("id") to o.getJSONArray("any").rx() } }
+    } ?: emptyList()
+    private val everydayBlockers: List<Regex> = everyday?.getJSONArray("blockers")?.rx() ?: emptyList()
     private val checks = ur.getJSONObject("checks")
     private val suspiciousTlds = ur.getJSONArray("suspicious_tlds").let { r -> (0 until r.length()).map { r.getString(it) }.toSet() }
     private val urlKeywords = ur.getJSONArray("url_keywords").let { r -> (0 until r.length()).map { r.getString(it) } }
@@ -224,6 +230,13 @@ class RulesV2(private val a: EngineAssets, private val n: UrlNorm, private val b
             out.add(SignalV2(r.id, "rules", r.fact, severity = r.severity, span = span))
         }
         return out
+    }
+
+    /** rule_engine.everyday_type: "otp", "missed_call", ... or null (no match, or a call-to-action blocker). */
+    fun everydayType(text0: String): String? {
+        val t = deob.run(TextNorm.normalize(text0)).clean
+        if (everydayBlockers.any { it.containsMatchIn(t) }) return null
+        return everydayTemplates.firstOrNull { (_, pats) -> pats.any { it.containsMatchIn(t) } }?.first
     }
 
     // ---------------- URLs ----------------
@@ -298,27 +311,29 @@ class EntitiesV2(a: EngineAssets) {
 }
 
 /** core/policy_v2.py */
-class PolicyV2(a: EngineAssets) {
-    private val p = a.cfg.getJSONObject("policy")
-    val version: String = p.getString("version")
-    private val groupOf: Map<String, String> = p.getJSONObject("group_of").let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
+class PolicyV2(val version: String, private val groupOf: Map<String, String>) {
+    /** Messages and links: policy from engine_v2.json. The network checker passes net_v1.json's (same table). */
+    constructor(a: EngineAssets) : this(a.cfg.getJSONObject("policy").getString("version"),
+        a.cfg.getJSONObject("policy").getJSONObject("group_of").let { o -> o.keys().asSequence().associateWith { o.getString(it) } })
 
     data class Decision(val verdict: String, val row: Int, val ruleId: String, val reason: String,
-                        val counted: List<String>? = null, val mlBands: Map<String, String>? = null) {
+                        val counted: List<String>? = null, val mlBands: Map<String, String>? = null,
+                        val benignContext: String? = null) {
         fun toJson(version: String) = JSONObject().apply {
             put("verdict", verdict); put("rule_row", row); put("rule_id", ruleId); put("reason", reason)
             if (counted != null) put("counted", JSONArray(counted))
             if (mlBands != null) put("ml_bands", JSONObject(mlBands as Map<*, *>))
             put("policy_version", version)
+            if (benignContext != null) put("benign_context", benignContext)
         }
     }
 
-    class LinkRef(val url: String, val allowlisted: Boolean)
+    class LinkRef(val url: String, val allowlisted: Boolean, val official: Boolean = allowlisted)
 
     private fun drop(b: String) = when (b) { "high" -> "flag"; else -> "none" }
 
     fun decide(inputOk: Boolean, signals: List<SignalV2> = emptyList(), failed: List<String> = emptyList(),
-               links: List<LinkRef> = emptyList()): Decision {
+               links: List<LinkRef> = emptyList(), everyday: String? = null): Decision {
         if (!inputOk) return Decision("UNSUPPORTED_INPUT", 1, "unsupported_input", "Empty, too long or unreadable input.")
         if (signals.any { it.id == "url.feed_hit" })
             return Decision("HIGH_RISK", 2, "feed_hit", "A link is on the offline list of reported phishing sites.")
@@ -327,12 +342,17 @@ class PolicyV2(a: EngineAssets) {
             return Decision("HIGH_RISK", 3, "critical_rule", "Critical warning sign: " + crit.toSortedSet().joinToString(", "))
         val allowed = links.filter { it.allowlisted }.map { it.url }.toSet()
         val allAllowed = links.isNotEmpty() && links.all { it.allowlisted }
+        // row 4b (v2.1): recognised routine message, no medium rule, every link official -> message model silent
+        val routine = everyday != null && signals.none { it.severity == "medium" } && links.all { it.official }
+        val ctx = if (routine) everyday else null
+        val official = links.filter { it.official }.map { it.url }.toSet()
         val bands = LinkedHashMap<String, String>()
         for (s in signals) {
-            if (s.id != "ml.message" && s.id != "ml.url") continue
+            if (!s.id.startsWith("ml.")) continue      // ml.message, ml.url, ml.flow (network)
             var b = if (s.band in setOf("none", "flag", "high")) s.band!! else "none"
             if (s.id == "ml.url" && s.url in allowed) b = drop(b)
             if (s.id == "ml.message" && allAllowed) b = drop(b)
+            if (routine && (s.id == "ml.message" || s.url in official)) b = "none"
             bands[s.id + (if (!s.url.isNullOrEmpty()) "|" + s.url else "")] = b
         }
         val units = HashSet<String>()
@@ -340,11 +360,11 @@ class PolicyV2(a: EngineAssets) {
         if (bands.values.any { it == "high" }) units.add("ml")
         val flagOnly = bands.values.any { it == "flag" }
         val counted = units.sorted()
-        if (units.size >= 2) return Decision("HIGH_RISK", 5, "combined_signals", "Two or more independent warning signs.", counted, bands)
+        if (units.size >= 2) return Decision("HIGH_RISK", 5, "combined_signals", "Two or more independent warning signs.", counted, bands, ctx)
         if (units.size == 1 || flagOnly) return Decision("SUSPICIOUS", 5, "combined_signals",
-            if (units.isNotEmpty()) "One warning sign." else "The wording or link resembles known scams (ML only).", counted, bands)
+            if (units.isNotEmpty()) "One warning sign." else "The wording or link resembles known scams (ML only).", counted, bands, ctx)
         if (failed.isNotEmpty()) return Decision("INCONCLUSIVE", 6, "detector_failure",
-            "A check could not finish (" + failed.toSortedSet().joinToString(", ") + "), so YUGA cannot say nothing was found.", mlBands = bands)
-        return Decision("SAFE_UNVERIFIED", 7, "nothing_found", "No threats found (not verified safe).", mlBands = bands)
+            "A check could not finish (" + failed.toSortedSet().joinToString(", ") + "), so YUGA cannot say nothing was found.", mlBands = bands, benignContext = ctx)
+        return Decision("SAFE_UNVERIFIED", 7, "nothing_found", "No threats found (not verified safe).", mlBands = bands, benignContext = ctx)
     }
 }

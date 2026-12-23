@@ -1,5 +1,8 @@
 package yuga.app
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import yuga.app.ui.NetworkScreen
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -102,7 +105,7 @@ class MainActivity : ComponentActivity() {
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 NavigationBar {
-                    listOf(Tab.Home to ExposeIcons.Home, Tab.Learn to ExposeIcons.Learn, Tab.History to ExposeIcons.Clock,
+                    listOf(Tab.Home to ExposeIcons.Home, Tab.Network to ExposeIcons.Network, Tab.Learn to ExposeIcons.Learn, Tab.History to ExposeIcons.Clock,
                         Tab.Settings to ExposeIcons.Sliders).forEach { (t, icon) ->
                         NavigationBarItem(selected = vm.tab == t, onClick = { vm.tab = t },
                             icon = { Icon(icon, null) }, label = { Text(t.name) })
@@ -122,6 +125,7 @@ class MainActivity : ComponentActivity() {
                 }) { tab ->
                     when (tab) {
                         Tab.Home -> HomeTab(clipHasText, entries)
+                        Tab.Network -> NetworkTab()
                         Tab.Learn -> LearnScreen(vm.learn, vm.quizBest, vm::recordQuiz)
                         Tab.History -> HistoryScreen(entries, vm.saveHistory, onDelete = { h ->
                             vm.hideHistory(h.id)
@@ -146,6 +150,17 @@ class MainActivity : ComponentActivity() {
                     .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f)))
             }
         }
+    }
+
+    /** Network tab: the system file picker (no storage permission; the app only sees the one file chosen). */
+    @Composable
+    private fun NetworkTab() {
+        val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.checkCapture(it) } }
+        val r = vm.netResult
+        if (r != null || vm.netChecking) BackHandler { vm.newNetCheck() }
+        val ui = remember(r) { r?.toUi(vm.netFileName, vm.container.netBundle) }
+        NetworkScreen(vm.netChecking, ui, onPick = { pick.launch(arrayOf("*/*")) }, onDemo = { vm.checkDemoCapture() },
+            onNew = { vm.newNetCheck() })
     }
 
     private enum class HomeStage { Home, Input, Scanning, Result }

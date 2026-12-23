@@ -1,0 +1,112 @@
+# YUGA network behaviour rules (arch 4.2 "Network flow detector"). Loaded by core/network/rules.py (Pi Sentinel, PC)
+# and the Android network checker (threat/net/NetRules.kt, via artifacts/android/net_v1.json).
+#
+# Same severity contract as the message rules: critical -> HIGH_RISK on its own; two independent medium signals ->
+# HIGH_RISK, one -> SUSPICIOUS; low = context only. The flow classifier (ml.flow) alone can only reach SUSPICIOUS.
+#
+# Rules look at one ACTOR (the device that starts the connections) in a sliding window: windows of `window_s`
+# seconds, starting every `hop_s` seconds. Facts are written for a non-expert and may contain {placeholders}.
+# Thresholds were set from the attack captures in tests/test_network.py and the benign traffic measured in
+# docs/NETWORK.md; every rule has a positive and a negative fixture there.
+version: "1.0.0"
+
+window_s: 60
+hop_s: 30
+
+# Traffic that is normal on home / office networks and is never counted by scan, sweep or flood rules:
+# discovery protocols (mDNS, SSDP, LLMNR, NetBIOS, DHCP), multicast and broadcast destinations.
+ignore_ports: [67, 68, 137, 138, 1900, 5353, 5355, 3702]
+# LAN-side / non-internet addresses (explicit, so Python and Kotlin agree and a Python upgrade cannot change it).
+# Anything else is "outside". Multicast and broadcast are also "group" destinations (never scan targets).
+lan_networks: ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12",
+               "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24",
+               "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4", "::/128", "::1/128", "::ffff:0:0/96",
+               "64:ff9b:1::/48", "100::/64", "2001:db8::/32", "fc00::/7", "fe80::/10", "ff00::/8"]
+group_networks: ["224.0.0.0/4", "255.255.255.255/32", "ff00::/8"]
+auth_ports: [21, 22, 23, 25, 110, 143, 445, 993, 995, 1433, 2323, 3306, 3389, 5432, 5900, 8291]
+backdoor_ports: [1337, 2323, 4444, 5555, 6666, 6667, 6668, 6669, 12345, 27374, 31337]
+web_ports: [80, 443, 8080, 8443]
+
+rules:
+  - id: net.port_scan
+    severity: medium
+    severity_critical_at: 100            # distinct ports at which it becomes critical
+    min_ports: 20
+    min_fail_ratio: 0.5                  # share of attempts that were refused or never answered
+    fact: "{actor} tried {n} different ports on {target} in {window} seconds, and most were refused. This is a port scan: someone mapping what the device runs, often before an attack"
+
+  - id: net.host_sweep
+    severity: medium
+    min_hosts: 20
+    min_fail_ratio: 0.5
+    fact: "{actor} tried to reach {n} different devices {how} in {window} seconds. This is a network sweep: looking for devices to attack"
+
+  - id: net.syn_flood
+    severity: critical
+    min_half_open: 300
+    fact: "{target} port {port} received {n} half-open connection attempts in {window} seconds{from_text}. This is a SYN flood (denial-of-service attack)"
+
+  - id: net.brute_force
+    severity: medium
+    severity_critical_at: 60
+    min_attempts: 15
+    fact: "{actor} made {n} login connections to {service} on {target} in {window} seconds. This looks like password guessing (brute force)"
+
+  - id: net.dns_tunnel
+    severity: medium
+    min_long_queries: 15
+    min_unique_subdomains: 150
+    long_label: 40
+    long_name: 100
+    random_label_len: 24
+    random_label_entropy: 3.8
+    fact: "{actor} sent {n} unusually long or random DNS lookups under {domain}. Data can be hidden in DNS lookups to sneak it out of a network (DNS tunnelling)"
+
+  - id: net.dga
+    severity: medium
+    min_nxdomain: 8
+    min_label_len: 8
+    min_entropy: 3.0
+    fact: "{actor} looked up {n} random-looking domain names that do not exist. Malware does this to find its control server (domain generation)"
+
+  - id: net.beaconing
+    severity: low
+    severity_medium_if_not_web: true     # medium when the port is not a common web port
+    min_connections: 8
+    min_span_s: 240
+    min_interval_s: 5
+    max_cv: 0.1                          # coefficient of variation of the gaps between connections
+    fact: "{actor} connects to {target} port {port} every {interval} seconds like clockwork ({n} times). Regular check-ins to an outside server can be malware calling home"
+
+  - id: net.arp_spoof
+    severity: critical
+    fact: "The address {ip} was claimed by {n} different devices ({macs}). Someone may be impersonating it to intercept traffic (ARP spoofing)"
+
+  - id: net.backdoor_port
+    severity: medium
+    fact: "{actor} exchanged data with {target} on port {port}, a port used by known backdoors and botnets"
+
+  - id: net.inbound_telnet
+    severity: medium
+    min_attempts: 3
+    fact: "{actor} tried to log in to {target} by Telnet {n} times from the internet. IoT botnets such as Mirai spread this way: close the Telnet port on this device and on the router"
+
+  - id: net.cleartext_login
+    severity: low
+    fact: "{actor} sent a login to {target} without encryption ({how}). Anyone on the network could read the password"
+
+  - id: net.feed_ip
+    severity: critical
+    fact: "{actor} talked to {ip}, which is on the offline list of known malware control servers ({feed})"
+
+# Flow classifier (ml.flow) per device: one odd connection is not evidence (on the benign test capture a single long
+# SSH session scored "high"), so a device gets the signal only with several flagged connections.
+ml:
+  min_high_flows: 3          # >= this many connections in the high band  -> band high
+  min_flag_flows: 10         # >= this many in the flag band or above      -> band flag
+  fact: "{n} connections from {actor} look like {family} to the traffic model"
+
+# Signals that describe the same behaviour count once (added to the policy's independence groups).
+independence_groups:
+  recon: [net.port_scan, net.host_sweep]
+  dns_abuse: [net.dns_tunnel, net.dga]

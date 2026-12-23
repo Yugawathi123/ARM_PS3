@@ -1,0 +1,270 @@
+{
+ "A_random_split": {
+  "n": 372122,
+  "n_benign": 308240,
+  "n_attack": 63882,
+  "ece": 0.0074,
+  "flag": {
+   "benign_fpr": 0.01004,
+   "attack_recall": 0.99922,
+   "recall_by_class": {
+    "dos": 0.9997,
+    "ddos": 0.9997,
+    "portscan": 0.9999,
+    "bruteforce": 1.0,
+    "webattack": 0.9907,
+    "bot": 0.8976,
+    "infiltration": 1.0
+   }
+  },
+  "high": {
+   "benign_fpr": 0.00106,
+   "attack_recall": 0.98983,
+   "recall_by_class": {
+    "dos": 0.9849,
+    "ddos": 0.9992,
+    "portscan": 0.9981,
+    "bruteforce": 0.968,
+    "webattack": 0.9565,
+    "bot": 0.6246,
+    "infiltration": 1.0
+   }
+  },
+  "family_accuracy_on_detected_attacks": 0.998,
+  "confusion_argmax": {
+   "classes": [
+    "benign",
+    "dos",
+    "ddos",
+    "portscan",
+    "bruteforce",
+    "webattack",
+    "bot",
+    "infiltration"
+   ],
+   "rows_true_cols_pred": [
+    [
+     306556,
+     630,
+     10,
+     159,
+     101,
+     46,
+     737,
+     1
+    ],
+    [
+     60,
+     28997,
+     0,
+     0,
+     0,
+     5,
+     0,
+     0
+    ],
+    [
+     7,
+     2,
+     19194,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     12,
+     10,
+     13599,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1373,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     2,
+     0,
+     0,
+     0,
+     317,
+     0,
+     0
+    ],
+    [
+     73,
+     0,
+     0,
+     0,
+     0,
+     0,
+     220,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     6
+    ]
+   ]
+  }
+ },
+ "B_unseen_friday": {
+  "n": 610287,
+  "n_benign": 389499,
+  "n_attack": 220788,
+  "ece": 0.2264,
+  "flag": {
+   "benign_fpr": 0.00913,
+   "attack_recall": 0.50633,
+   "recall_by_class": {
+    "ddos": 0.8691,
+    "portscan": 0.0059,
+    "bot": 0.0
+   }
+  },
+  "high": {
+   "benign_fpr": 0.00137,
+   "attack_recall": 0.36978,
+   "recall_by_class": {
+    "ddos": 0.6358,
+    "portscan": 0.0028,
+    "bot": 0.0
+   }
+  },
+  "family_accuracy_on_detected_attacks": 0.0,
+  "confusion_argmax": {
+   "classes": [
+    "benign",
+    "dos",
+    "ddos",
+    "portscan",
+    "bruteforce",
+    "webattack",
+    "bot",
+    "infiltration"
+   ],
+   "rows_true_cols_pred": [
+    [
+     388613,
+     671,
+     0,
+     0,
+     143,
+     52,
+     0,
+     20
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     46624,
+     81392,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     90561,
+     142,
+     0,
+     0,
+     10,
+     106,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1953,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "temperature": 0.8842900991439819,
+ "thresholds": {
+  "flag": 0.3631645441055298,
+  "high": 0.9797191619873047
+ },
+ "B_temperature": 0.823967695236206,
+ "B_thresholds": {
+  "flag": 0.018856704235076904,
+  "high": 0.5712119340896606
+ },
+ "rows": 2480796,
+ "classes": {
+  "benign": 2054932,
+  "dos": 193745,
+  "ddos": 128016,
+  "portscan": 90819,
+  "bruteforce": 9152,
+  "webattack": 2143,
+  "bot": 1953,
+  "infiltration": 36
+ },
+ "seconds": 173
+}

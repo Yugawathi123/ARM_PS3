@@ -2,20 +2,20 @@
  "messages_test": {
   "n_scam": 80,
   "n_not_scam": 736,
-  "recall_caught": 0.9875,
+  "recall_caught": 0.975,
   "recall_high_risk": 0.0375,
-  "benign_fpr_any_non_safe": 0.00543,
+  "benign_fpr_any_non_safe": 0.00408,
   "benign_high_risk": 0,
   "benign_high_risk_rate": 0.0,
   "verdicts": {
    "scam": {
-    "SUSPICIOUS": 76,
+    "SUSPICIOUS": 75,
     "HIGH_RISK": 3,
-    "SAFE_UNVERIFIED": 1
+    "SAFE_UNVERIFIED": 2
    },
    "not_scam": {
-    "SAFE_UNVERIFIED": 732,
-    "SUSPICIOUS": 4
+    "SAFE_UNVERIFIED": 733,
+    "SUSPICIOUS": 3
    }
   },
   "false_alarms": [
@@ -42,14 +42,6 @@
      "ml.message(high)"
     ],
     "text": "staff.science.nus.edu.sg/~phyhcmk/teaching/pc1323"
-   },
-   {
-    "tag": "uci",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "ml.message(flag)"
-    ],
-    "text": "We have sent JD for Customer Service cum Accounts Executive to ur mail id, For details contact us"
    }
   ],
   "missed": [
@@ -60,16 +52,24 @@
      "msg.account_threat"
     ],
     "text": "Dear customer,Your Apple 1D is due to expire today Prevent this by confiming your Apple ID at ataligaid daal.au"
+   },
+   {
+    "tag": "uci",
+    "verdict": "SAFE_UNVERIFIED",
+    "signals": [
+     "ml.message(high)"
+    ],
+    "text": "Missed call alert. These numbers called but left no message. 07008009200"
    }
   ],
   "by_row": {
-   "not_scam|row5|combined_signals": 4,
-   "not_scam|row7|nothing_found": 732,
+   "not_scam|row5|combined_signals": 3,
+   "not_scam|row7|nothing_found": 733,
    "scam|row3|critical_rule": 1,
-   "scam|row5|combined_signals": 78,
-   "scam|row7|nothing_found": 1
+   "scam|row5|combined_signals": 77,
+   "scam|row7|nothing_found": 2
   },
-  "seconds": 18.1
+  "seconds": 39.9
  },
  "messages_excluded_spam_slice": {
   "SUSPICIOUS": 62,
@@ -590,7 +590,7 @@
    "deep|phishing|row7|nothing_found": 597
   },
   "sampled": null,
-  "seconds": 125.6
+  "seconds": 143.0
  },
  "acceptance": {
   "messages": {

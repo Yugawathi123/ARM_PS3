@@ -50,6 +50,31 @@ class OnDeviceTest {
         }
     }
 
+    /** Network checker: flow_v1.pte on the phone gives PyTorch's logits, and the demo capture finds every attack. */
+    @Test fun networkModelAndDemoOnPhone() {
+        val g = JSONObject(testAsset("flow_v1_goldens.json"))
+        val c = app.container
+        c.netEngine                                                     // copies flow_v1.pte out of the APK
+        val pte = java.io.File(ctx.filesDir, "models").listFiles()?.firstOrNull { it.name.startsWith("flow_v1-") }
+            ?: run { c.netEngine.analyze(c.demoCapture()); java.io.File(ctx.filesDir, "models").listFiles()!!.first { it.name.startsWith("flow_v1-") } }
+        val s = PteFlowScorer(pte.absolutePath)
+        val rows = g.getJSONArray("rows"); val lg = g.getJSONArray("logits")
+        var worst = 0.0
+        for (i in 0 until rows.length()) {
+            val r = rows.getJSONArray(i); val w = lg.getJSONArray(i)
+            val got = s.logits(FloatArray(r.length()) { r.getDouble(it).toFloat() })
+            for (j in got.indices) worst = maxOf(worst, Math.abs(got[j] - w.getDouble(j)) / maxOf(1.0, Math.abs(w.getDouble(j))))
+        }
+        val t0 = System.nanoTime()
+        val rep = c.netEngine.analyze(c.demoCapture())
+        val ms = (System.nanoTime() - t0) / 1e6
+        Log.i("YUGA_TEST", "flow_v1.pte: ${rows.length()} rows, max rel logit diff $worst; demo capture ${rep.policy.verdict}, " +
+            "${rep.flows} flows, ${rep.alerts.size} alerts, $ms ms")
+        assertTrue("flow_v1 rel diff $worst", worst < 1e-3)
+        assertEquals("HIGH_RISK", rep.policy.verdict)
+        assertTrue(rep.detectors.all { it.ok })
+    }
+
     /** The whole engine on the phone (real .pte models) gives the Python verdict on every golden case. */
     @Test fun engineVerdictsMatchPython() {
         val g = JSONObject(testAsset("engine_v2_goldens.json")).getJSONArray("cases")

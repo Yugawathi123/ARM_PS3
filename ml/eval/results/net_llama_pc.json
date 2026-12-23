@@ -1,0 +1,79 @@
+{
+ "note": "Llama 3.2 1B 8da4w .pte via ExecuTorch on the PC CPU (WSL), network prompt, guided JSON, shared validator. Hand review: syn_flood headline names the victim as the attacker (role confusion the validator cannot see); port_scan says 'open ports' where most were refused.",
+ "results": [
+  {
+   "capture": "arp_spoof",
+   "actor": "192.168.1.1",
+   "verdict": "HIGH_RISK",
+   "status": "validated",
+   "headline": "This is very likely an attack: 192.168.1.1 is being spoofed.",
+   "error": null,
+   "latency_ms": 16372
+  },
+  {
+   "capture": "beacon_backdoor",
+   "actor": "192.168.1.40",
+   "verdict": "HIGH_RISK",
+   "status": "validated",
+   "headline": "This is very likely an attack: 192.168.1.40 is connecting to 45.61.136.12 on port 4444.",
+   "error": null,
+   "latency_ms": 18691
+  },
+  {
+   "capture": "brute_force",
+   "actor": "192.168.1.66",
+   "verdict": "HIGH_RISK",
+   "status": "validated",
+   "headline": "This is very likely an attack: 192.168.1.66 is attempting to access sensitive resources via brute force.",
+   "error": null,
+   "latency_ms": 16777
+  },
+  {
+   "capture": "dns_tunnel",
+   "actor": "192.168.1.30",
+   "verdict": "SUSPICIOUS",
+   "status": "validated",
+   "headline": "This could be an attack: 192.168.1.30 is sending unusual DNS lookups.",
+   "error": null,
+   "latency_ms": 16500
+  },
+  {
+   "capture": "host_sweep",
+   "actor": "192.168.1.66",
+   "verdict": "SUSPICIOUS",
+   "status": "rejected_ungrounded",
+   "headline": null,
+   "error": "topic 'scan' is not in the signal facts",
+   "latency_ms": null
+  },
+  {
+   "capture": "port_scan",
+   "actor": "192.168.1.66",
+   "verdict": "HIGH_RISK",
+   "status": "validated",
+   "headline": "This is very likely an attack: 192.168.1.66 is trying to access 192.168.1.10 with 296 open ports.",
+   "error": null,
+   "latency_ms": 17176
+  },
+  {
+   "capture": "syn_flood",
+   "actor": "192.168.1.10",
+   "verdict": "HIGH_RISK",
+   "status": "validated",
+   "headline": "This is very likely an attack: 192.168.1.10 is attempting to launch a denial-of-service attack on the network.",
+   "error": null,
+   "latency_ms": 18470
+  },
+  {
+   "capture": "telnet_inbound",
+   "actor": "192.168.1.70",
+   "verdict": "SUSPICIOUS",
+   "status": "rejected_entities",
+   "headline": null,
+   "error": "number '10.9' is not in the input",
+   "latency_ms": null
+  }
+ ],
+ "validated": 6,
+ "n": 8
+}

@@ -71,3 +71,64 @@ defaults:
   SUSPICIOUS: [dont_click, check_with_sender, open_official_app]
   INCONCLUSIVE: [try_again, never_share_otp]
   SAFE_UNVERIFIED: [check_with_sender]
+
+# ---------------- network alerts (threat_class "network": Pi Sentinel and the phone's capture check) ----------------
+# Fixed text a non-expert can follow on a home or small-office network. Same rules: Llama may only pick from offer.
+network_actions:
+  - id: isolate_device
+    prompt: "disconnect the device from the network"
+    text: "Disconnect the device named in the alert from Wi-Fi (or unplug its cable) until it has been checked."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: change_router_password
+    prompt: "change the router and Wi-Fi passwords"
+    text: "Change the router's admin password and the Wi-Fi password, then reconnect only the devices you know."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: update_device
+    prompt: "update the device's software"
+    text: "Update the device's software or firmware from the maker's official app or website, and remove apps you did not install."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS, SAFE_UNVERIFIED]
+  - id: close_ports
+    prompt: "turn off port forwarding, UPnP and Telnet"
+    text: "In the router settings, turn off port forwarding and UPnP you do not need, and disable Telnet and remote admin."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: scan_device
+    prompt: "scan the device with a trusted antivirus"
+    text: "Scan the device with a trusted antivirus or security app, or ask its maker for help."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS, INCONCLUSIVE]
+  - id: use_encrypted_login
+    prompt: "use encrypted logins (SSH, HTTPS, SFTP)"
+    text: "Use encrypted connections (SSH, HTTPS, SFTP) instead of Telnet, FTP or plain HTTP, and change any password that was sent in the clear."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS, SAFE_UNVERIFIED]
+  - id: report_cert_in
+    prompt: "report the incident to CERT-In"
+    text: "For an attack on a business network, report it to CERT-In (incident@cert-in.org.in, cert-in.org.in) within 6 hours."
+    link: "https://www.cert-in.org.in"
+    verdicts: [HIGH_RISK]
+  - id: keep_monitoring
+    prompt: "keep monitoring the network"
+    text: "Keep YUGA monitoring: if the same device keeps showing warning signs, disconnect it."
+    link: null
+    verdicts: [SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
+  - id: retry_capture
+    prompt: "check the capture again"
+    text: "Some checks could not run. Capture again for a few minutes and re-check."
+    link: null
+    verdicts: [INCONCLUSIVE]
+
+network_offer:
+  HIGH_RISK: [isolate_device, change_router_password, close_ports, report_cert_in]
+  SUSPICIOUS: [scan_device, isolate_device, update_device, keep_monitoring]
+  INCONCLUSIVE: [retry_capture, keep_monitoring, scan_device]
+  SAFE_UNVERIFIED: [keep_monitoring, update_device]
+
+network_defaults:
+  HIGH_RISK: [isolate_device, change_router_password, close_ports]
+  SUSPICIOUS: [scan_device, keep_monitoring, update_device]
+  INCONCLUSIVE: [retry_capture, keep_monitoring]
+  SAFE_UNVERIFIED: [keep_monitoring]

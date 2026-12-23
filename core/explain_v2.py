@@ -19,6 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "shared" / "llm" / "action_catalog.yaml"
 SYSTEM = ROOT / "shared" / "llm" / "system_prompt.txt"
+SYSTEM_NET = ROOT / "shared" / "llm" / "system_prompt_network.txt"
 BRANDS = ROOT / "shared" / "brands" / "brand_list.csv"
 
 PROMPT_VERSION = "2.3.0"   # 2.x guided JSON; 2.2 headline + actions prompt; 2.3 headline start forced by verdict
@@ -28,6 +29,7 @@ MAX_CARDS = 6
 # OPPO CPH2553 (MT6833), so the budget is 120 s (user decision at CHECKPOINT 7, option 1a).
 DEADLINE_MS = 120_000
 LIMITS = {"headline": 100, "reason": 220, "reasons": 3, "actions": 4, "total": 700}
+HEADLINE_LIMIT_NET = 130    # network headlines name IP addresses (two IPv4 addresses are ~25 characters)
 ASSISTANT_PREFIX = '{"headline": "'     # the answer is forced to start as our JSON object
 
 VERDICT_LINE = {
@@ -45,6 +47,40 @@ TEMPLATE_HEADLINE = {
 # The runner writes the start of the headline from the verdict; the model only finishes the sentence. Without this the
 # 1B model wrote "This could be a scam" for most HIGH_RISK cases (softening the verdict) in the Phase 5 dev run.
 HEADLINE_START = {"HIGH_RISK": "This is very likely a scam", "SUSPICIOUS": "This could be a scam"}
+# Network alerts (ev["threat_class"] == "network": the Pi Sentinel and the phone's capture check). Same flow, same
+# validator; only the wording, the worked example, the actions and the grounding topic words differ.
+VERDICT_LINE_NET = {
+    "HIGH_RISK": "HIGH_RISK (very likely an attack or intrusion on the network)",
+    "SUSPICIOUS": "SUSPICIOUS (warning signs were found; it could be an attack)",
+    "INCONCLUSIVE": "INCONCLUSIVE (some checks could not run, so no clear answer)",
+    "SAFE_UNVERIFIED": "SAFE_UNVERIFIED (no warning signs were found, but that does not prove the network is safe)",
+}
+TEMPLATE_HEADLINE_NET = {
+    "HIGH_RISK": "High risk: this looks like an attack on your network.",
+    "SUSPICIOUS": "Be careful: this device's traffic has warning signs.",
+    "INCONCLUSIVE": "We could not finish checking this traffic.",
+    "SAFE_UNVERIFIED": "No warning signs found in this traffic, but this is not a guarantee.",
+}
+HEADLINE_START_NET = {"HIGH_RISK": "This is very likely an attack", "SUSPICIOUS": "This could be an attack"}
+EXAMPLE_NET_USER = """VERDICT: HIGH_RISK (very likely an attack or intrusion on the network)
+SIGNALS:
+- example.scan: 10.9.9.9 tried 500 different ports on 10.9.9.1 in 60 seconds, and most were refused
+ACTIONS:
+- isolate_device: disconnect the device from the network
+- change_router_password: change the router and Wi-Fi passwords
+- close_ports: turn off port forwarding, UPnP and Telnet"""
+EXAMPLE_NET_ASSISTANT = ('{"headline": "This is very likely an attack: 10.9.9.9 is scanning 10.9.9.1 for open ports.", '
+                         '"reasons": [], "action_ids": ["isolate_device", "close_ports"]}')
+EXAMPLES_NET = [(EXAMPLE_NET_USER, EXAMPLE_NET_ASSISTANT)]
+TOPIC_WORDS_NET = ["otp", "pin", "kyc", "upi", "bank", "scam", "message", "link", "port", "scan", "password", "login",
+                   "dns", "flood", "botnet", "malware", "telnet", "arp", "backdoor", "ftp", "ssh", "brute", "tunnel",
+                   "spoof", "ping", "sweep", "virus", "ransomware", "camera", "router"]
+
+
+def is_net(ev):
+    return ev.get("threat_class") == "network"
+
+
 SEVERITY_ORDER = {"critical": 0, "medium": 1, "high": 2, "flag": 3, "low": 4}
 
 # One worked example (few-shot). Its ids are not real signals of the case being explained, so the validator would
@@ -82,15 +118,18 @@ def catalog():
     return c
 
 
-def allowed_actions(verdict):
+def allowed_actions(verdict, net=False):
     """The actions Llama is offered for this verdict (catalog `offer`), each also allowed for the verdict."""
     c = catalog()
+    if net:
+        by = {a["id"]: a for a in c["network_actions"]}
+        return [by[i] for i in c["network_offer"].get(verdict, []) if verdict in by[i]["verdicts"]]
     return [c["by_id"][i] for i in c["offer"].get(verdict, []) if verdict in c["by_id"][i]["verdicts"]]
 
 
-@lru_cache(maxsize=1)
-def system_prompt():
-    return open(SYSTEM, encoding="utf-8").read().strip()
+@lru_cache(maxsize=2)
+def system_prompt(net=False):
+    return open(SYSTEM_NET if net else SYSTEM, encoding="utf-8").read().strip()
 
 
 @lru_cache(maxsize=1)
@@ -129,11 +168,11 @@ def cards(ev):
 
 def user_prompt(ev):
     v = ev["policy"]["verdict"]
-    lines = [f"VERDICT: {VERDICT_LINE[v]}", "SIGNALS:"]
+    lines = [f"VERDICT: {(VERDICT_LINE_NET if is_net(ev) else VERDICT_LINE)[v]}", "SIGNALS:"]
     cs = cards(ev)
     lines += [f"- {i}: {f}" for i, f in cs] if cs else ["(none)"]
     lines.append("ACTIONS:")
-    lines += [f"- {a['id']}: {a['prompt']}" for a in allowed_actions(v)]
+    lines += [f"- {a['id']}: {a['prompt']}" for a in allowed_actions(v, is_net(ev))]
     return "\n".join(lines)
 
 
@@ -141,22 +180,22 @@ def _turn(role, text):
     return f"<|start_header_id|>{role}<|end_header_id|>\n\n{text}<|eot_id|>"
 
 
-def static_prefix():
+def static_prefix(net=False):
     """The constant start of every prompt (system prompt + worked examples). The runtime computes it once and keeps
     it in the KV cache, so each request only processes its own part."""
-    out = "<|begin_of_text|>" + _turn("system", system_prompt())
-    for u, a in EXAMPLES:
+    out = "<|begin_of_text|>" + _turn("system", system_prompt(net))
+    for u, a in (EXAMPLES_NET if net else EXAMPLES):
         out += _turn("user", u) + _turn("assistant", a)
     return out
 
 
 def headline_start(ev):
-    return HEADLINE_START.get(ev["policy"]["verdict"], "")
+    return (HEADLINE_START_NET if is_net(ev) else HEADLINE_START).get(ev["policy"]["verdict"], "")
 
 
 def chat_prompt(ev):
     """The full Llama 3 chat prompt, ending with the forced start of the answer (JSON + start of the headline)."""
-    return (static_prefix() + _turn("user", user_prompt(ev))
+    return (static_prefix(is_net(ev)) + _turn("user", user_prompt(ev))
             + "<|start_header_id|>assistant<|end_header_id|>\n\n" + ASSISTANT_PREFIX + headline_start(ev))
 
 
@@ -182,12 +221,13 @@ def llm_applicable(ev):
 def template(ev):
     """Deterministic explanation, shown at once; Llama may replace it only after validation."""
     v = ev["policy"]["verdict"]
+    net = is_net(ev)
     if v not in TEMPLATE_HEADLINE:
-        return {"headline": "This input can't be checked (empty, too long or not text).", "reasons": [],
-                "action_ids": []}
-    return {"headline": TEMPLATE_HEADLINE[v],
+        return {"headline": "This capture can't be read (empty or not a pcap file)." if net else
+                "This input can't be checked (empty, too long or not text).", "reasons": [], "action_ids": []}
+    return {"headline": (TEMPLATE_HEADLINE_NET if net else TEMPLATE_HEADLINE)[v],
             "reasons": [{"signal_id": i, "text": f} for i, f in cards(ev)[:LIMITS["reasons"]]],
-            "action_ids": list(catalog()["defaults"][v])}
+            "action_ids": list(catalog()["network_defaults" if net else "defaults"][v])}
 
 
 # ---------------------------------------------------------------------------------------------------- validator
@@ -214,15 +254,17 @@ TOPIC_WORDS = ["otp", "pin", "password", "kyc", "card", "login", "upi", "aadhaar
                "loan", "parcel", "electricity", "arrest", "police", "apk", "app", "job", "reward", "cashback", "account",
                "bank", "tax", "challan", "customs", "delivery", "fee"]
 _TOPIC = re.compile(r"\b(" + "|".join(TOPIC_WORDS) + r")s?\b", re.I)
+_TOPIC_NET = re.compile(r"\b(" + "|".join(TOPIC_WORDS_NET) + r")s?\b", re.I)
 
 
 def _facts_text(ev):
     return "\n".join(f for _, f in cards(ev))
 
 
-def _topic_error(text, facts):
-    have = {m.group(1).lower() for m in _TOPIC.finditer(facts)}
-    for m in _TOPIC.finditer(text):
+def _topic_error(text, facts, net=False):
+    rx = _TOPIC_NET if net else _TOPIC
+    have = {m.group(1).lower() for m in rx.finditer(facts)}
+    for m in rx.finditer(text):
         if m.group(1).lower() not in have:
             return f"topic {m.group(0)!r} is not in the signal facts"
     return None
@@ -304,7 +346,7 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
 
     # length
     texts = [h] + [r["text"] for r in rs]
-    if not h.strip() or len(h) > LIMITS["headline"] or len(rs) > LIMITS["reasons"] or not 1 <= len(acts) <= \
+    if not h.strip() or len(h) > (HEADLINE_LIMIT_NET if is_net(ev) else LIMITS["headline"]) or len(rs) > LIMITS["reasons"] or not 1 <= len(acts) <= \
             LIMITS["actions"] or any(not r["text"].strip() or len(r["text"]) > LIMITS["reason"] for r in rs) \
             or sum(map(len, texts)) > LIMITS["total"]:
         return reject("rejected_length", "length or count out of limits")
@@ -320,7 +362,7 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
         return reject("rejected_ids", "no reason given although signals exist")
     if not on and rs:
         return reject("rejected_ids", "reasons must be empty when Llama does not write them")
-    allowed = {a["id"] for a in allowed_actions(v)}
+    allowed = {a["id"] for a in allowed_actions(v, is_net(ev))}
     if any(a not in allowed for a in acts) or len(set(acts)) != len(acts):
         return reject("rejected_ids", f"action ids {acts} not all allowed for {v} (or repeated)")
 
@@ -333,7 +375,7 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
 
     facts = _facts_text(ev)
     for t in texts:
-        e = _topic_error(t, facts)
+        e = _topic_error(t, facts, is_net(ev))
         if e:
             return reject("rejected_ungrounded", e)
 

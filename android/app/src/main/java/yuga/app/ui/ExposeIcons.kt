@@ -53,6 +53,7 @@ object ExposeIcons {
     val Parcel = icon("parcel", "M3 7 L12 3 L21 7 V17 L12 21 L3 17 Z", "M3 7 L12 11 L21 7", "M12 11 V21")
     val Briefcase = icon("job", "M3 8 H21 V20 H3 Z", "M9 8 V5 H15 V8", "M3 13 H21")
     val Badge = icon("police", SHIELD, "M12 8 L13 10.8 H15.8 L13.6 12.6 L14.4 15.4 L12 13.8 L9.6 15.4 L10.4 12.6 L8.2 10.8 H11 Z")
+    val Network = icon("network", "M3.5 10 A12 12 0 0 1 20.5 10", "M6.5 13.5 A7.5 7.5 0 0 1 17.5 13.5", "M9.5 17 A3.5 3.5 0 0 1 14.5 17", "M12 20 V20.2")
     val IdCard = icon("kyc", "M3 5 H21 V19 H3 Z", "M7 10 A2 2 0 1 0 11 10 A2 2 0 1 0 7 10", "M5.5 16 C6.5 13.8 11.5 13.8 12.5 16", "M14.5 9 H18.5", "M14.5 13 H18.5")
     val Rupee = icon("upi", "M7 4 H17", "M7 8 H17", "M7 4 C13.5 4 13.5 12 7 12 L15 20")
     val TextSize = icon("text_size", "M3 18 L7.5 6 L12 18", "M4.7 14 H10.3", "M14 18 L17 10 L20 18", "M15 15.5 H19")

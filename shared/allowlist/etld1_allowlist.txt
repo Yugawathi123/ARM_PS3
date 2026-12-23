@@ -583,6 +583,8 @@ amspbs.com
 amung.us
 amx1.net
 amxrtb.com
+amzn.eu
+amzn.in
 amzn.to
 an1.com
 ana.co.jp
@@ -5813,6 +5815,7 @@ myna.go.jp
 mynavi.jp
 mynet.com
 mynetname.net
+myntr.it
 myntra.com
 myoffice.ru
 myoffice.team
@@ -6566,6 +6569,7 @@ paypalobjects.com
 paysafecard.com
 paytm.com
 paytm.in
+paytm.me
 paytmbank.com
 paytmmoney.com
 paytmpayments.com
@@ -6628,6 +6632,7 @@ phantom.app
 philips.com
 phimsexsuong3x.net
 phncdn.com
+phon.pe
 phonepe.com
 photoacompanhantes.com
 photobucket.com
@@ -8213,7 +8218,9 @@ sweb.ru
 sweetwater.com
 swiftkey.com
 swiftycdn.net
+swig.gy
 swiggy.com
+swiggy.in
 swishapps.ai
 swisscom.ch
 swissinfo.ch
@@ -9995,6 +10002,7 @@ zoho.in
 zohocdn.com
 zohopublic.com
 zol.com.cn
+zoma.to
 zomato.com
 zonaprop.com.ar
 zonatmo.org

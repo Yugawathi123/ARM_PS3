@@ -149,7 +149,7 @@ class Engine:
                        "latency_ms": {"total": round((time.perf_counter() - t0) * 1e3, 2)}})
             return ev
 
-        detectors, signals, failed = [], [], []
+        detectors, signals, failed, everyday = [], [], [], None
         links = self._run("link_extraction", lambda: extract_links(text)[:MAX_LINKS], fail, detectors)
         if links is None:
             failed.append("link_extraction")
@@ -163,6 +163,7 @@ class Engine:
             signals += s or []
             if s is None:
                 failed.append("rules")
+            everyday = self._run("everyday", lambda: self.rules.everyday_type(text), fail, detectors)
             m = self._run("message_model", lambda: self._message_ml(text), fail, detectors)
             if m is None:
                 failed.append("message_model")
@@ -179,8 +180,9 @@ class Engine:
             elif u:
                 signals.append(u)
 
-        pol = policy_v2.decide({"input_ok": True, "signals": signals, "failed": failed,
-                                "links": [{"url": l["url"], "allowlisted": l["allowlisted"]} for l in link_info]})
+        pol = policy_v2.decide({"input_ok": True, "signals": signals, "failed": failed, "everyday": everyday,
+                                "links": [{"url": l["url"], "allowlisted": l["allowlisted"],
+                                           "official": l["official"]} for l in link_info]})
         ev.update({"input_type": input_type,
                    "entities": {"urls": link_info, **ent.extract(text)},
                    "signals": signals, "detectors": detectors, "policy": pol,

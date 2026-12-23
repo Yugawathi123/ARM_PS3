@@ -158,6 +158,33 @@ class EngineV2ParityTest {
         assert(count > 80) { "only $count rule examples" }
     }
 
+    /** policy v2.1 row 4b: the routine-message recognisers give the same type as Python on every stored example. */
+    @Test fun everydayExamples() {
+        val n = UrlNorm(assets)
+        val rules = threat.v2.RulesV2(assets, n, threat.v2.Brands(assets, n))
+        val ev = assets.cfg.getJSONObject("message_rules").getJSONObject("everyday")
+        val tpl = ev.getJSONArray("templates")
+        val order = (0 until tpl.length()).map { tpl.getJSONObject(it).getString("id") }
+        val bad = ArrayList<String>()
+        for (k in 0 until tpl.length()) {
+            val o = tpl.getJSONObject(k)
+            val id = o.getString("id")
+            for ((kind, want) in listOf("positive" to true, "negative" to false)) {
+                val arr = o.getJSONObject("tests").optJSONArray(kind) ?: continue
+                for (i in 0 until arr.length()) {
+                    val got = rules.everydayType(arr.getString(i))
+                    val hit = if (want) got != null && order.indexOf(got) <= order.indexOf(id) else got == id
+                    if (hit != want) bad.add("everyday.$id $kind: ${arr.getString(i)} -> $got")
+                }
+            }
+        }
+        val bt = ev.getJSONObject("blocker_tests")
+        for (i in 0 until bt.getJSONArray("positive").length()) bt.getJSONArray("positive").getString(i).let {
+            if (rules.everydayType(it) != null) bad.add("blocker positive not blocked: $it")
+        }
+        if (bad.isNotEmpty()) fail(bad.joinToString("\n"))
+    }
+
     @Test fun evidenceRoundTrip() {
         // explanationJson is what History stores; check it survives a round trip
         val e = EvidenceV2.explanationJson(threat.v2.llm.Explanation("h", emptyList(), listOf("a")))

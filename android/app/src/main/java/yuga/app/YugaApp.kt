@@ -6,6 +6,9 @@ import org.json.JSONObject
 import org.pytorch.executorch.EValue
 import org.pytorch.executorch.Module
 import org.pytorch.executorch.Tensor
+import threat.net.FlowScorer
+import threat.net.NetBundle
+import threat.net.NetEngine
 import threat.v2.Bloom
 import threat.v2.CharModelV2
 import threat.v2.CharScorer
@@ -76,6 +79,13 @@ class AppContainer(private val ctx: Context) {
         EngineV2(assets, { messageModel }, { urlModel }, explain, { Keys.hmac() })
     }
 
+    // ---- network checker (a .pcap picked by the user; same rules, model and policy as the Pi Sentinel)
+    val netBundle: NetBundle by lazy { NetBundle(assetText("net_v1.json")) }
+    private val flowScorer by lazy { PteFlowScorer(modelFile("flow_v1.pte").absolutePath) }
+    /** A missing or broken flow model means "no ML evidence" + INCONCLUSIVE floor (NetEngine guard), never a crash. */
+    val netEngine: NetEngine by lazy { NetEngine(netBundle) { runCatching { flowScorer }.getOrNull() } }
+    fun demoCapture(): ByteArray = asset("net_demo.pcap")
+
     // ---- Llama (optional; the template explanation is always there)
     // scripts/push_llama.sh copies the files into the app's own folder; /data/local/tmp/llama is the ExecuTorch demo
     // location, used only if the first folder has no model (some phones block adb from writing Android/data).
@@ -126,6 +136,7 @@ class PteScorer(private val path: String) : CharScorer {
         @Volatile private var generation = 0
         /** After a Llama load: every char-CNN loads its program again before its next run. */
         fun invalidateAll() { generation++ }
+        fun generationNow() = generation
     }
 
     private var module: Module? = null
@@ -139,5 +150,21 @@ class PteScorer(private val path: String) : CharScorer {
         }
         val out = module!!.forward(EValue.from(Tensor.fromBlob(ids, longArrayOf(1, ids.size.toLong()))))
         RawScore(out[0].toTensor().dataAsFloatArray[0], out[1].toTensor().dataAsFloatArray)
+    }
+}
+
+/** Runs flow_v1.pte: 46 raw flow features float32 (1, 46) -> 8 logits (1, 8). Same lock and reload rule as PteScorer. */
+class PteFlowScorer(private val path: String) : FlowScorer {
+    private var module: Module? = null
+    private var loadedAt = -1
+    private val shape = longArrayOf(1, 46)
+
+    override fun logits(features: FloatArray): FloatArray = synchronized(NativeLock) {
+        if (module == null || loadedAt != PteScorer.generationNow()) {
+            module?.let { runCatching { it.destroy() } }
+            module = Module.load(path)
+            loadedAt = PteScorer.generationNow()
+        }
+        module!!.forward(EValue.from(Tensor.fromBlob(features, shape)))[0].toTensor().dataAsFloatArray
     }
 }

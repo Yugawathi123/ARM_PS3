@@ -32,9 +32,11 @@ Stale copies, safe for you to delete once you're happy:
 | 6 Android app rewrite (+ Bug 2 fix) | ✅ **CHECKPOINT 6** (built, not yet on a phone) | Kotlin v2 engine = Python on 4208/4208 evidence objects and 5158/5158 URLs (JVM). Compose app: Check / Result / History (SQLCipher + Keystore, masked, 30 days) / Settings. No internet/SMS permissions. App id `in.yuga.threatassistant`, release signing script. Phone tests written (`OnDeviceTest`) |
 | 6b On-phone run | ✅ 2026-12-05 (OPPO CPH2553, MT6833) | 4/4 OnDeviceTest pass; engine 4208/4208 verdicts = Python; History encrypted; Llama loads but every explanation times out (prefill ~11 tok/s, ~50 s per call), template shown. ColorOS popup and UI walk-through still to do with you watching |
 | 7 Evaluation + benchmarks | ✅ **COMPLETE** (2026-12-07) | `docs/EVALUATION.md` (generated). Decisions applied: Llama after the verdict (120 s, 1/5 validated on the phone), disguised-text fix (74/74), Bug 2 confirmed. Phone crash after Llama load found and fixed. OnDeviceTest 5/5, engine 4818/4818 on the phone |
+| v2.1 everyday messages | ✅ 2026-12-22 (not committed yet) | Normal OTP / missed-call / bank / service messages no longer flagged: golden 325/325 (was 298/301), messages 97.5% / 0.41% (was 98.75% / 0.54%; see EVALUATION.md §3 test-set note). JVM parity 4842/4842. Phone re-run pending |
+| Network intrusion detection | ✅ 2026-12-22 (not committed yet) | `docs/NETWORK.md`. Pi 5 Sentinel (`sentinel/`), app Network tab (`threat/net`), CIC-IDS2017 flow model (`flow_v1.pte`), 12 rules. Kotlin = Python on 12 captures. **To do:** run on the Pi 5, `OnDeviceTest.networkModelAndDemoOnPhone` on the phone. The flow model files (`ml/models/flow_v1/`) are git-ignored like the others: CI's network test runs without them (expects INCONCLUSIVE on clean traffic) unless they are added with `git add -f` |
 
 ## CI (GitHub Actions)
-`.github/workflows/tests.yml`: job `fast-tests` (rules, URL, policy; no models) and job `golden` (needs the 7 model
+`.github/workflows/tests.yml`: job `fast-tests` (rules, URL, policy, network; no models) and job `golden` (needs the 7 model
 files: `ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}` and `artifacts/android/feed.bloom`,
 ~2.8 MB). They stay in .gitignore but are committed with `git add -f` (tracked files are not affected by
 .gitignore); after retraining, re-add them the same way. Dry-run on a clean CPU-only checkout: all pass. No secrets needed.

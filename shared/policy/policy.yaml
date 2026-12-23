@@ -8,7 +8,7 @@
 #
 # Rows are checked top to bottom; the first row that matches decides. Row 4 is a transform, not a verdict:
 # it lowers ML-only evidence for links on the exact-eTLD+1 allowlist, then evaluation continues at row 5.
-version: "2.0.0"
+version: "2.1.0"
 
 verdicts: [UNSUPPORTED_INPUT, HIGH_RISK, SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
 
@@ -40,6 +40,18 @@ rows:
       link and ALL its links are allowlisted, the message model's band also drops one step. Rules are never
       lowered. Sender names are never allowlisted.
 
+  - row: 4
+    id: everyday_message
+    when: >
+      (v2.1, "row 4b") the message is a recognised routine notification (shared/rules/message_rules.yaml `everyday`:
+      OTP, missed-call alert, bank/UPI transaction alert, routine service update), it has no call-to-action
+      blocker (a number to call other than toll-free, reply-with, prize/offer words, APK, pay a fee), no medium or
+      critical rule signal, and every link in it is official (allowlisted or the brand's own domain)
+    effect: >
+      the message model's band becomes none, and so does the URL model's band for those official links. Rules and
+      every other link check still count. The type is reported as policy.benign_context. Added because routine
+      OTP, missed-call and bank SMS were flagged by the message model alone.
+
   - row: 5
     id: combined_signals
     when: "count independent medium-strength units after row 4"
@@ -60,7 +72,10 @@ rows:
 
 # Signals that describe the same evidence count once in row 5.
 independence_groups:
-  ml: [ml.message, ml.url]
+  ml: [ml.message, ml.url, ml.flow]
+  # network (shared/network/net_rules.yaml)
+  recon: [net.port_scan, net.host_sweep]
+  dns_abuse: [net.dns_tunnel, net.dga]
   threat_deadline: [msg.urgent_threat, msg.electricity_disconnect]
   credential_link: [msg.credential_request_link, msg.reward_points_expiry]
   brand_url: [url.brand_in_path, url.suspicious_tld_keyword, url.brand_name_in_domain]

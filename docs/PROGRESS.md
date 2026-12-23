@@ -296,3 +296,27 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
 - Tests: JVM 20/20 (incl. 4818/4818 parity, 5 new UI model tests). Phone: OnDeviceTest 5/5; new UiAccessibilityTest
   6/6 (48 dp targets, labels, verdict words) on 4 of its last 5 runs; the other run failed in the quiz test, cause
   not captured. Contrast of every new colour pair measured >= 4.5:1.
+
+## v2.1: everyday messages + network intrusion detection (branch ui-redesign, 2026-12-22)
+- **False alarms on normal messages fixed.** Normal OTP, missed-call, bank-debit and service messages were being
+  flagged SUSPICIOUS by the message model. Changes:
+  - `everyday` recognisers + call-to-action blockers (message_rules.yaml);
+  - policy row 4b silences the model on routine messages only (no medium/critical rule, only official links);
+  - `msg.share_secret` no longer fires on delivery/ride OTPs that tell you to share the code with the rider;
+  - new `msg.fake_txn_callback` rule (fake debit alert + "not you? call this mobile");
+  - Swiggy/Zomato and official short domains added to the brand list.
+  - Results:
+    - golden suite 325/325 (was 298/301 + 3 XFAIL);
+    - held-out messages: 97.5% recall / 0.41% false alarms (was 98.75% / 0.54%), see EVALUATION.md §3 for the
+      test-set note;
+    - 110 extra everyday messages written for this change all Safe-looking, except one with a bit.ly link
+      (SUSPICIOUS by design);
+    - 13 disguised scams all flagged.
+  - Kotlin port updated: JVM parity 4842/4842.
+- **Network intrusion detection** (docs/NETWORK.md):
+  - pcap/pcapng parser, CICFlowMeter-style flows, 12 behaviour rules, CIC-IDS2017 flow MLP (ExecuTorch .pte +
+    numpy), same policy and validator with a network prompt;
+  - Raspberry Pi 5 Sentinel (live capture, replay, LAN dashboard, Llama worker);
+  - app Network tab (pick a capture; Kotlin port, identical to Python on 12 test captures).
+- Not done: Pi 5 benchmark on real hardware, phone run of the new on-device test, Llama for network alerts on the
+  phone, Hailo (documented as optional HailoRT pipeline only).

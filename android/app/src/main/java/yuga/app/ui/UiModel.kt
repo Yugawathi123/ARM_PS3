@@ -205,3 +205,29 @@ object Samples {
         HistoryEntry(4, now - 200_000_000, Verdict.Inconclusive, "A check could not finish", "https://bit.ly/3xYz", emptyList()),
     )
 }
+
+// ------------------------------------------------------------------------------------------------ network check
+
+/** NetReport -> what the Network tab shows. Device actions come from the network action catalog (same as the Pi). */
+fun threat.net.NetReport.toUi(fileName: String, b: threat.net.NetBundle): NetUi {
+    val v = if (policy.verdict == "UNSUPPORTED_INPUT") Verdict.Unsupported else Verdict.of(policy.verdict)
+    fun n(x: Int) = "%,d".format(x)
+    val dur = durationS
+    val len = when { dur < 1 -> "under 1 s"; dur < 120 -> "${dur.toInt()} s"; else -> "${(dur / 60).toInt()} min" }
+    val stats = if (v == Verdict.Unsupported) emptyList() else
+        listOf("Packets" to n(packets), "Connections" to n(flows), "Devices seen" to n(devices), "Length" to len)
+    val shown = alerts.filter { it.policy.verdict == "HIGH_RISK" || it.policy.verdict == "SUSPICIOUS" }
+    val notes = ArrayList<String>()
+    val low = alerts.size - shown.size
+    if (low > 0) notes.add("$low more device${if (low > 1) "s" else ""} with a minor note (for example a login sent without encryption): not counted as a warning.")
+    if (error != null) notes.add("Why: $error.")
+    if (detectors.any { !it.ok }) notes.add("A check could not finish (" + detectors.filter { !it.ok }.joinToString { it.id } + "), so Expose cannot say nothing was found.")
+    val details = listOf(
+        "Checked on this phone in ${"%.0f".format(totalMs)} ms. The capture was read once and not saved.",
+        "Rules ${b.versions.optString("net_rules")}, flow model ${b.modelName} ${b.modelVersion}, policy ${b.policy.version}, " +
+            "IP blocklist ${b.versions.optString("ip_feed")}",
+    ) + detectors.map { "${it.id}: ${if (it.ok) "ok" else "error"} (${"%.1f".format(it.ms)} ms)" }
+    return NetUi(fileName, v, text.headline, netSub(v), stats,
+        shown.map { a -> NetUiAlert(a.actor, Verdict.of(a.policy.verdict), a.text.headline, a.text.reasons.map { it.second },
+            a.text.actionIds.map(b::actionText)) }, notes, details)
+}

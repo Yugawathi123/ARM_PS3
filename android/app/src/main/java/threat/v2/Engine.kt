@@ -150,6 +150,7 @@ class EngineV2(
         if (!ok) return ev("unsupported", emptyList(), null, emptyList(), emptyList(), policy.decide(false))
 
         val dets = ArrayList<EvidenceV2.Detector>()
+        var everyday: String? = null
         val sigs = ArrayList<SignalV2>()
         val failed = ArrayList<String>()
         val links = guard("link_extraction", fail, dets) { rules.extractLinks(text).take(rules.maxLinks) }
@@ -160,6 +161,7 @@ class EngineV2(
         if (inputType == "message") {
             val s = guard("rules", fail, dets) { rules.messageSignals(text, links) }
             if (s == null) failed.add("rules") else sigs.addAll(s)
+            everyday = guard("everyday", fail, dets) { Opt2(rules.everydayType(text)) }?.v
             val m = guard("message_model", fail, dets) { messageMl(text) }
             if (m == null) failed.add("message_model") else m.signal?.let { sigs.add(it) }
         }
@@ -169,11 +171,12 @@ class EngineV2(
             val u = guard("url_model", fail, dets) { urlMl(l) }
             if (u == null) failed.add("url_model") else u.signal?.let { sigs.add(it) }
         }
-        val pol = policy.decide(true, sigs, failed, linkInfo.map { PolicyV2.LinkRef(it.url, it.allowlisted) })
+        val pol = policy.decide(true, sigs, failed, linkInfo.map { PolicyV2.LinkRef(it.url, it.allowlisted, it.official) }, everyday)
         return ev(inputType, linkInfo, entities.extract(text), sigs, dets, pol)
     }
 
     private class Opt(val signal: SignalV2?)
+    private class Opt2(val v: String?)
 
     private fun messageMl(text: String): Opt {
         val m = messageModel()

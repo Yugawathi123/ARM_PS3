@@ -34,6 +34,28 @@ for r in E.rules:
             if (r.id in fired) != (kind == "positive"):
                 fails.append(f"{r.id} {kind}: {text!r} -> fired {sorted(fired)}")
 
+# everyday-message recognisers (policy row 4b): a positive must be recognised as exactly its own type (or as an
+# earlier type), a negative must not be recognised as it; blocker positives must void any recognition.
+order = [tid for tid, _, _ in E.everyday]
+for tid, _, tests in E.everyday:
+    if not tests.get("positive") or not tests.get("negative"):
+        fails.append(f"everyday.{tid}: needs positive and negative tests")
+    for kind in ("positive", "negative"):
+        for text in tests.get(kind, []):
+            n += 1
+            got = E.everyday_type(text)
+            hit = got is not None and order.index(got) <= order.index(tid)
+            if kind == "negative":
+                hit = got == tid
+            if hit != (kind == "positive"):
+                fails.append(f"everyday.{tid} {kind}: {text!r} -> {got}")
+for kind in ("positive", "negative"):
+    for text in E.everyday_blocker_tests.get(kind, []):
+        n += 1
+        blocked = any(rx.search(text) for rx in E.everyday_blockers)
+        if blocked != (kind == "positive"):
+            fails.append(f"everyday blocker {kind}: {text!r} -> blocked={blocked}")
+
 # feed fixture: a tiny filter containing the positive example
 feed = Bloom.for_capacity(10, 1e-9)
 feed.add("h:" + urlnorm.parse("http://known-phish.example-bad.top/login").host_ascii)

@@ -25,8 +25,17 @@ def main():
     ap.add_argument("--top", type=int, default=10000)
     a = ap.parse_args()
     keep, dropped = set(), {"shortener": 0, "user_content": 0, "ip_or_invalid": 0}
-    with open(DATA_RAW / "tranco.csv", newline="") as f:
-        for _, row in zip(range(a.top), csv.reader(f)):
+    tranco = DATA_RAW / "tranco.csv"
+    if not tranco.exists():
+        # raw data not fetched on this machine: keep the current file's domains (built from Tranco earlier) and
+        # add any new official brand domains, so a brand-list edit does not need the 10k-row download
+        print(f"{tranco} missing: merging brand domains into the existing allowlist")
+        keep = {l.strip() for l in open(OUT, encoding="utf-8") if l.strip() and not l.startswith("#")}
+        rows = []
+    else:
+        rows = list(zip(range(a.top), csv.reader(open(tranco, newline=""))))
+    if True:
+        for _, row in rows:
             info = normalize.parse(row[1].strip().lower())
             if not info.valid or info.is_ip:
                 dropped["ip_or_invalid"] += 1
