@@ -2,9 +2,10 @@
 
     .venv/bin/python ml/network_model/build_ip_feed.py          (needs internet once; the device never does)
 
-Sources (both free to use, see their terms):
-  abuse.ch Feodo Tracker botnet C2 blocklist  https://feodotracker.abuse.ch/downloads/ipblocklist.txt   (CC0)
-  Emerging Threats compromised hosts          https://rules.emergingthreats.net/blockrules/compromised-ips.txt
+Source (licence checked 2026-12-23, docs/data_cards/threat_lists.md):
+  abuse.ch Feodo Tracker botnet C2 blocklist  https://feodotracker.abuse.ch/downloads/ipblocklist.txt
+                                              (CC0, abuse.ch terms of use section 3.4)
+Not used: Emerging Threats compromised-ips.txt (no published licence; removed 2026-12-23).
 Private / reserved addresses are dropped (a home LAN address must never be "known malicious"). The file records the
 date and per-source counts; the Pi and the phone load it as is, so an air-gapped site can sideload a newer copy.
 """
@@ -16,8 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "shared" / "network" / "ip_blocklist.txt"
-SOURCES = [("abuse.ch Feodo Tracker", "https://feodotracker.abuse.ch/downloads/ipblocklist.txt"),
-           ("Emerging Threats compromised", "https://rules.emergingthreats.net/blockrules/compromised-ips.txt")]
+SOURCES = [("abuse.ch Feodo Tracker (CC0)", "https://feodotracker.abuse.ch/downloads/ipblocklist.txt")]
 
 
 def fetch(url):

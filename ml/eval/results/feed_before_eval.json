@@ -1,0 +1,32 @@
+{
+ "feed": "ml/models/url_v2/feed_eval.bloom",
+ "feed_keys": 131461,
+ "feed_bytes": 551301,
+ "tranco_filter": {
+  "n": 1000000,
+  "hits": 0,
+  "hit_rate": 0.0,
+  "hits_top_10k": 0,
+  "examples": [],
+  "seconds": 61.9
+ },
+ "urls_test_time": {
+  "phishing": {
+   "n": 3667,
+   "hit": 13,
+   "by_key": {
+    "none": 3654,
+    "host": 9,
+    "url": 4
+   }
+  },
+  "benign": {
+   "n": 27007,
+   "hit": 1,
+   "by_key": {
+    "none": 27006,
+    "host": 1
+   }
+  }
+ }
+}

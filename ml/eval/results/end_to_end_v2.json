@@ -69,7 +69,7 @@
    "scam|row5|combined_signals": 77,
    "scam|row7|nothing_found": 2
   },
-  "seconds": 39.9
+  "seconds": 14.4
  },
  "messages_excluded_spam_slice": {
   "SUSPICIOUS": 62,
@@ -117,64 +117,62 @@
  "urls_test_time": {
   "n_phishing": 3667,
   "n_benign": 27007,
-  "recall_caught": 0.67194,
-  "recall_high_risk": 0.02863,
-  "benign_fpr_any_non_safe": 0.00174,
-  "benign_high_risk": 1,
-  "benign_high_risk_rate": 4e-05,
+  "recall_caught": 0.69566,
+  "recall_high_risk": 0.02536,
+  "benign_fpr_any_non_safe": 0.00267,
+  "benign_high_risk": 0,
+  "benign_high_risk_rate": 0.0,
   "verdicts": {
    "phishing": {
-    "SUSPICIOUS": 2359,
-    "HIGH_RISK": 105,
-    "SAFE_UNVERIFIED": 1202,
+    "SUSPICIOUS": 2458,
+    "HIGH_RISK": 93,
+    "SAFE_UNVERIFIED": 1115,
     "UNSUPPORTED_INPUT": 1
    },
    "benign": {
-    "SAFE_UNVERIFIED": 26960,
-    "SUSPICIOUS": 46,
-    "HIGH_RISK": 1
+    "SAFE_UNVERIFIED": 26935,
+    "SUSPICIOUS": 72
    }
   },
   "by_kind": {
    "homepage": {
     "n_phishing": 2070,
     "n_benign": 23039,
-    "recall_caught": 0.70773,
+    "recall_caught": 0.70725,
     "recall_high_risk": 0.02126,
-    "benign_fpr_any_non_safe": 0.00156,
-    "benign_high_risk": 1,
-    "benign_high_risk_rate": 4e-05,
+    "benign_fpr_any_non_safe": 0.00191,
+    "benign_high_risk": 0,
+    "benign_high_risk_rate": 0.0,
     "verdicts": {
      "phishing": {
-      "SUSPICIOUS": 1421,
+      "SUSPICIOUS": 1420,
       "HIGH_RISK": 44,
-      "SAFE_UNVERIFIED": 605
+      "SAFE_UNVERIFIED": 606
      },
      "benign": {
-      "SAFE_UNVERIFIED": 23003,
-      "SUSPICIOUS": 35,
-      "HIGH_RISK": 1
+      "SAFE_UNVERIFIED": 22995,
+      "SUSPICIOUS": 44
      }
     }
    },
    "deep": {
     "n_phishing": 1597,
     "n_benign": 3968,
-    "recall_caught": 0.62555,
-    "recall_high_risk": 0.0382,
-    "benign_fpr_any_non_safe": 0.00277,
+    "recall_caught": 0.68065,
+    "recall_high_risk": 0.03068,
+    "benign_fpr_any_non_safe": 0.00706,
     "benign_high_risk": 0,
     "benign_high_risk_rate": 0.0,
     "verdicts": {
      "phishing": {
-      "SUSPICIOUS": 938,
-      "HIGH_RISK": 61,
-      "SAFE_UNVERIFIED": 597,
+      "SUSPICIOUS": 1038,
+      "HIGH_RISK": 49,
+      "SAFE_UNVERIFIED": 509,
       "UNSUPPORTED_INPUT": 1
      },
      "benign": {
-      "SAFE_UNVERIFIED": 3957,
-      "SUSPICIOUS": 11
+      "SAFE_UNVERIFIED": 3940,
+      "SUSPICIOUS": 28
      }
     }
    }
@@ -182,11 +180,11 @@
   "false_alarms": [
    {
     "tag": "homepage",
-    "verdict": "HIGH_RISK",
+    "verdict": "SUSPICIOUS",
     "signals": [
-     "url.feed_hit"
+     "url.suspicious_tld_keyword"
     ],
-    "text": "https://www.roberthood.net"
+    "text": "https://absolutbank.ru/"
    },
    {
     "tag": "homepage",
@@ -194,15 +192,16 @@
     "signals": [
      "url.brand_name_in_domain"
     ],
-    "text": "https://9to5google.com/"
+    "text": "https://ad-delivery.net/"
    },
    {
     "tag": "homepage",
     "verdict": "SUSPICIOUS",
     "signals": [
-     "url.suspicious_tld_keyword"
+     "url.suspicious_tld",
+     "ml.url(flag)"
     ],
-    "text": "https://absolutbank.ru/"
+    "text": "https://adguard-vpn.online/"
    },
    {
     "tag": "homepage",
@@ -240,17 +239,18 @@
     "tag": "homepage",
     "verdict": "SUSPICIOUS",
     "signals": [
-     "ml.url(high)"
+     "url.suspicious_tld",
+     "ml.url(flag)"
     ],
-    "text": "https://www.bip.gdansk.pl"
+    "text": "https://betjili365.vip/"
    },
    {
     "tag": "homepage",
     "verdict": "SUSPICIOUS",
     "signals": [
-     "ml.url(flag)"
+     "ml.url(high)"
     ],
-    "text": "https://www.boutique.afnor.org"
+    "text": "https://www.bip.gdansk.pl"
    },
    {
     "tag": "homepage",
@@ -298,9 +298,35 @@
     "verdict": "SUSPICIOUS",
     "signals": [
      "url.suspicious_tld",
+     "ml.url(flag)"
+    ],
+    "text": "https://downloadpage.xyz/"
+   },
+   {
+    "tag": "homepage",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_name_in_domain"
+    ],
+    "text": "https://dropboxapi.com/"
+   },
+   {
+    "tag": "homepage",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.suspicious_tld",
      "ml.url(high)"
     ],
     "text": "https://fhcdngroup.online/"
+   },
+   {
+    "tag": "homepage",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.suspicious_tld",
+     "ml.url(flag)"
+    ],
+    "text": "https://filesdl.top/"
    },
    {
     "tag": "homepage",
@@ -319,40 +345,6 @@
     "text": "https://www.indiancompany.info"
    },
    {
-    "tag": "homepage",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "ml.url(flag)"
-    ],
-    "text": "https://www.m.anewsa.com"
-   },
-   {
-    "tag": "homepage",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.suspicious_tld",
-     "ml.url(high)"
-    ],
-    "text": "https://www.mantova1911.club"
-   },
-   {
-    "tag": "homepage",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.suspicious_tld",
-     "ml.url(flag)"
-    ],
-    "text": "https://www.maslo.top"
-   },
-   {
-    "tag": "homepage",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.brand_name_in_domain"
-    ],
-    "text": "https://www.microsoftrnd.co.il"
-   },
-   {
     "tag": "deep",
     "verdict": "SUSPICIOUS",
     "signals": [
@@ -367,6 +359,126 @@
      "ml.url(high)"
     ],
     "text": "https://console.inven.co.kr/bpm"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "ml.url(flag)"
+    ],
+    "text": "https://console.inven.co.kr/luigi3"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "ml.url(flag)"
+    ],
+    "text": "https://console.inven.co.kr/skul"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.dondominio.com/es/help/88/como-configuro-las-cuentas-correo-en-microsoft-outlook/"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.hostgator.com.br/blog/como-apagar-historico-google/"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.hostgator.com.br/blog/como-deslogar-conta-gmail-celular/"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.hostgator.com.br/blog/google-trends-o-que-e-e-como-utilizar-a-ferramenta/"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.hostgator.com.br/blog/publicar-no-instagram-e-facebook/"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.jagran.com/technology/tech-news-apple-watch-series-12-airtag-airpods-pro-3-airpods-max-2-and-homepod-mini-2-red-edition-launched-40454297.html"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.suspicious_tld_keyword"
+    ],
+    "text": "https://jino.ru/payment"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.suspicious_tld_keyword"
+    ],
+    "text": "https://jino.ru/payment/fastpayment"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.n-able.com/press/in-the-news/n-able-announces-milestone-adoption-of-backup-for-microsoft-365"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.n-able.com/press/press-releases/n-able-collaborates-with-microsoft-to-maximize-the-cloud-for-msps-with-n-able-cloud-commander"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.n-able.com/press/press-releases/n-able-enhances-modern-workplace-with-powerful-device-management-for-apple-and-automation-through-generative-ai"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "ml.url(flag)"
+    ],
+    "text": "https://na.afribaba.com/ads/Home+Katima+Mulilo.htm"
+   },
+   {
+    "tag": "deep",
+    "verdict": "SUSPICIOUS",
+    "signals": [
+     "url.brand_in_path"
+    ],
+    "text": "https://www.nic.do/2026/10/ya-estamos-en-whatsapp/"
    },
    {
     "tag": "deep",
@@ -391,59 +503,6 @@
      "ml.url(high)"
     ],
     "text": "https://www.php.net/thanks.php"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "ml.url(high)"
-    ],
-    "text": "https://schools.duolingo.com/help"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.shortener",
-     "ml.url(flag)"
-    ],
-    "text": "https://tinyurl.com/app"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.shortener",
-     "ml.url(flag)"
-    ],
-    "text": "https://tinyurl.com/app/help"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.shortener",
-     "ml.url(high)"
-    ],
-    "text": "https://tinyurl.com/app/login"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.brand_in_path",
-     "url.shortener"
-    ],
-    "text": "https://tinyurl.com/blog/tag/instagram/"
-   },
-   {
-    "tag": "deep",
-    "verdict": "SUSPICIOUS",
-    "signals": [
-     "url.brand_in_path",
-     "url.user_content_host"
-    ],
-    "text": "https://wordpress.com/go/tutorials/how-to-add-google-tag-manager-to-your-wordpress-website/"
    }
   ],
   "missed": [
@@ -575,22 +634,20 @@
    }
   ],
   "by_row": {
-   "homepage|benign|row2|feed_hit": 1,
-   "homepage|benign|row5|combined_signals": 35,
-   "homepage|benign|row7|nothing_found": 23003,
+   "homepage|benign|row5|combined_signals": 44,
+   "homepage|benign|row7|nothing_found": 22995,
    "homepage|phishing|row3|critical_rule": 17,
-   "homepage|phishing|row5|combined_signals": 1448,
-   "homepage|phishing|row7|nothing_found": 605,
-   "deep|benign|row5|combined_signals": 11,
-   "deep|benign|row7|nothing_found": 3957,
+   "homepage|phishing|row5|combined_signals": 1447,
+   "homepage|phishing|row7|nothing_found": 606,
+   "deep|benign|row5|combined_signals": 28,
+   "deep|benign|row7|nothing_found": 3940,
    "deep|phishing|row1|unsupported_input": 1,
-   "deep|phishing|row2|feed_hit": 13,
    "deep|phishing|row3|critical_rule": 12,
-   "deep|phishing|row5|combined_signals": 974,
-   "deep|phishing|row7|nothing_found": 597
+   "deep|phishing|row5|combined_signals": 1075,
+   "deep|phishing|row7|nothing_found": 509
   },
   "sampled": null,
-  "seconds": 143.0
+  "seconds": 36656.4
  },
  "acceptance": {
   "messages": {
@@ -599,7 +656,7 @@
    "scam_recall_ge_90pct": true
   },
   "urls": {
-   "benign_high_risk_is_0": false,
+   "benign_high_risk_is_0": true,
    "benign_fpr_le_2pct": true,
    "phishing_recall_ge_90pct": false
   }

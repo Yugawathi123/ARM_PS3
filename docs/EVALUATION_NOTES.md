@@ -80,7 +80,7 @@ UCI is a minority of training data as required: 4,107 real rows (UCI and Mishraâ
 |---|---|---|---|---|
 | PhiUSIIL (UCI 2024) | 235,795 | both | real; benign side is homepages only | CC BY 4.0 |
 | PhishTank `verified_online` (snapshot 2026-12-03, submissions 2013 â†’ 2026-12-02) | 42,117 | phishing | real, **timestamped** | PhishTank terms (free with attribution) |
-| OpenPhish community feed (snapshot 2026-12-03 01:12 UTC) | 300 | phishing | real | OpenPhish community terms (non-commercial / academic) |
+| OpenPhish community feed (snapshot 2026-12-03 01:12 UTC) | 300 | phishing | real | OpenPhish community terms (non-commercial; no redistribution). Test set on this PC only; never trained on or shipped (removed from feed.bloom 2026-12-23) |
 | Tranco top 20,000 | 20,000 | benign | homepage URLs built from domain names | Tranco terms |
 | **Public sitemaps** of Tranco top 3,000 + 35 Indian official domains (collected 2026-12-03) | 32,147 | benign | real **deep** URLs from 933 sites | URLs only |
 | Common Crawl index CC-MAIN-2026-43 | 30 | benign | real deep URLs | abandoned: the index returned HTTP 503 |

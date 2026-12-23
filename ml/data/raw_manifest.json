@@ -58,12 +58,14 @@
     "phishtank/verified_online_20261203.csv.bz2": {
       "sha256": "4b91760dfe6192288c59d06ae83a7a14acf3163d46d984e45887f60a30608f49",
       "source": "https://phishtank.org/developer_info.php (verified_online dump)",
-      "licence": "PhishTank terms: free use with attribution"
+      "licence": "PhishTank terms: free use with attribution",
+      "used_for": "URL model training/val/test (local). Not shipped in feed.bloom since 2026-12-23: terms not confirmed."
     },
     "openphish/feed_20261203T0112.txt": {
       "sha256": "1a9f0fbc9d1424f144b0ef48b993f21320ea6bc3c271cf433e8afd5046da97f7",
       "source": "https://openphish.com/feed.txt (community feed snapshot)",
-      "licence": "OpenPhish community feed terms (non-commercial / academic)"
+      "licence": "OpenPhish community feed terms (non-commercial / academic)",
+      "used_for": "URL test set only (evaluation on this PC). Never shipped: OpenPhish terms forbid redistribution."
     },
     "sitemaps/deep_urls.jsonl": {
       "sha256": "c4672854cf5de1ed15c9ca54d2a0968ae46f86c9c7692253268c7e99ecbc0072",
@@ -84,6 +86,18 @@
       "sha256": "6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92",
       "source": "https://www.unicode.org/Public/security/latest/confusables.txt (version dated 2026-08-06)",
       "licence": "Unicode License v3 / terms of use (https://www.unicode.org/terms_of_use.html)"
+    },
+    "phishing_database/phishing-domains-ACTIVE_20261223.txt": {
+      "sha256": "40b756f823de3bdf7e75bbedf4b30de1580180e36e3ab052b47ed83a02507228",
+      "source": "https://phish.co.za/latest/phishing-domains-ACTIVE.txt",
+      "licence": "MIT (Phishing.Database, notice in shared/licenses/THIRD_PARTY_NOTICES.txt)",
+      "used_for": "shipped feed.bloom"
+    },
+    "phishing_database/phishing-links-ACTIVE_20261223.txt": {
+      "sha256": "b36bc8fa0d3be02f16bf0e22691325edb0bd6ef374797dc20fdec0f469f43243",
+      "source": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+      "licence": "MIT (Phishing.Database, notice in shared/licenses/THIRD_PARTY_NOTICES.txt)",
+      "used_for": "shipped feed.bloom"
     }
   }
 }

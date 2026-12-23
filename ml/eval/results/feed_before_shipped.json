@@ -1,0 +1,343 @@
+{
+ "feed": "artifacts/android/feed.bloom",
+ "feed_keys": 137673,
+ "feed_bytes": 577351,
+ "tranco_filter": {
+  "n": 1000000,
+  "hits": 0,
+  "hit_rate": 0.0,
+  "hits_top_10k": 0,
+  "examples": [],
+  "seconds": 61.9
+ },
+ "tranco_engine": {
+  "n": 10000,
+  "verdicts": {
+   "SAFE_UNVERIFIED": 9854,
+   "SUSPICIOUS": 145,
+   "HIGH_RISK": 1
+  },
+  "high_risk": 1,
+  "suspicious": 145,
+  "false_alarms": [
+   {
+    "rank": 1781,
+    "domain": "xn--42cf7cgd7gxbd4m7c.cc",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 194506,
+    "domain": "1813698.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 107164,
+    "domain": "88xx90.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 334408,
+    "domain": "writerospzm.shop",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 922649,
+    "domain": "xn--80aaggvgieoeoa2bo7l.xn--p1ai",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 840602,
+    "domain": "xavionred.vip",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 885771,
+    "domain": "636363.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 931296,
+    "domain": "qwo231sdx.club",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 157753,
+    "domain": "panasonic.cn",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 361573,
+    "domain": "ca7wheres.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 572875,
+    "domain": "bqg308.xyz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 843488,
+    "domain": "zj2gj441.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 953807,
+    "domain": "evfzp25264.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 919089,
+    "domain": "242444.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 879717,
+    "domain": "japansexmovies.shop",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 553937,
+    "domain": "okiklan.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 945601,
+    "domain": "emaillabs.info.pl",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 101673,
+    "domain": "dyrs3.vip",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 923964,
+    "domain": "rmqxjsboxlva.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 523639,
+    "domain": "4626946.xyz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 843429,
+    "domain": "zing4.vip",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 97869,
+    "domain": "bidslink.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 773691,
+    "domain": "e2q8yl.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 404384,
+    "domain": "zee61thocands.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 692885,
+    "domain": "usa61ours.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 151075,
+    "domain": "hedonist.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 750733,
+    "domain": "818p6.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 982802,
+    "domain": "casino601.online",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 306276,
+    "domain": "tarkovrip-pk.fun",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 600342,
+    "domain": "casino48ndj.buzz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 18075,
+    "domain": "copper6.live",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 546627,
+    "domain": "connectingoilgas.online",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 206754,
+    "domain": "abf0864b1b.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 748978,
+    "domain": "56715.win",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 475759,
+    "domain": "youtubefanfest.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 264060,
+    "domain": "onesignal.email",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 734624,
+    "domain": "javhay1.blog",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 359473,
+    "domain": "tkfwnkekmjsm.wtf",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 397046,
+    "domain": "zee33measures.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 969173,
+    "domain": "xxphim.cfd",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 778136,
+    "domain": "fire62jl.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 826909,
+    "domain": "sss88.win",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 93167,
+    "domain": "holavidq.online",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 251346,
+    "domain": "cubeland.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 863609,
+    "domain": "web3gate.cc",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 519337,
+    "domain": "zee61suchs.xyz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 795161,
+    "domain": "l9k8x4.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 649591,
+    "domain": "889992752.xyz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 548050,
+    "domain": "hdfcbankvyapar.com",
+    "verdict": "HIGH_RISK"
+   },
+   {
+    "rank": 581772,
+    "domain": "rudalgame.website",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 492875,
+    "domain": "ottlinks.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 485551,
+    "domain": "seguidores.online",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 820411,
+    "domain": "s0jj0j0w.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 772647,
+    "domain": "dp04v3.com",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 520764,
+    "domain": "gg4500.bet",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 965539,
+    "domain": "smkn2kalianda.web.id",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 841419,
+    "domain": "xsportv-de596bbe2f.xyz",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 382751,
+    "domain": "usa61hospitals.top",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 219103,
+    "domain": "alfa-bank.info",
+    "verdict": "SUSPICIOUS"
+   },
+   {
+    "rank": 287865,
+    "domain": "baccarat991.vip",
+    "verdict": "SUSPICIOUS"
+   }
+  ],
+  "seconds": 48.7
+ },
+ "urls_test_time": {
+  "phishing": {
+   "n": 3667,
+   "hit": 3449,
+   "by_key": {
+    "url": 3449,
+    "none": 218
+   }
+  },
+  "benign": {
+   "n": 27007,
+   "hit": 0,
+   "by_key": {
+    "none": 27007
+   }
+  }
+ }
+}

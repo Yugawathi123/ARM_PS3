@@ -60,8 +60,10 @@ broadcast discovery traffic never counts. Without these filters the flow splitti
 The independence groups in the policy stop two views of the same behaviour from being counted as two warnings:
 `recon` = port scan + host sweep, `dns_abuse` = DNS tunnel + DGA, `ml` = all model signals.
 
-**Offline threat feed.** `shared/network/ip_blocklist.txt` (1,840 addresses) is built by
-`ml/network_model/build_ip_feed.py` from abuse.ch Feodo Tracker and the Emerging Threats compromised-IP list. It is
+**Offline threat feed.** `shared/network/ip_blocklist.txt` (5 addresses, 2026-12-23) is built by
+`ml/network_model/build_ip_feed.py` from abuse.ch Feodo Tracker only (CC0). The Emerging Threats compromised-IP
+list was removed on 2026-12-23 because it has no published licence (`docs/data_cards/threat_lists.md`); Feodo
+Tracker itself has not been updated since March 2026, so this rule rarely fires on real traffic. It is
 a file on the device: in an air-gapped network it can be updated by copying a new file across.
 
 ### Flow model (`ml/network_model/`)

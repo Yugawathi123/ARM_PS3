@@ -150,7 +150,9 @@ def sec_detectors(msg, url, det):
         if f:
             out.append(f"\nPhishing feed (Bloom filter, offline): it covered {f['hit_url'] + f['hit_host']} of "
                        f"{f['post_cutoff_reports']} phishing URLs reported after its cutoff ({pct(f['hit_rate'], 2)}). "
-                       "An offline feed only helps with campaigns already reported.")
+                       "The shipped list (Phishing.Database) is undated, so the time-split filter is empty and the "
+                       "URL numbers are without a feed; see docs/data_cards/threat_lists.md and "
+                       "ml/eval/results/feed_after_shipped.json. An offline feed only helps with campaigns already reported.")
     return "\n\n".join(out)
 
 

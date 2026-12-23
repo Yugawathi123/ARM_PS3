@@ -1,4 +1,15 @@
-"""Build the offline threat-feed Bloom filter from the phishing feeds in ml/data/raw.
+"""Build the offline threat-feed Bloom filter from the phishing lists in ml/data/raw.
+
+Sources (--sources, comma-separated; default = only lists whose licence allows shipping them in the app,
+see docs/data_cards/threat_lists.md):
+  phishing_database   Phishing.Database ACTIVE links (MIT, phish.co.za): URL keys for links with a path or query;
+                      a host key only when the host is also on its domains list. Domains-list entries alone and bare
+                      homepage links add nothing (whole-site claims; the lists hold hacked/re-registered real sites).
+                      Undated: every entry counts as reported on its snapshot date (file name), so a --cutoff build
+                      before that date holds none.
+  phishtank           PhishTank verified_online dumps (terms not confirmed: NOT shipped, comparison only)
+  phiusiil            PhiUSIIL phishing URLs (CC BY 4.0; upstream sources not confirmed: NOT shipped)
+OpenPhish is never used: its terms forbid redistribution.
 
   --cutoff 2026-10-01   only feed entries reported before the cutoff (PhiUSIIL counts as old). This is the
                         EVALUATION filter: it is what a phone updated on the cutoff day would hold, and it is
@@ -13,7 +24,7 @@ Host-level keys (block the whole host) are added only when all hold:
 Everything else only gets exact-URL keys, and a URL key with an empty path is skipped for known-good domains
 (a feed entry "google.com" would otherwise block Google's homepage).
 
-Run: .venv/bin/python ml/url_model/build_feed_bloom.py [--cutoff YYYY-MM-DD] --out PATH
+Run: .venv/bin/python ml/url_model/build_feed_bloom.py [--sources a,b] [--cutoff YYYY-MM-DD] --out PATH
 """
 import argparse
 import bz2
@@ -34,19 +45,60 @@ FP_RATE = 1e-7
 HOST_KEY_MAX_AGE_DAYS = 365
 
 
-def feed_rows():
-    """(url, time or None) for every phishing feed entry."""
-    ph = pd.read_csv(DATA_RAW / "phiusiil" / "PhiUSIIL_Phishing_URL_Dataset.csv", usecols=["URL", "label"])
-    for u in ph.loc[ph.label == 0, "URL"]:
-        yield u, None
-    for f in sorted((DATA_RAW / "phishtank").glob("verified_online_*.csv.bz2")):
-        pt = pd.read_csv(bz2.open(f, "rt", encoding="utf-8", errors="replace"), usecols=["url", "submission_time"])
-        for u, t in pt.values:
-            yield u, (pd.Timestamp(t).tz_convert("UTC") if pd.notna(t) else None)
-    for f in sorted((DATA_RAW / "openphish").glob("feed_*.txt")):
-        t = pd.Timestamp(re.search(r"feed_(\d{8}T\d{4})", f.name).group(1), tz="UTC")
-        for u in f.read_text(encoding="utf-8").split():
+SHIPPED_SOURCES = ("phishing_database",)
+ALL_SOURCES = ("phishing_database", "phishtank", "phiusiil")
+
+
+def _pdb_file(kind):
+    d = DATA_RAW / "phishing_database"
+    files = sorted(d.glob(f"phishing-{kind}-ACTIVE_*.txt"))
+    if not files:
+        raise SystemExit(f"missing {d}/phishing-{kind}-ACTIVE_YYYYMMDD.txt (scripts/fetch_threat_lists.sh)")
+    f = files[-1]                                       # newest snapshot only: older ones hold inactive entries
+    return f, pd.Timestamp(re.search(r"_(\d{8})\.txt$", f.name).group(1), tz="UTC")
+
+
+def _lines(f):
+    for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            yield line
+
+
+def pdb_domains():
+    """Hosts on the Phishing.Database domains list. Used only to confirm a host key for a host that the links list
+    also names: a domain on the domains list alone adds no key, because that list also holds once-legitimate sites
+    (hacked or re-registered), and a host key would mark the whole site HIGH_RISK."""
+    return {x.lower() for x in _lines(_pdb_file("domains")[0])}
+
+
+def _pdb_rows():
+    """Phishing.Database links. A bare homepage link (no path, no query) is a whole-site claim, like a domains-list
+    entry, so it adds no key either."""
+    f, t = _pdb_file("links")
+    for u in _lines(f):
+        info = normalize.parse(u)
+        if info.valid and (info.path or info.query):
             yield u, t
+
+
+def feed_rows(sources=SHIPPED_SOURCES):
+    """(url, time or None) for every entry of the chosen sources."""
+    unknown = set(sources) - set(ALL_SOURCES)
+    if unknown:
+        raise SystemExit(f"unknown source(s) {sorted(unknown)}; choose from {ALL_SOURCES}")
+    if "phishing_database" in sources:
+        yield from _pdb_rows()
+    if "phiusiil" in sources:
+        ph = pd.read_csv(DATA_RAW / "phiusiil" / "PhiUSIIL_Phishing_URL_Dataset.csv", usecols=["URL", "label"])
+        for u in ph.loc[ph.label == 0, "URL"]:
+            yield u, None
+    if "phishtank" in sources:
+        for f in sorted((DATA_RAW / "phishtank").glob("verified_online_*.csv.bz2")):
+            pt = pd.read_csv(bz2.open(f, "rt", encoding="utf-8", errors="replace"),
+                             usecols=["url", "submission_time"])
+            for u, t in pt.values:
+                yield u, (pd.Timestamp(t).tz_convert("UTC") if pd.notna(t) else None)
 
 
 def benign_etld1s():
@@ -70,14 +122,16 @@ def tranco_etld1s():
     return out
 
 
-def build(cutoff=None):
+def build(cutoff=None, sources=SHIPPED_SOURCES):
     cut = pd.Timestamp(cutoff, tz="UTC") if cutoff else None
     ref = cut if cut is not None else pd.Timestamp.now(tz="UTC")
     oldest = ref - pd.Timedelta(days=HOST_KEY_MAX_AGE_DAYS)
     safe_domains = benign_etld1s() | lists.allowlist()
     popular = tranco_etld1s()
+    confirmed = pdb_domains() if "phishing_database" in sources else set()
+    pdb_t = _pdb_file("links")[1] if "phishing_database" in sources else None
     keys, stats = set(), {"feed_rows": 0, "after_cutoff_skipped": 0, "invalid": 0, "host_keys": 0, "url_keys": 0}
-    for url, t in feed_rows():
+    for url, t in feed_rows(sources):
         if cut is not None and t is not None and t >= cut:
             stats["after_cutoff_skipped"] += 1
             continue
@@ -95,6 +149,8 @@ def build(cutoff=None):
             stats["homepage_of_known_good_skipped"] = stats.get("homepage_of_known_good_skipped", 0) + 1
         dedicated = not (lists.is_shortener(info) or info.host_ascii in lists.user_content_hosts()
                          or info.etld1 in lists.user_content_hosts() or known_good)
+        if t is not None and t == pdb_t and info.host_ascii not in confirmed:
+            dedicated = False                           # Phishing.Database host keys need both lists to agree
         if dedicated and t is not None and t >= oldest:
             keys.add("h:" + info.host_ascii)
     stats["host_keys"] = sum(k.startswith("h:") for k in keys)
@@ -108,12 +164,14 @@ def build(cutoff=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cutoff")
+    ap.add_argument("--sources", default=",".join(SHIPPED_SOURCES))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    bloom, stats = build(a.cutoff)
+    sources = tuple(x.strip() for x in a.sources.split(",") if x.strip())
+    bloom, stats = build(a.cutoff, sources)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     bloom.save(a.out)
-    meta = {"cutoff": a.cutoff, "m_bits": bloom.m, "k": bloom.k, "n": bloom.n,
+    meta = {"sources": list(sources), "cutoff": a.cutoff, "m_bits": bloom.m, "k": bloom.k, "n": bloom.n,
             "expected_fp_rate": bloom.expected_fp_rate(), "bytes": (bloom.m + 7) // 8, **stats}
     Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta, indent=2))

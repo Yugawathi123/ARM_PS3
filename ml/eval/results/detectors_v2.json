@@ -57,10 +57,10 @@
       "ml_flag": 1451,
       "union": 1466,
       "id:url.user_content_host": 604,
-      "rule_low": 1403,
+      "rule_low": 1409,
       "id:url.brand_name_in_domain": 31,
-      "id:url.suspicious_tld": 867,
-      "rule_none": 602,
+      "id:url.suspicious_tld": 873,
+      "rule_none": 596,
       "id:url.brand_lookalike_domain": 7,
       "rule_critical": 17,
       "id:url.brand_in_subdomain": 10,
@@ -70,62 +70,61 @@
     "phishing|deep": {
       "n": 1597,
       "id:url.ip_host": 4,
-      "rule_medium": 58,
+      "rule_medium": 59,
       "ml_flag": 1081,
-      "union": 1107,
-      "rule_none": 964,
+      "union": 1097,
+      "rule_none": 825,
       "id:url.redirect_wrapper": 14,
-      "rule_low": 550,
+      "rule_low": 701,
       "id:url.user_content_host": 194,
-      "id:url.suspicious_tld": 349,
+      "id:url.suspicious_tld": 500,
       "id:url.userinfo": 1,
       "id:url.brand_in_path": 16,
-      "id:url.suspicious_tld_keyword": 30,
+      "id:url.suspicious_tld_keyword": 31,
       "id:url.brand_name_in_domain": 8,
       "id:url.brand_lookalike_domain": 10,
-      "rule_critical": 25,
-      "id:url.feed_hit": 13,
+      "rule_critical": 12,
       "id:url.brand_in_subdomain": 2,
       "id:url.shortener": 17
     },
     "benign|homepage": {
       "n": 23039,
-      "rule_none": 22560,
+      "rule_none": 22506,
       "ml_flag": 30,
-      "union": 41,
-      "id:url.suspicious_tld": 442,
-      "rule_low": 468,
-      "id:url.brand_name_in_domain": 5,
-      "rule_medium": 10,
-      "id:url.suspicious_tld_keyword": 5,
+      "union": 45,
+      "id:url.suspicious_tld": 487,
+      "rule_low": 518,
+      "id:url.suspicious_tld_keyword": 6,
+      "rule_medium": 15,
+      "id:url.brand_name_in_domain": 9,
+      "id:url.brand_other_tld": 20,
       "id:url.user_content_host": 5,
-      "id:url.brand_other_tld": 15,
       "id:url.shortener": 5,
-      "id:url.feed_hit": 1,
-      "rule_critical": 1,
       "id:url.punycode_host": 1
     },
     "benign|deep": {
       "n": 3968,
-      "rule_none": 3878,
+      "rule_none": 3777,
       "ml_flag": 16,
-      "union": 18,
+      "union": 32,
+      "id:url.suspicious_tld": 87,
+      "rule_low": 175,
+      "id:url.brand_in_path": 13,
+      "rule_medium": 16,
+      "id:url.suspicious_tld_keyword": 3,
       "id:url.shortener": 30,
-      "rule_low": 88,
-      "id:url.brand_in_path": 2,
-      "rule_medium": 2,
       "id:url.user_content_host": 60
     },
     "summary": {
       "rules_critical": {
-        "phishing_recall": 0.01145,
-        "benign_fpr": 4e-05,
+        "phishing_recall": 0.00791,
+        "benign_fpr": 0.0,
         "benign_deep_fpr": 0.0
       },
       "rules_medium_or_critical": {
-        "phishing_recall": 0.04036,
-        "benign_fpr": 0.00048,
-        "benign_deep_fpr": 0.0005
+        "phishing_recall": 0.03709,
+        "benign_fpr": 0.00115,
+        "benign_deep_fpr": 0.00403
       },
       "ml_flag": {
         "phishing_recall": 0.69048,
@@ -133,34 +132,36 @@
         "benign_deep_fpr": 0.00403
       },
       "union": {
-        "phishing_recall": 0.70166,
-        "benign_fpr": 0.00218,
-        "benign_deep_fpr": 0.00454
+        "phishing_recall": 0.69894,
+        "benign_fpr": 0.00285,
+        "benign_deep_fpr": 0.00806
       }
     },
     "feed_on_test_time": {
-      "phishing_hits": 13,
-      "benign_hits": 1
+      "phishing_hits": 0,
+      "benign_hits": 0
     },
     "feed_post_cutoff_coverage": {
-      "post_cutoff_reports": 3779,
-      "hit_url": 23,
-      "hit_host": 9,
-      "hit_rate": 0.00847
+      "post_cutoff_reports": 3479,
+      "hit_url": 0,
+      "hit_host": 0,
+      "hit_rate": 0.0
     },
     "feed_filter": {
+      "sources": [
+        "phishing_database"
+      ],
       "cutoff": "2026-10-01",
-      "m_bits": 4410215,
-      "k": 23,
-      "n": 131461,
-      "expected_fp_rate": 1.000591540149324e-07,
-      "bytes": 551277,
-      "feed_rows": 139583,
-      "after_cutoff_skipped": 3779,
+      "m_bits": 64,
+      "k": 44,
+      "n": 0,
+      "expected_fp_rate": 0.0,
+      "bytes": 8,
+      "feed_rows": 0,
+      "after_cutoff_skipped": 43504,
       "invalid": 0,
-      "host_keys": 2700,
-      "url_keys": 128761,
-      "homepage_of_known_good_skipped": 13522
+      "host_keys": 0,
+      "url_keys": 0
     }
   }
 }

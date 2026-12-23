@@ -67,12 +67,13 @@ def messages(E):
 
 def post_cutoff_feed_coverage(bloom):
     """Of phishing reported on/after the cutoff (all reports, not de-duplicated by domain), how many would the
-    pre-cutoff filter have flagged?"""
+    pre-cutoff filter have flagged? The dated post-cutoff reports are PhishTank's (used here as local test data only,
+    never shipped; OpenPhish is no longer used at all)."""
     from ml.url_model.build_feed_bloom import feed_rows
     import pandas as pd
     cut = pd.Timestamp(CUTOFF, tz="UTC")
     n, hit = 0, Counter()
-    for url, t in feed_rows():
+    for url, t in feed_rows(("phishtank",)):
         if t is not None and t >= cut:
             n += 1
             k = lookup(bloom, urlnorm.parse(str(url)))

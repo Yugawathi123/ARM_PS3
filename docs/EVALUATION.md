@@ -62,7 +62,13 @@ Time split = a cross-period check: the model only saw URLs reported before the c
 The rules are written for Indian scam patterns; on 2011 UK/Singapore SMS they rarely fire, so the ML model does almost all the work there. The golden suite (§3) is where the rules are tested.
 
 
-Phishing feed (Bloom filter, offline): it covered 32 of 3779 phishing URLs reported after its cutoff (0.85%). An offline feed only helps with campaigns already reported.
+Phishing feed (Bloom filter, offline): since 2026-12-23 the shipped filter is built only from Phishing.Database
+(MIT; OpenPhish and PhishTank removed for licence reasons, see `docs/data_cards/threat_lists.md`). Its entries
+have no report date, so a filter "as of the cutoff" holds nothing and the time-split numbers below are **without
+any feed**. The shipped filter itself, checked separately (`ml/eval/results/feed_after_shipped.json`): 0 hits on the
+Tranco top 1M, 0 on the 27,007 benign test URLs, 4 on the 3,667 test phishing URLs (optimistic: the list is from
+after the test period). Before the change the time-split filter (PhishTank + PhiUSIIL) covered 32 of 3779 phishing
+URLs reported after its cutoff (0.85%). An offline feed only helps with campaigns already reported.
 
 ## 3. Whole engine, end to end (rules + ML + URL checks + feed + policy)
 
@@ -83,12 +89,15 @@ debit alert with a personal callback number, and others). Before: 298/301 with 3
 | Messages, real test split | 80 | 736 | 97.50% | 3.75% | 0.41% | 0 |
 | Your real Indian messages (held-out topics) | 0 | 9 | _not measured_ | _not measured_ | 0.00% | 0 |
 | Phase 0 probes (hand-written) | 30 | 40 | 100.00% | 76.67% | 0.00% | 0 |
-| URLs, time split | 3667 | 27007 | 67.19% | 2.86% | 0.17% | 1 |
+| URLs, time split (no feed, see §2; Majestic allowlist) | 3667 | 27007 | 69.57% | 2.54% | 0.27% | 0 |
 
 | URL kind | Caught | Benign non-safe |
 |---|---|---|
-| homepage | 70.77% | 0.16% |
-| deep | 62.56% | 0.28% |
+| homepage | 70.73% | 0.19% |
+| deep | 68.07% | 0.71% |
+
+Allowlist source changed on 2026-12-23 from Tranco to Majestic Million (licence; see `docs/data_cards/threat_lists.md`).
+With the Tranco allowlist the URL row was 66.92% caught / 0.17% benign non-safe (deep 0.28%).
 
 Most scams end as SUSPICIOUS, not HIGH_RISK: by policy a model score alone never gives HIGH_RISK (it needs a critical rule or two independent signals). The URL set is mostly non-Indian, generic phishing; recall there is the honest weak spot of an offline, lexical-only URL check.
 
