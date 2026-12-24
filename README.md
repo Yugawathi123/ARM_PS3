@@ -132,6 +132,7 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the engine, the policy and the Llama validator fit together.
 - [docs/EVALUATION.md](docs/EVALUATION.md): every number, with how to reproduce it.
+- [docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md): the whole system in one report; [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): demo video script.
 - [docs/DNS_GUARD.md](docs/DNS_GUARD.md): the Network Guard on the phone (DNS-only VPN, detectors, tests).
 - [docs/NETWORK.md](docs/NETWORK.md): network intrusion detection from capture files and the Pi Sentinel (paused).
 - [docs/PROGRESS.md](docs/PROGRESS.md): what was built in each phase and why.

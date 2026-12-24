@@ -341,4 +341,8 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   - no-own-connections check in the build.
 - Tested on the Android 17 emulator: GuardVpnTest end to end and OnDeviceTest 7/7. Two bugs found there were fixed:
   forwarding loop through the VPN's own DNS, and the tunnel staying up after stop.
-- Not done: phone measurements (N4: battery, latency, memory, alerts per day), which need a real phone.
+- **N4, evaluation and docs.** Added EVALUATION.md §11 (DGA, Guard tests, phone measurements as TODO, limits),
+  docs/TECHNICAL_REPORT.md, docs/DEMO_SCRIPT.md (60-second network scene) and a phone checklist in DNS_GUARD.md.
+- Not done (needs a real phone): battery, added DNS latency, RAM and false alarms per day with the Guard on; the
+  Chrome check of the `.invalid` test name; a signed release build (needs `scripts/make_release_key.sh`, run by the
+  owner).

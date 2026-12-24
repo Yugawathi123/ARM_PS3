@@ -241,6 +241,50 @@ Full details: [NETWORK.md](NETWORK.md).
 - Llama on network alerts (PC CPU): 6/8 validated, 16–19 s each (`ml/eval/results/net_llama_pc.json`).
 - Not measured yet: the Pi 5 itself, the `.pte` on the phone (test written), and false alarms on a real network.
 
+## 11. Network Guard on the phone (DNS; hand-written from `ml/eval/results/dga_v1.json`, `dns_golden.json`)
+
+Details and design: [DNS_GUARD.md](DNS_GUARD.md).
+
+**DGA model, 12 held-out families** (never in training; 29,817 benign + 27,934 DGA test domains):
+
+| Threshold | Recall | Benign FPR | Precision | Confusion (TP / FP / TN / FN) |
+|---|---|---|---|---|
+| flag 0.492 | 68.33% | 1.03% (target ≤ 1%: just above, not retuned) | 98.41% | 19,088 / 308 / 29,509 / 8,846 |
+| high 0.976 | 56.96% | 0.10% | 99.81% | 15,910 / 31 / 29,786 / 12,024 |
+
+ROC AUC 0.9226. Word-list DGAs (suppobox, nymaim2) are missed: 2–4% recall. On the phone a flag alone is never shown;
+see the policy in DNS_GUARD.md.
+
+**Guard, end to end:**
+
+| Check | Result |
+|---|---|
+| DNS golden suite (72 benign app lookups, 41 malicious, 9 edge), every event schema-valid | 122/122; benign shown: 0 |
+| Kotlin DnsGuard = Python, event by event | identical (EngineDnsParityTest) |
+| Internet works with the Guard on; test name → HIGH_RISK for the right app; blocking; clean stop | passed on the Android 17 emulator (GuardVpnTest) |
+| `dga_v1.pte` = PyTorch | max logit diff 9.5e-6 (PC and x86_64 emulator) |
+| App makes no connection of its own | scripts/check_no_own_connections.sh + NoOwnConnectionsTest pass |
+| SMS/link checks unchanged | golden 325/325, JVM parity 4842/4842, emulator engine 4842/4842 |
+
+**Phone measurements:** not measured yet. They need a real phone; emulator numbers would be meaningless for battery
+and speed.
+
+| Measure | Target | Result |
+|---|---|---|
+| Battery per hour, Guard on vs off | small | TODO (phone) |
+| Added DNS latency, median | < 10 ms | TODO (phone) |
+| RAM with the Guard on | | TODO (phone) |
+| False alarms per day on normal use | ≤ 1 | TODO (phone) |
+
+**Limits:**
+- Coverage: this phone only.
+- What it cannot see:
+  - encrypted traffic is never inspected;
+  - apps with their own encrypted DNS (DoH) are invisible, as are all lookups when Private DNS is set to a hostname.
+- Attribution needs Android 10+; some system lookups show as "Android system" or "Unknown app".
+- Detection: lists only know reported sites, and the DGA model misses word-list DGAs.
+- A Pi network sensor for the whole home network is planned for later. The Pi Sentinel code is paused.
+
 ## 9. Reproduce
 
 | Step | Command |

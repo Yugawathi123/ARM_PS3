@@ -114,12 +114,16 @@ Found and fixed while testing on the emulator:
 2. Browse, open WhatsApp, YouTube and a bank app for 10 minutes. Internet must work normally, and these apps must
    appear under "Apps today" with their names (no alerts).
 3. In Chrome, open `http://guard-test.yuga.invalid` (debug build). A High risk alert for Chrome and a notification
-   must appear.
+   must appear. (If Chrome refuses `.invalid` names without a lookup, use `adb shell ping -c1 guard-test.yuga.invalid`
+   instead; the alert then names "ADB shell".)
 4. Open the alert, tap Block, then reload the page: it must fail to load. Unblock it again in "Blocked sites".
 5. Switch between Wi-Fi and mobile data with the Guard on: internet must keep working.
 6. Set Private DNS to a hostname (e.g. dns.google): the "Private DNS is on" notice must appear.
 7. Turn the Guard off: the key icon disappears and internet works.
-8. Run `adb shell am instrument -w -e class yuga.app.GuardVpnTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`
+8. Airplane mode with the Guard off: checking a pasted SMS and a link still works exactly as before (all offline).
+   With the Guard on and airplane mode on, lookups simply fail like without the Guard, and checks still work.
+9. Force-stop YUGA in Settings with the Guard on: Android removes the VPN and internet keeps working (no lock-out).
+10. Run `adb shell am instrument -w -e class yuga.app.GuardVpnTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`
    (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`).
 
 ## Measurements (N4)
