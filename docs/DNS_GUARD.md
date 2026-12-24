@@ -1,6 +1,6 @@
 # DNS Guard (network monitoring on the phone)
 
-Status: N2 (DGA model) and N3 (the Guard in the app) done; tested end to end on the Android emulator. N4 (phone
+Status: N2 (DGA model) and N3 (the Guard in the app) done; tested end to end on the Android emulator and on a real phone (2026-12-24). N4 (phone
 measurements: battery, latency, memory, alerts per day) needs a real phone: see "Measurements" below.
 
 <p align="center">
@@ -124,19 +124,32 @@ Found and fixed while testing on the emulator:
    With the Guard on and airplane mode on, lookups simply fail like without the Guard, and checks still work.
 9. Force-stop YUGA in Settings with the Guard on: Android removes the VPN and internet keeps working (no lock-out).
 10. Run `adb shell am instrument -w -e class yuga.app.GuardVpnTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`
-   (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`).
+   (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`; on ColorOS/OPPO phones adb may not
+   set app-ops, so instead turn the Guard on once in the app and accept the VPN request, then run the test).
 
 ## Measurements (N4)
 
-Not measured yet: these need a real phone (none was connected; emulator numbers would not mean anything for battery or
-speed). Fill this table with `scripts/phone_benchmark.sh` and a one-day run:
+Measured on 2026-12-24 on a real phone: OPPO CPH2553, Android 15, MediaTek MT6833 (arm64), Wi-Fi with Private DNS "Automatic". The phone was on USB power, so battery
+could not be measured in this session.
 
 | Measure | How | Result |
 |---|---|---|
-| Battery per day with the Guard on | Settings → Battery, 24 h normal use, Guard on vs off | TODO (phone) |
-| Added DNS latency | `adb shell ping` name lookups, Guard on vs off, 100 names | TODO (phone) |
-| Memory of the Guard | `dumpsys meminfo in.yuga.threatassistant` with the Guard on | TODO (phone) |
-| Alerts per day on normal use | count after one day | TODO (phone) |
+| Battery per day with the Guard on | Settings → Battery, 24 h normal use, Guard on vs off | TODO (needs a day off USB power) |
+| Added DNS latency | `adb shell ping` of 60 never-seen names (`<random>.example.com`, so no cache), Guard on vs off | median 148.5 ms on vs 95 ms off (**+53 ms**); p90 215 vs 138 ms |
+| Where the time goes (Guard on) | temporary timing log in the forwarder | finding the app ~1 ms, socket setup ~1.5 ms, answer from 8.8.8.8 over plain UDP ~77 ms |
+| Memory of the Guard | `dumpsys meminfo` with the Guard on, app in background (same process as the app, models loaded) | 130 MB PSS (Java heap 17 MB, native heap 32 MB) |
+| CPU when idle | `top` with the Guard on, app in background | 0% |
+| Alerts per day on normal use | count after one day | TODO (one day of use); in the first test minutes no real app raised an alert |
+
+Why lookups are slower: on this Wi-Fi, Android normally sends lookups to 8.8.8.8 as encrypted DNS-over-TLS
+(Private DNS "Automatic", validated). With the Guard on, apps send lookups to the Guard as plain DNS, and the Guard
+forwards them as plain DNS on port 53, which on this network answers more slowly. YUGA's own work is about 3 ms.
+This also means that **with the Guard on, lookups leave the phone unencrypted** on networks where Android would
+otherwise have encrypted them. Forwarding over DNS-over-TLS would fix both, but needs a TLS connection to the DNS
+server, which the current "one protected UDP socket" rule does not allow; this is an open decision.
+
+Phone test results (same day): OnDeviceTest 7/7 (message, URL, DGA and flow `.pte` = PyTorch, max logit diff
+≤ 9.5e-6; engine 4842/4842; Llama explains; history encrypted) and GuardVpnTest passed three times on Wi-Fi.
 
 
 ## DGA model (`dga_v1`)

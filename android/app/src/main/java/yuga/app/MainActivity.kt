@@ -96,11 +96,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val info = buildInfo()
         if (savedInstanceState == null) handle(intent)
-        // Guard was on when the app or phone last stopped: start it again if the VPN permission still holds
-        if (savedInstanceState == null && vm.guardWanted && !vm.guardState.value.running) {
+        // Guard was on when the app or phone last stopped: start it again if the VPN permission still holds.
+        // Also when Android restores the app from Recents (after an update or a kill), not only on a fresh start.
+        if (!vm.guardState.value.running && (application as YugaApp).container.prefs.getBoolean("guard_on", false)) {
             if (VpnService.prepare(this) == null) runCatching { DnsVpnService.start(this) }.onFailure { vm.wantGuard(false) }
             else vm.wantGuard(false)
-        }
+        } else if (vm.guardWanted && !vm.guardState.value.running) vm.wantGuard(false)   // revoked while the app was open
         setContent {
             YugaTheme(vm.highContrast, vm.themeMode, vm.textScale) {
                 if (!vm.onboarded) OnboardingScreen(vm::finishOnboarding) else App(info)

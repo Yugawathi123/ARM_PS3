@@ -234,6 +234,10 @@ class DnsVpnService : VpnService() {
         stopSelf()
     }
 
-    override fun onRevoke() { shutdown("Another VPN was turned on, or the VPN was turned off in Settings") }
+    override fun onRevoke() {
+        // The user (or another VPN) took the VPN away: do not turn the Guard back on at the next app start.
+        (application as YugaApp).container.prefs.edit().putBoolean("guard_on", false).apply()
+        shutdown("Another VPN was turned on, or the VPN was turned off in Settings")
+    }
     override fun onDestroy() { if (tun != null) shutdown(null); super.onDestroy() }
 }

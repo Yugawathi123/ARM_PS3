@@ -261,26 +261,27 @@ see the policy in DNS_GUARD.md.
 |---|---|
 | DNS golden suite (72 benign app lookups, 41 malicious, 9 edge), every event schema-valid | 122/122; benign shown: 0 |
 | Kotlin DnsGuard = Python, event by event | identical (EngineDnsParityTest) |
-| Internet works with the Guard on; test name → HIGH_RISK for the right app; blocking; clean stop | passed on the Android 17 emulator (GuardVpnTest) |
+| Internet works with the Guard on; test name → HIGH_RISK for the right app; blocking; clean stop | passed on the Android 17 emulator and on a real phone, Android 15 (GuardVpnTest) |
 | `dga_v1.pte` = PyTorch | max logit diff 9.5e-6 (PC and x86_64 emulator) |
 | App makes no connection of its own | scripts/check_no_own_connections.sh + NoOwnConnectionsTest pass |
 | SMS/link checks unchanged | golden 325/325, JVM parity 4842/4842, emulator engine 4842/4842 |
 
-**Phone measurements:** not measured yet. They need a real phone; emulator numbers would be meaningless for battery
-and speed.
+**Phone measurements** (2026-12-24, OPPO CPH2553, Android 15, MediaTek MT6833 (arm64), Wi-Fi with Private DNS "Automatic"; details in DNS_GUARD.md):
 
 | Measure | Target | Result |
 |---|---|---|
-| Battery per hour, Guard on vs off | small | TODO (phone) |
-| Added DNS latency, median | < 10 ms | TODO (phone) |
-| RAM with the Guard on | | TODO (phone) |
-| False alarms per day on normal use | ≤ 1 | TODO (phone) |
+| Battery per hour, Guard on vs off | small | TODO (phone was on USB power) |
+| Added DNS latency, median | < 10 ms | **+53 ms (missed)**: 148.5 ms on vs 95 ms off, 60 uncached names. YUGA's own work ≈ 3 ms; the rest is plain DNS to 8.8.8.8 being slower than the encrypted DNS Android uses without the Guard |
+| RAM with the Guard on | | 130 MB PSS (whole app process, models loaded); idle CPU 0% |
+| False alarms per day on normal use | ≤ 1 | TODO (one day of use) |
 
 **Limits:**
 - Coverage: this phone only.
 - What it cannot see:
   - encrypted traffic is never inspected;
   - apps with their own encrypted DNS (DoH) are invisible, as are all lookups when Private DNS is set to a hostname.
+- With Private DNS on "Automatic", Android's encrypted DNS is replaced by plain DNS while the Guard is on (see the
+  latency row).
 - Attribution needs Android 10+; some system lookups show as "Android system" or "Unknown app".
 - Detection: lists only know reported sites, and the DGA model misses word-list DGAs.
 - A Pi network sensor for the whole home network is planned for later. The Pi Sentinel code is paused.

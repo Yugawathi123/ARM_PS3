@@ -346,3 +346,9 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
 - Not done (needs a real phone): battery, added DNS latency, RAM and false alarms per day with the Guard on; the
   Chrome check of the `.invalid` test name; a signed release build (needs `scripts/make_release_key.sh`, run by the
   owner).
+- **Phone test (2026-12-24, OPPO CPH2553, Android 15, MT6833).** Installed the debug build over the old one.
+  OnDeviceTest 7/7 and GuardVpnTest pass on Wi-Fi. Measured: added DNS latency +53 ms median (target < 10 ms missed;
+  cause: plain DNS replaces Android's validated DNS-over-TLS while the Guard is on; YUGA's own work ≈ 3 ms), 130 MB PSS,
+  idle CPU 0%. Bug found and fixed: the Guard did not come back on when Android restored the app from Recents (after an
+  update or a kill); it now restarts whenever the app opens while "Guard on" is saved, and a revoked VPN clears that
+  setting. Still TODO: battery and alerts per day (need a day off USB power).
