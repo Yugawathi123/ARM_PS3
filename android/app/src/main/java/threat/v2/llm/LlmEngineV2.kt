@@ -106,7 +106,11 @@ class LlmEngineV2(
 
     /** Explanation for this evidence. Never throws: on any failure the template is returned with the reason. */
     /** [deadlineMs] is the app's budget from llm_config.json; only the phone benchmark passes a longer one. */
-    suspend fun explain(ev: LlmEvidence, deadlineMs: Long = x.deadlineMs): LlmExplanation = withContext(Dispatchers.Default) {
+    /** [with]: another explanation config for the same model (the DNS Guard's), so Llama is loaded only once. */
+    suspend fun explain(ev: LlmEvidence, deadlineMs: Long = x.deadlineMs, with: ExplainV2 = x): LlmExplanation =
+        explainWith(with, ev, deadlineMs)
+
+    private suspend fun explainWith(x: ExplainV2, ev: LlmEvidence, deadlineMs: Long): LlmExplanation = withContext(Dispatchers.Default) {
         if (!x.llmApplicable(ev)) return@withContext LlmExplanation("template", x.template(ev), null, 0, null)
         lock.withLock {
             val t0 = System.currentTimeMillis()

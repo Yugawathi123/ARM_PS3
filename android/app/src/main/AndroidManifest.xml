@@ -2,11 +2,26 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- YUGA works fully offline (brief Phase 6, tier 0 ingestion only): no internet, no SMS, no notification listener,
-         no app scanning, no background service. Libraries must not add network permissions either. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- YUGA never opens a connection of its own: no analytics, no list or model downloads, no online Llama.
+         INTERNET is here only so the DNS Guard (a DNS-only VpnService, off by default) can pass other apps' DNS
+         lookups on to the network's own resolver (scripts/check_no_own_connections.sh enforces this in the build).
+         Still none of: SMS, notification listener, accessibility, QUERY_ALL_PACKAGES, CA certificates. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional "data use per app" (Level 1); only works after the user grants Usage access in Settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+
+    <!-- App names for the Guard's per-app list: launcher apps only (no QUERY_ALL_PACKAGES). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <!-- Check history stays on the phone: no cloud backup, no device-to-device transfer. -->
     <application
@@ -46,6 +61,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- DNS Guard: DNS-only VPN, started only when the user turns the Guard on. -->
+        <service
+            android:name="yuga.app.guard.DnsVpnService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device DNS-only VPN that checks which sites apps look up (DNS Guard)" />
+        </service>
     </application>
 
 </manifest>

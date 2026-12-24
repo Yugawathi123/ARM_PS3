@@ -11,7 +11,18 @@ runs on the phone:
 - Llama 3.2 1B, run through [ExecuTorch](https://pytorch.org/executorch/), can then write a plainer headline. A
   validator checks that headline against the evidence before it is shown.
 
-The app has **no internet permission**. Nothing you check leaves the phone.
+Nothing you check leaves the phone, and the app never opens a connection of its own. The only network permission
+is for the optional **Network Guard**, a DNS-only VPN that passes other apps' lookups on to your network's DNS server.
+
+**Network Guard** ([docs/DNS_GUARD.md](docs/DNS_GUARD.md)). It is off by default. When on, it warns when an app on the
+phone looks up:
+- a known phishing site;
+- a look-alike of a bank or brand;
+- a machine-generated malware name (DGA model on ExecuTorch);
+- the same server on a timer.
+
+It also warns when the network itself redirects sites. It sees only site names (DNS) and which app asked: no content,
+no certificates, no uploads.
 
 **Network intrusion detection** ([docs/NETWORK.md](docs/NETWORK.md)). The same engine design watches network
 traffic:
@@ -44,7 +55,8 @@ History entry is blurred because it is a real bank SMS.</sub></p>
 | **What to do** | Action cards: don't click, block the sender, use the official site, call 1930, report on cybercrime.gov.in. |
 | **Learn** | Cards on common Indian scams (UPI collect, KYC, parcel, digital arrest, fake job) and a swipe quiz, all offline. |
 | **History** | Encrypted (SQLCipher), codes and numbers hidden, deleted after 30 days, can be turned off. |
-| **Network** | Pick a capture file: every device that attacked or behaved like an infected machine is listed with the reasons and what to do. The Pi Sentinel does the same live for a whole network. |
+| **Network Guard** | Live: which app looked up a dangerous site, with the reasons, Block, and the app's settings. Optional data use per app. A simulation shows it without real malware. |
+| **Capture file** | Pick a capture file: every device that attacked or behaved like an infected machine is listed with the reasons and what to do. The Pi Sentinel does the same live for a whole network. |
 | **How you check** | Paste the text, share it to Expose, or select it and choose "Check with Expose". The app never reads your SMS or notifications. |
 
 ## Results (measured: see [docs/EVALUATION.md](docs/EVALUATION.md))
@@ -108,7 +120,10 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 
 ## Privacy
 
-- No internet, SMS, notification-listener or contacts permission (checked in the merged manifest).
+- No SMS, notification-listener, accessibility, contacts, location or app-scanning permission.
+- INTERNET is used only by the Network Guard to pass other apps' DNS lookups on; YUGA itself never connects anywhere
+  (no analytics, no downloads; `scripts/check_no_own_connections.sh` enforces this in the build).
+- The Guard is off by default, sees only site names, and keeps an encrypted log of names for 30 days.
 - Checks run only on text you paste, share or select, or a capture file you pick (read once, not kept).
 - Links are never opened to check them.
 - History is encrypted, masked, kept 30 days and can be switched off.
@@ -117,5 +132,6 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the engine, the policy and the Llama validator fit together.
 - [docs/EVALUATION.md](docs/EVALUATION.md): every number, with how to reproduce it.
-- [docs/NETWORK.md](docs/NETWORK.md): network intrusion detection (Pi Sentinel and the app's Network tab).
+- [docs/DNS_GUARD.md](docs/DNS_GUARD.md): the Network Guard on the phone (DNS-only VPN, detectors, tests).
+- [docs/NETWORK.md](docs/NETWORK.md): network intrusion detection from capture files and the Pi Sentinel (paused).
 - [docs/PROGRESS.md](docs/PROGRESS.md): what was built in each phase and why.

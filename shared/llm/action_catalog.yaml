@@ -132,3 +132,58 @@ network_defaults:
   SUSPICIOUS: [scan_device, keep_monitoring, update_device]
   INCONCLUSIVE: [retry_capture, keep_monitoring]
   SAFE_UNVERIFIED: [keep_monitoring]
+
+# ---------------- phone DNS Guard alerts (threat_class "phone_dns": the phone's own DNS lookups) ----------------
+# Actions the user can take on the phone itself. "block_domain" and "app_settings" are buttons in the app.
+dns_actions:
+  - id: block_domain
+    prompt: "block this domain in YUGA"
+    text: "Block this domain in YUGA's Network Guard, so no app on this phone can reach it."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: app_settings
+    prompt: "uninstall or restrict the app"
+    text: "Open the app's settings: uninstall it if you do not know it, or remove its permissions and background data."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: dont_enter_details
+    prompt: "do not enter passwords or card details"
+    text: "Do not type passwords, OTPs, PINs or card details on any page this app opened."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: leave_wifi
+    prompt: "turn off Wi-Fi or forget this network"
+    text: "Turn off Wi-Fi, or forget this network in Settings, and use mobile data until you are on a network you trust."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: use_mobile_data
+    prompt: "switch to mobile data"
+    text: "Switch to mobile data for banking and payments while on this network."
+    link: null
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: report_1930
+    prompt: "report to cybercrime.gov.in or call 1930"
+    text: "If money or an account was affected, call 1930 or report at cybercrime.gov.in."
+    link: "https://cybercrime.gov.in"
+    verdicts: [HIGH_RISK, SUSPICIOUS]
+  - id: keep_guard_on
+    prompt: "keep Network Guard on"
+    text: "Keep Network Guard on: if the same app keeps showing warning signs, uninstall it."
+    link: null
+    verdicts: [SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
+
+dns_offer:
+  HIGH_RISK: [block_domain, app_settings, dont_enter_details, report_1930]
+  SUSPICIOUS: [block_domain, app_settings, leave_wifi, keep_guard_on]
+  INCONCLUSIVE: [keep_guard_on]
+  SAFE_UNVERIFIED: [keep_guard_on]
+
+dns_defaults:
+  HIGH_RISK: [block_domain, app_settings, dont_enter_details]
+  SUSPICIOUS: [block_domain, app_settings, keep_guard_on]
+  INCONCLUSIVE: [keep_guard_on]
+  SAFE_UNVERIFIED: [keep_guard_on]
+# template actions when every counted signal is about the network, not an app (hijack, resolver change, open Wi-Fi)
+dns_defaults_network:
+  HIGH_RISK: [leave_wifi, use_mobile_data, keep_guard_on]
+  SUSPICIOUS: [leave_wifi, use_mobile_data, keep_guard_on]

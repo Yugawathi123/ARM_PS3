@@ -86,6 +86,7 @@ def main():
     t_high = fit.threshold_for_fpr(pv[yva == 0], HIGH_FPR)
     cal = {"temperature": T, "thresholds": {"flag": t_flag, "high": t_high},
            "chosen_on": f"validation benign, FPR <= {FLAG_FPR} (flag) / {HIGH_FPR} (high)"}
+    cal["ece"] = fit.ece(pv, yva)
     json.dump(cal, open(OUT / "calibration.json", "w"), indent=1)
 
     res = {"model": "dga_v1", "params": sum(p.numel() for p in model.parameters()), "temperature": T,

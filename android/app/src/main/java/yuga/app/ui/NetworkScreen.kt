@@ -52,20 +52,21 @@ fun netSub(v: Verdict) = when (v) {
 }
 
 @Composable
-fun NetworkScreen(checking: Boolean, result: NetUi?, onPick: () -> Unit, onDemo: () -> Unit, onNew: () -> Unit) {
+fun NetworkScreen(checking: Boolean, result: NetUi?, onPick: () -> Unit, onDemo: () -> Unit, onNew: () -> Unit, onBack: () -> Unit = {}) {
     when {
         checking -> ScanningNet()
         result != null -> NetResult(result, onNew)
-        else -> NetHome(onPick, onDemo)
+        else -> NetHome(onPick, onDemo, onBack)
     }
 }
 
 @Composable
-private fun NetHome(onPick: () -> Unit, onDemo: () -> Unit) {
+private fun NetHome(onPick: () -> Unit, onDemo: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         GradientHeader {
             Spacer(Modifier.statusBarsPadding())
-            Text("Network check", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(ExposeIcons.Back, "Back to the Guard", tint = Color.White) }
+            Text("Analyse a capture file", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() })
             Text("Find attacks and infected devices in a traffic capture", color = Color.White, style = MaterialTheme.typography.bodyMedium)
             Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
@@ -98,6 +99,10 @@ private fun NetHome(onPick: () -> Unit, onDemo: () -> Unit) {
                     "YUGA Sentinel on a Raspberry Pi (which watches the whole network live).", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 Pill("Checked on this phone. Nothing is uploaded or kept.", ExposeIcons.Lock)
+                Spacer(Modifier.height(8.dp))
+                Text("The flow model here was trained on office-network traffic (CIC-IDS2017), not on phone traffic. " +
+                    "It is used only for capture files, never for the Guard's live alerts.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

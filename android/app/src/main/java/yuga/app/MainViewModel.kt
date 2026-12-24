@@ -19,6 +19,12 @@ import threat.v2.EvidenceV2
 import threat.v2.llm.Explanation
 import yuga.app.ui.LearnContent
 import yuga.app.ui.ThemeMode
+import yuga.app.guard.AppDay
+import yuga.app.guard.AppUsage
+import yuga.app.guard.GuardAlert
+import yuga.app.guard.GuardRuntime
+import threat.v2.llm.ExplainV2
+import org.json.JSONObject
 
 enum class Tab { Home, Network, Learn, History, Settings }
 
@@ -219,6 +225,97 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    // ---- DNS Guard (Network tab). The Guard itself runs in guard/DnsVpnService; this only reads its log.
+    enum class NetView { Guard, Capture }
+    var netView by mutableStateOf(NetView.Guard)
+    val guardState get() = c.guard.state
+    var guardAlerts by mutableStateOf<List<GuardAlert>>(emptyList()); private set
+    var guardApps by mutableStateOf<List<AppDay>>(emptyList()); private set
+    var blockedDomains by mutableStateOf<Set<String>>(emptySet()); private set
+    var usage by mutableStateOf<List<AppUsage>>(emptyList()); private set
+    var usageAccess by mutableStateOf(false); private set
+    var openAlert by mutableStateOf<GuardAlert?>(null)
+    var alertShown by mutableStateOf<Explanation?>(null); private set
+    var alertStatus by mutableStateOf("template"); private set
+    var alertExplaining by mutableStateOf(false); private set
+    var simulation by mutableStateOf<List<GuardRuntime.SimAlert>?>(null); private set
+    var simulating by mutableStateOf(false); private set
+    var quietHours by mutableStateOf(c.prefs.getBoolean("guard_quiet_hours", true)); private set
+    var guardWanted by mutableStateOf(c.prefs.getBoolean("guard_on", false)); private set   // off by default
+
+    fun refreshGuard() = viewModelScope.launch {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val st = c.guard.store
+                Triple(st.alerts(), st.appsToday(), st.blocked())
+            }.onSuccess { (a, ap, b) -> guardAlerts = a; guardApps = ap; blockedDomains = b }
+            usageAccess = c.usage.hasAccess()
+            usage = runCatching { c.usage.today() }.getOrDefault(emptyList())
+        }
+    }
+
+    fun wantGuard(on: Boolean) { guardWanted = on; c.prefs.edit().putBoolean("guard_on", on).apply() }
+    fun changeQuiet(on: Boolean) { quietHours = on; c.prefs.edit().putBoolean("guard_quiet_hours", on).apply() }
+
+    fun openAlertById(id: Long) = viewModelScope.launch {
+        val a = withContext(Dispatchers.IO) { runCatching { c.guard.store.alerts(true) }.getOrDefault(emptyList()) }.firstOrNull { it.id == id }
+        if (a != null) { tab = Tab.Network; netView = NetView.Guard; showAlert(a) }
+    }
+
+    fun showAlert(a: GuardAlert) {
+        openAlert = a
+        alertShown = Explanation(a.headline, emptyList(), a.actionIds)
+        alertStatus = a.explanationStatus
+    }
+
+    fun closeAlert() { c.llmIfLoaded()?.cancel(); openAlert = null; alertExplaining = false }
+
+    /** "Why this alert": Llama rewrites the headline for this alert, checked by the same validator; else the template stays. */
+    fun explainAlert() {
+        val a = openAlert ?: return
+        val llm = if (llamaEnabled) c.llm() else null
+        if (llm == null) { message = "The on-device Llama is not installed or is off. The explanation above is the fixed one."; return }
+        val le = ExplainV2.evidenceFromJson(JSONObject(a.evidence))
+        alertExplaining = true
+        viewModelScope.launch {
+            val work = viewModelScope.async(Dispatchers.Default) { llm.explain(le, with = c.explainDns) }
+            val r = withTimeoutOrNull(c.explainDns.deadlineMs + 5_000) { work.await() } ?: run { llm.cancel(); null }
+            alertExplaining = false
+            if (openAlert?.id != a.id) return@launch
+            if (r == null) { alertStatus = "timeout"; return@launch }
+            alertStatus = r.status
+            if (r.status == "validated") {
+                alertShown = r.text
+                withContext(Dispatchers.IO) { runCatching { c.guard.store.updateExplanation(a.id, r.text.headline, r.text.actionIds, r.status) } }
+            }
+            refreshLlamaStatus()
+        }
+    }
+
+    fun actionText(id: String) = c.explainDns.actions[id]?.text ?: id
+
+    fun block(domain: String) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { c.guard.store.block(domain) }; c.guard.refreshBlocked(); refreshGuard()
+        message = "$domain is blocked while the Guard is on."
+    }
+    fun unblock(domain: String) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { c.guard.store.unblock(domain) }; c.guard.refreshBlocked(); refreshGuard()
+    }
+    fun dismissAlert(id: Long) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { c.guard.store.dismiss(id) }; closeAlert(); refreshGuard()
+    }
+    fun clearGuardLog() = viewModelScope.launch { withContext(Dispatchers.IO) { c.guard.store.clear() }; refreshGuard() }
+
+    fun runSimulation() {
+        if (simulating) return
+        simulating = true
+        viewModelScope.launch {
+            simulation = withContext(Dispatchers.Default) { runCatching { c.guard.simulate() }.getOrElse { message = "Simulation failed: ${it.message}"; null } }
+            simulating = false
+        }
+    }
+    fun closeSimulation() { simulation = null }
 
     val container get() = c
 }

@@ -12,7 +12,7 @@ The status column shows the state on branch `restructure-v2` after Phase 3. Evid
 1. **The verdict is deterministic.** Rules and calibrated detectors decide it. Llama may only explain it, and can never lower it.
 2. **Instant answer first, a better one later.** The verdict and a template explanation appear in under 150 ms. The Llama text replaces the template only after it passes validation.
 3. **Honest labels.** "No threats found (not verified safe)". Rules report severity. Only ML signals carry a calibrated score, with its measured ECE.
-4. **Least privilege.** Tier 0 only: paste, share and text selection. No SMS, notification, internet or app-scan permissions.
+4. **Least privilege.** Messages: tier 0 only (paste, share and text selection); no SMS, notification or app-scan permissions. The Network Guard adds INTERNET and one foreground VpnService that routes only DNS; the app never opens a connection of its own (docs/DNS_GUARD.md).
 5. **Zero exfiltration.** No user content leaves the phone. Suspicious URLs are never opened.
 6. **Measured, not claimed.** Every number comes from a scripted benchmark.
 

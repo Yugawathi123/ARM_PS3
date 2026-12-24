@@ -27,11 +27,9 @@ class OnDeviceTest {
 
     /** The .pte on the phone (XNNPACK, arm64) gives the same logits/attributions as PyTorch on the PC. */
     @Test fun pteMatchesPython() {
-        for (model in listOf("message_v2", "url_v2")) {
+        for (model in listOf("message_v2", "url_v2", "dga_v1")) {
             val g = JSONObject(testAsset("${model}_goldens.json"))
-            val dir = java.io.File(ctx.filesDir, "models")
-            val pte = dir.listFiles()?.firstOrNull { it.name.startsWith("$model-") }
-                ?: run { app.container.engine.analyze("warm up https://example.com"); dir.listFiles()!!.first { it.name.startsWith("$model-") } }
+            val pte = app.container.modelFile("$model.pte")
             val scorer = PteScorer(pte.absolutePath)
             val cases = g.getJSONArray("cases")
             var maxLogit = 0.0
@@ -48,6 +46,21 @@ class OnDeviceTest {
             assertTrue("$model logit diff $maxLogit", maxLogit < 1e-3)
             assertTrue("$model attribution diff $maxAttr", maxAttr < 1e-3)
         }
+    }
+
+    /** DNS Guard detection on the phone: the debug test name, a DGA name (real .pte) and a look-alike alert; a plain name is silent. */
+    @Test fun guardDetectsOnPhone() {
+        val g = app.container.guard.newGuard()
+        fun ev(q: String, app: String = "Test app") = threat.dns.DnsEvent(System.currentTimeMillis(), 10999, app, q)
+        assertEquals("HIGH_RISK", g.process(ev("guard-test.yuga.invalid")).verdict)
+        assertEquals("SAFE_UNVERIFIED", g.process(ev("www.google.com")).verdict)
+        assertEquals("SUSPICIOUS", g.process(ev("hdfcbank-kyc-update.com")).verdict)
+        val d = g.process(ev("xkq7v2lmz9p.top"))
+        Log.i("YUGA_TEST", "guard dga: ${d.verdict} ${d.signals.map { it.id to it.score }}")
+        assertEquals("HIGH_RISK", d.verdict)
+        val sims = app.container.guard.simulate()
+        Log.i("YUGA_TEST", "simulation: ${sims.map { it.app to it.result.qname }}")
+        assertEquals(6, sims.size)
     }
 
     /** Network checker: flow_v1.pte on the phone gives PyTorch's logits, and the demo capture finds every attack. */

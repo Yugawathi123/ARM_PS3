@@ -48,7 +48,63 @@ def config():
     }
 
 
+def config_dns():
+    """The same config for phone DNS Guard alerts (threat_class "phone_dns"): llm_config_dns.json. The Kotlin
+    ExplainV2 is driven only by its config, so the DNS variant is a second config for the same class and validator."""
+    c = X.catalog()
+    cfg = config()
+    cfg.update({
+        "system_prompt": X.system_prompt("dns"),
+        "examples": [{"user": u, "assistant": a} for u, a in X.EXAMPLES_DNS],
+        "verdict_line": X.VERDICT_LINE_DNS,
+        "template_headline": X.TEMPLATE_HEADLINE_DNS,
+        "headline_start": X.HEADLINE_START_DNS,
+        "unsupported_headline": "This lookup can't be checked.",
+        "limits": {**X.LIMITS, "headline": X.HEADLINE_LIMIT_DNS},
+        "catalog": {"version": c["version"], "actions": c["dns_actions"], "offer": c["dns_offer"],
+                    "defaults": c["dns_defaults"], "defaults_network": c["dns_defaults_network"],
+                    "network_level_signals": sorted(X.NETWORK_LEVEL_DNS)},
+    })
+    cfg["regex"] = {**cfg["regex"], "topic": X._TOPIC_DNS.pattern}
+    return cfg
+
+
+def dns_fixtures():
+    """Prompt and validator cases for DNS alerts, from the DNS golden suite's evidence."""
+    from core.network.dns_guard import DnsGuard, load_dga_scorer
+    dga, cal = load_dga_scorer()
+    cases = [json.loads(l) for l in open(ROOT / "shared" / "golden" / "dns_cases.jsonl", encoding="utf-8")]
+    evs = []
+    for c in cases:
+        g = DnsGuard(dga=dga, dga_cal=cal, test_domains=("guard-test.yuga.invalid",))
+        for k, e in enumerate(c["events"]):
+            ev = g.process(e, event_id=f"00000000-0000-4000-8000-{k:012d}", fail=frozenset(c.get("fail", [])))
+            if ev["policy"]["verdict"] in ("HIGH_RISK", "SUSPICIOUS"):
+                evs.append((c["id"], ev))
+    prompt_cases = [{"id": i, "ev": ev, "user_prompt": X.user_prompt(ev), "chat_prompt": X.chat_prompt(ev),
+                     "headline_start": X.headline_start(ev), "template": X.template(ev)} for i, ev in evs]
+    val_cases = []
+    for i, ev in evs[::3]:
+        start = X.headline_start(ev)
+        acts = [a["id"] for a in X.allowed_actions(ev["policy"]["verdict"], "dns")]
+        app = ev["network"]["app"]
+        comps = {"ok": '{"headline": "%s: %s looked up a risky site.", "reasons": [], "action_ids": ["%s"]}' % (start, app, acts[0]),
+                 "bad_action": '{"headline": "%s.", "reasons": [], "action_ids": ["isolate_device"]}' % start,
+                 "invented_domain": '{"headline": "%s: it contacted evil-example.com.", "reasons": [], "action_ids": ["%s"]}' % (start, acts[0]),
+                 "safe_claim": '{"headline": "%s, but it is completely safe.", "reasons": [], "action_ids": ["%s"]}' % (start, acts[0]),
+                 "ungrounded": '{"headline": "%s to steal your OTP.", "reasons": [], "action_ids": ["%s"]}' % (start, acts[0]),
+                 "too_long": '{"headline": "%s%s", "reasons": [], "action_ids": ["%s"]}' % (start, " very" * 40, acts[0]),
+                 "not_json": "Sure! Here is the answer"}
+        for name, comp in comps.items():
+            r = X.validate(comp, ev, llm_reasons=False)
+            val_cases.append({"name": f"{i}:{name}", "ev": ev, "completion": comp, "llm_reasons": False,
+                              "status": r["status"], "text": r["text"]})
+    return {"static_prefix": X.static_prefix("dns"), "prompt_cases": prompt_cases, "validator_cases": val_cases}
+
+
 def main():
+    json.dump(config_dns(), open(ART / "llm_config_dns.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(dns_fixtures(), open(ART / "llm_fixtures_dns.json", "w", encoding="utf-8"), ensure_ascii=False)
     sys.path.insert(0, str(ROOT / "tests"))
     import test_explain_v2 as T
     cfg = config()

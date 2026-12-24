@@ -6,7 +6,7 @@ intrusions. It runs entirely offline on Arm edge hardware:
 | Where | What | How it gets traffic |
 |---|---|---|
 | **Raspberry Pi 5 (Arm Linux)**: `sentinel/yuga_sentinel.py` | Live monitoring of a home or small-office network, LAN dashboard, Llama explanations | Raw socket (AF_PACKET) on the Pi's interface: the Pi as Wi-Fi access point / gateway, or plugged into a switch mirror port |
-| **Android phone**: Expose app, *Network* tab | Checks a capture file (.pcap / .pcapng) the user picks | System file picker (no storage permission, no internet permission) |
+| **Android phone**: Expose app, *Network* tab → "Analyse a capture file" | Checks a capture file (.pcap / .pcapng) the user picks. The flow model was trained on CIC-IDS2017 (office network, not phone traffic) and is used only here, never for the live Guard | System file picker (no storage permission); live monitoring on the phone is the DNS Guard, [DNS_GUARD.md](DNS_GUARD.md) |
 | **Any PC** (x86 or Arm): same script | Check or replay a capture, benchmark | `--pcap` / `--replay` |
 
 All three use the same engine and the same files: `shared/network/net_rules.yaml`, the flow model

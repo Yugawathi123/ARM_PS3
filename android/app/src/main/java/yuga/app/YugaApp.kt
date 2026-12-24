@@ -32,7 +32,9 @@ class YugaApp : Application() {
 }
 
 /**
- * Builds everything once. Nothing here touches the network (the app has no INTERNET permission).
+ * Builds everything once. Nothing here opens a network connection of its own. INTERNET is declared only so the
+ * DNS Guard (guard/DnsVpnService) can pass other apps' DNS lookups on to the network's resolver; see
+ * scripts/check_no_own_connections.sh.
  *  - the v2 engine from the shipped assets (same files the Python evaluation used; hashes in ASSET_MANIFEST.json)
  *  - the two char-CNN .pte models, loaded lazily through ExecuTorch on first use
  *  - Llama 3.2 1B (not shipped in the APK: pushed to the app's own folder, see scripts/push_llama.sh), lazy
@@ -40,10 +42,12 @@ class YugaApp : Application() {
  */
 class AppContainer(private val ctx: Context) {
     private fun asset(name: String) = ctx.assets.open(name).use { it.readBytes() }
-    private fun assetText(name: String) = String(asset(name), Charsets.UTF_8)
+    fun assetText(name: String) = String(asset(name), Charsets.UTF_8)
 
     val manifest: JSONObject = runCatching { JSONObject(assetText("ASSET_MANIFEST.json")) }.getOrElse { JSONObject() }
     val explain = ExplainV2(assetText("llm_config.json"))
+    /** Same explanation layer, configured for DNS Guard alerts (llm_config_dns.json). */
+    val explainDns by lazy { ExplainV2(assetText("llm_config_dns.json")) }
 
     val assets: EngineAssets by lazy {
         EngineAssets(assetText("engine_v2.json"), assetText("psl_v2.txt"), assetText("allowlist_v2.txt"),
@@ -52,7 +56,7 @@ class AppContainer(private val ctx: Context) {
     }
 
     /** ExecuTorch needs a file path: copy the .pte out of the APK once (name includes its hash, so updates re-copy). */
-    private fun modelFile(name: String): File {
+    fun modelFile(name: String): File {
         val bytes = asset(name)
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).take(8).joinToString("") { "%02x".format(it) }
         val dir = File(ctx.filesDir, "models").apply { mkdirs() }
@@ -124,6 +128,10 @@ class AppContainer(private val ctx: Context) {
     }
 
     val history: HistoryStore by lazy { HistoryStore(ctx) }
+
+    // ---- DNS Guard (off by default; the Network tab switch starts guard/DnsVpnService)
+    val guard: yuga.app.guard.GuardRuntime by lazy { yuga.app.guard.GuardRuntime(ctx, this) }
+    val usage by lazy { yuga.app.guard.UsageMonitor(ctx) { guard.appFor(it) } }
     val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 }
 

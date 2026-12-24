@@ -320,3 +320,25 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   - app Network tab (pick a capture; Kotlin port, identical to Python on 12 test captures).
 - Not done: Pi 5 benchmark on real hardware, phone run of the new on-device test, Llama for network alerts on the
   phone, Hailo (documented as optional HailoRT pipeline only).
+
+## N0–N3: network monitoring on the phone (branch network-on-phone, 2026-12-23/24)
+- **N1, threat lists.** OpenPhish was removed: its terms do not allow redistribution. `feed.bloom` was rebuilt from
+  Phishing.Database (MIT) only. Host keys are used only for names on its domain list, and the filter matches 0
+  Tranco-1M domains. The allowlist is now Majestic Million (CC BY 3.0), and the IP list Feodo Tracker only (CC0).
+  Licences: docs/data_cards/threat_lists.md.
+- **N2, DGA model.** Char-CNN on eTLD+1, trained on 62 generator families run at build time (GPL code, output only)
+  and on Majestic benign names. 12 families were held out: 68.3% recall at 1.03% FPR, 57.0% at 0.10%. The .pte
+  matches PyTorch.
+- **N3, Guard in the app.**
+  - DNS-only VpnService (off by default, protected forwarding, per-app attribution, NXDOMAIN blocking);
+  - DnsGuard in Python and Kotlin (122/122 golden cases, identical event by event), with `dns_policy` rows;
+  - schema 2.1.0;
+  - Llama DNS prompt with the same validator;
+  - SQLCipher log (names only, 30 days);
+  - notifications (1 per app per hour, quiet hours);
+  - Network tab redesign, with the capture check now secondary;
+  - simulation; optional data use per app;
+  - no-own-connections check in the build.
+- Tested on the Android 17 emulator: GuardVpnTest end to end and OnDeviceTest 7/7. Two bugs found there were fixed:
+  forwarding loop through the VPN's own DNS, and the tunnel staying up after stop.
+- Not done: phone measurements (N4: battery, latency, memory, alerts per day), which need a real phone.

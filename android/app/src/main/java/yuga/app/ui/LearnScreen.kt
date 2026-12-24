@@ -181,9 +181,9 @@ fun Quiz(items: List<QuizItem>, best: Int, onScore: (Int) -> Unit) {
     }
     Spacer(Modifier.height(12.dp))
 
-    AnimatedContent(i, transitionSpec = { fadeIn(motion(300)) togetherWith fadeOut(motion(150)) }, label = "q") { _ ->
+    AnimatedContent(i, transitionSpec = { fadeIn(motion(300)) togetherWith fadeOut(motion(150)) }, label = "q") { idx ->
         Column {
-            SwipeCard(q, answered, onSwipe = ::answer)
+            SwipeCard(order[idx % order.size], answered, onSwipe = ::answer)
             Spacer(Modifier.height(12.dp))
             val a = answered
             if (a == null) {

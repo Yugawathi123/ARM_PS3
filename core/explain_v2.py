@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "shared" / "llm" / "action_catalog.yaml"
 SYSTEM = ROOT / "shared" / "llm" / "system_prompt.txt"
 SYSTEM_NET = ROOT / "shared" / "llm" / "system_prompt_network.txt"
+SYSTEM_DNS = ROOT / "shared" / "llm" / "system_prompt_dns.txt"
 BRANDS = ROOT / "shared" / "brands" / "brand_list.csv"
 
 PROMPT_VERSION = "2.3.0"   # 2.x guided JSON; 2.2 headline + actions prompt; 2.3 headline start forced by verdict
@@ -81,6 +82,44 @@ def is_net(ev):
     return ev.get("threat_class") == "network"
 
 
+# Phone DNS Guard alerts (ev["threat_class"] == "phone_dns", core/network/dns_guard.py): an app's DNS lookup.
+VERDICT_LINE_DNS = {
+    "HIGH_RISK": "HIGH_RISK (an app on this phone very likely contacted a malicious or phishing site)",
+    "SUSPICIOUS": "SUSPICIOUS (warning signs were found; an app may be contacting a malicious site)",
+    "INCONCLUSIVE": "INCONCLUSIVE (some checks could not run, so no clear answer)",
+    "SAFE_UNVERIFIED": "SAFE_UNVERIFIED (no warning signs were found, but that does not prove it is safe)",
+}
+TEMPLATE_HEADLINE_DNS = {
+    "HIGH_RISK": "High risk: an app on your phone contacted a dangerous site.",
+    "SUSPICIOUS": "Be careful: an app's network activity has a warning sign.",
+    "INCONCLUSIVE": "Network Guard could not finish checking this.",
+    "SAFE_UNVERIFIED": "No warning signs found in this app's lookups.",
+}
+# Neutral starts: "malware" / "phishing" are grounding topic words, so they may only appear when a fact says so.
+HEADLINE_START_DNS = {"HIGH_RISK": "This is very likely dangerous", "SUSPICIOUS": "This could be dangerous"}
+EXAMPLE_DNS_USER = """VERDICT: HIGH_RISK (an app on this phone very likely contacted a malicious or phishing site)
+SIGNALS:
+- example.feed: Example Browser looked up login-example.test, which is on a list of known phishing sites
+ACTIONS:
+- block_domain: block this domain in YUGA
+- dont_enter_details: do not enter passwords or card details
+- app_settings: uninstall or restrict the app"""
+EXAMPLE_DNS_ASSISTANT = ('{"headline": "This is very likely dangerous: Example Browser opened a known phishing site.", '
+                         '"reasons": [], "action_ids": ["dont_enter_details", "block_domain"]}')
+EXAMPLES_DNS = [(EXAMPLE_DNS_USER, EXAMPLE_DNS_ASSISTANT)]
+HEADLINE_LIMIT_DNS = 130    # headlines name an app and a domain
+TOPIC_WORDS_DNS = ["otp", "pin", "kyc", "upi", "bank", "scam", "message", "password", "login", "card", "malware",
+                   "virus", "phishing", "botnet", "ransomware", "wifi", "wi-fi", "router", "network", "dns", "schedule",
+                   "spy", "spyware", "hacker"]
+NETWORK_LEVEL_DNS = {"dns.hijack", "dns.resolver_changed", "dns.open_wifi"}
+
+
+def variant(ev):
+    """msg | net (network capture / Pi) | dns (phone DNS Guard)."""
+    c = ev.get("threat_class")
+    return "dns" if c == "phone_dns" else ("net" if c == "network" else "msg")
+
+
 SEVERITY_ORDER = {"critical": 0, "medium": 1, "high": 2, "flag": 3, "low": 4}
 
 # One worked example (few-shot). Its ids are not real signals of the case being explained, so the validator would
@@ -119,17 +158,22 @@ def catalog():
 
 
 def allowed_actions(verdict, net=False):
-    """The actions Llama is offered for this verdict (catalog `offer`), each also allowed for the verdict."""
+    """The actions Llama is offered for this verdict (catalog `offer`), each also allowed for the verdict.
+    net: False/"msg", True/"net" (network capture) or "dns" (phone DNS Guard)."""
     c = catalog()
-    if net:
+    if net == "dns":
+        by = {a["id"]: a for a in c["dns_actions"]}
+        return [by[i] for i in c["dns_offer"].get(verdict, []) if verdict in by[i]["verdicts"]]
+    if net and net != "msg":
         by = {a["id"]: a for a in c["network_actions"]}
         return [by[i] for i in c["network_offer"].get(verdict, []) if verdict in by[i]["verdicts"]]
     return [c["by_id"][i] for i in c["offer"].get(verdict, []) if verdict in c["by_id"][i]["verdicts"]]
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def system_prompt(net=False):
-    return open(SYSTEM_NET if net else SYSTEM, encoding="utf-8").read().strip()
+    path = SYSTEM_DNS if net == "dns" else (SYSTEM_NET if net and net != "msg" else SYSTEM)
+    return open(path, encoding="utf-8").read().strip()
 
 
 @lru_cache(maxsize=1)
@@ -168,11 +212,13 @@ def cards(ev):
 
 def user_prompt(ev):
     v = ev["policy"]["verdict"]
-    lines = [f"VERDICT: {(VERDICT_LINE_NET if is_net(ev) else VERDICT_LINE)[v]}", "SIGNALS:"]
+    k = variant(ev)
+    lines = [f"VERDICT: {(VERDICT_LINE_DNS if k == 'dns' else VERDICT_LINE_NET if k == 'net' else VERDICT_LINE)[v]}",
+             "SIGNALS:"]
     cs = cards(ev)
     lines += [f"- {i}: {f}" for i, f in cs] if cs else ["(none)"]
     lines.append("ACTIONS:")
-    lines += [f"- {a['id']}: {a['prompt']}" for a in allowed_actions(v, is_net(ev))]
+    lines += [f"- {a['id']}: {a['prompt']}" for a in allowed_actions(v, _akey(ev))]
     return "\n".join(lines)
 
 
@@ -180,22 +226,29 @@ def _turn(role, text):
     return f"<|start_header_id|>{role}<|end_header_id|>\n\n{text}<|eot_id|>"
 
 
+def _akey(ev):
+    k = variant(ev)
+    return "dns" if k == "dns" else (k == "net")
+
+
 def static_prefix(net=False):
     """The constant start of every prompt (system prompt + worked examples). The runtime computes it once and keeps
-    it in the KV cache, so each request only processes its own part."""
+    it in the KV cache, so each request only processes its own part. net: False, True or "dns"."""
     out = "<|begin_of_text|>" + _turn("system", system_prompt(net))
-    for u, a in (EXAMPLES_NET if net else EXAMPLES):
+    for u, a in (EXAMPLES_DNS if net == "dns" else EXAMPLES_NET if net else EXAMPLES):
         out += _turn("user", u) + _turn("assistant", a)
     return out
 
 
 def headline_start(ev):
-    return (HEADLINE_START_NET if is_net(ev) else HEADLINE_START).get(ev["policy"]["verdict"], "")
+    k = variant(ev)
+    return (HEADLINE_START_DNS if k == "dns" else HEADLINE_START_NET if k == "net" else HEADLINE_START).get(
+        ev["policy"]["verdict"], "")
 
 
 def chat_prompt(ev):
     """The full Llama 3 chat prompt, ending with the forced start of the answer (JSON + start of the headline)."""
-    return (static_prefix(is_net(ev)) + _turn("user", user_prompt(ev))
+    return (static_prefix(_akey(ev)) + _turn("user", user_prompt(ev))
             + "<|start_header_id|>assistant<|end_header_id|>\n\n" + ASSISTANT_PREFIX + headline_start(ev))
 
 
@@ -222,6 +275,14 @@ def template(ev):
     """Deterministic explanation, shown at once; Llama may replace it only after validation."""
     v = ev["policy"]["verdict"]
     net = is_net(ev)
+    if variant(ev) == "dns":
+        if v not in TEMPLATE_HEADLINE_DNS:
+            return {"headline": "This lookup can't be checked.", "reasons": [], "action_ids": []}
+        counted = set(ev["policy"].get("counted", []))
+        key = "dns_defaults_network" if counted and counted <= NETWORK_LEVEL_DNS else "dns_defaults"
+        return {"headline": TEMPLATE_HEADLINE_DNS[v],
+                "reasons": [{"signal_id": i, "text": f} for i, f in cards(ev)[:LIMITS["reasons"]]],
+                "action_ids": list(catalog()[key][v])}
     if v not in TEMPLATE_HEADLINE:
         return {"headline": "This capture can't be read (empty or not a pcap file)." if net else
                 "This input can't be checked (empty, too long or not text).", "reasons": [], "action_ids": []}
@@ -255,6 +316,7 @@ TOPIC_WORDS = ["otp", "pin", "password", "kyc", "card", "login", "upi", "aadhaar
                "bank", "tax", "challan", "customs", "delivery", "fee"]
 _TOPIC = re.compile(r"\b(" + "|".join(TOPIC_WORDS) + r")s?\b", re.I)
 _TOPIC_NET = re.compile(r"\b(" + "|".join(TOPIC_WORDS_NET) + r")s?\b", re.I)
+_TOPIC_DNS = re.compile(r"\b(" + "|".join(TOPIC_WORDS_DNS) + r")s?\b", re.I)
 
 
 def _facts_text(ev):
@@ -262,7 +324,7 @@ def _facts_text(ev):
 
 
 def _topic_error(text, facts, net=False):
-    rx = _TOPIC_NET if net else _TOPIC
+    rx = _TOPIC_DNS if net == "dns" else (_TOPIC_NET if net and net != "msg" else _TOPIC)
     have = {m.group(1).lower() for m in rx.finditer(facts)}
     for m in rx.finditer(text):
         if m.group(1).lower() not in have:
@@ -346,7 +408,8 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
 
     # length
     texts = [h] + [r["text"] for r in rs]
-    if not h.strip() or len(h) > (HEADLINE_LIMIT_NET if is_net(ev) else LIMITS["headline"]) or len(rs) > LIMITS["reasons"] or not 1 <= len(acts) <= \
+    hl = HEADLINE_LIMIT_DNS if variant(ev) == "dns" else (HEADLINE_LIMIT_NET if is_net(ev) else LIMITS["headline"])
+    if not h.strip() or len(h) > hl or len(rs) > LIMITS["reasons"] or not 1 <= len(acts) <= \
             LIMITS["actions"] or any(not r["text"].strip() or len(r["text"]) > LIMITS["reason"] for r in rs) \
             or sum(map(len, texts)) > LIMITS["total"]:
         return reject("rejected_length", "length or count out of limits")
@@ -362,7 +425,7 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
         return reject("rejected_ids", "no reason given although signals exist")
     if not on and rs:
         return reject("rejected_ids", "reasons must be empty when Llama does not write them")
-    allowed = {a["id"] for a in allowed_actions(v, is_net(ev))}
+    allowed = {a["id"] for a in allowed_actions(v, _akey(ev))}
     if any(a not in allowed for a in acts) or len(set(acts)) != len(acts):
         return reject("rejected_ids", f"action ids {acts} not all allowed for {v} (or repeated)")
 
@@ -375,7 +438,7 @@ def validate(completion, ev, elapsed_ms=0, llm_reasons=None):
 
     facts = _facts_text(ev)
     for t in texts:
-        e = _topic_error(t, facts, is_net(ev))
+        e = _topic_error(t, facts, variant(ev))
         if e:
             return reject("rejected_ungrounded", e)
 

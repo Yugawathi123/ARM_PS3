@@ -1,0 +1,64 @@
+# DNS Guard (the phone's own DNS lookups, seen by YUGA's DNS-only VPN). One copy for the Python reference
+# (core/network/dns_guard.py) and the app (exported into dns_guard.json by ml/network_model/export_dns_guard.py).
+version: 1.0.0
+
+# Names that are never checked: local network names, reverse lookups, single labels, and test names.
+ignore_suffixes: [".local", ".arpa", ".home.arpa", ".lan", ".internal", ".localdomain", ".localhost", ".invalid",
+                  ".test", ".example", ".onion"]
+ignore_qtypes: [PTR, SRV]
+
+# Reviewed list of normal background lookups (push, time, connectivity checks, OS updates). Matched on the
+# name or any parent name (so *.googleapis.com, a private PSL suffix, matches). Never DGA-scored, never
+# "beaconing", never a brand look-alike.
+heartbeat_domains:
+  - gstatic.com              # connectivitycheck.gstatic.com (Android captive-portal check)
+  - googleapis.com           # FCM push (mtalk / android.googleapis.com) and Play services
+  - google.com
+  - android.com              # time.android.com (network time)
+  - googleusercontent.com
+  - push.apple.com
+  - apple.com
+  - icloud.com
+  - ntp.org                  # pool.ntp.org
+  - time.windows.com
+  - msftconnecttest.com
+  - whatsapp.net
+  - whatsapp.com
+  - facebook.com
+  - fbcdn.net
+  - instagram.com
+  - heytapmobi.com           # OPPO / ColorOS system services
+  - heytapmobile.com
+  - coloros.com
+  - oppomobile.com
+  - realme.com
+  - samsung.com
+  - samsungcloud.com
+  - xiaomi.com
+  - miui.com
+  - jio.com
+  - airtel.in
+
+dga:
+  min_label_chars: 6         # registrable label shorter than this: not scored (too short to judge)
+beaconing:
+  min_lookups: 8             # at least this many lookups of one domain by one app
+  min_span_s: 1800           # spread over at least 30 minutes
+  min_interval_s: 30         # median gap; shorter gaps are bursts, not a schedule
+  max_cv: 0.15               # gap standard deviation / mean (low jitter = machine schedule)
+  history: 48                # lookups remembered per (app, domain)
+  repeat_after_s: 21600      # one beaconing signal per (app, domain) per 6 hours
+hijack:
+  # a well-known name (allowlisted eTLD+1) answered with a private / reserved address. These router and device
+  # set-up names resolve to the local router on purpose:
+  expected_local_names: [router.asus.com, routerlogin.net, routerlogin.com, tplinkwifi.net, tplinklogin.net,
+                         tplinkrepeater.net, myrouter.local, mywifiext.net, re.rockspace.local, setup.ui.com,
+                         dlinkrouter.local, miwifi.com, fritz.box, speedport.ip, jiofi.local.html]
+resolver_change:
+  min_events_before: 20      # the network's resolver must have been stable for this many lookups first
+open_wifi:
+  repeat_after_s: 86400      # once per network per day
+
+# app names shown in alerts for system uids (Process.*_UID); other uids are resolved by the app
+system_uids: {0: "Android system (root)", 1000: "Android system", 1051: "Android DNS resolver", 1073: "Network stack",
+              2000: "ADB shell"}

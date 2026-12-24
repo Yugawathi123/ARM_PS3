@@ -1,0 +1,239 @@
+package yuga.app.guard
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.os.Handler
+import android.os.Looper
+import android.net.VpnService
+import android.net.wifi.WifiInfo
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
+import android.util.Log
+import threat.dns.DnsEvent
+import threat.dns.DnsPacket
+import yuga.app.YugaApp
+import java.io.FileOutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.util.concurrent.Executors
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/**
+ * DNS Guard (prompt Level 2): a DNS-only VPN. The tunnel routes one virtual DNS address (IPv4 and IPv6), so only DNS
+ * lookups enter it; all other traffic goes straight to the network as before and is never seen. Each lookup is sent on
+ * to the current network's own DNS server over a protected socket (bound to that network, outside the tunnel), the
+ * answer goes back to the app, and only then is the name checked (GuardRuntime), so checking never slows a lookup.
+ * The app itself is excluded from the tunnel and opens no connection of its own: the only sockets here carry other
+ * apps' DNS lookups. No TLS interception, no certificates, no content: names and answer addresses only.
+ * Off by default; started only from the Network tab switch (or by Android's Always-on VPN if the user sets that up).
+ */
+class DnsVpnService : VpnService() {
+    companion object {
+        const val ACTION_START = "yuga.guard.START"
+        const val ACTION_STOP = "yuga.guard.STOP"
+        const val V4_ADDR = "10.111.222.1"
+        const val V4_DNS = "10.111.222.2"
+        const val V6_ADDR = "fd00:7975:6761::1"
+        const val V6_DNS = "fd00:7975:6761::2"
+        private const val TIMEOUT_MS = 4000
+        private const val TAG = "YUGA_GUARD"
+        private val OWN = setOf(V4_ADDR, V4_DNS, "fd00:7975:6761:0:0:0:0:1", "fd00:7975:6761:0:0:0:0:2")
+
+        fun start(ctx: Context) {
+            val i = Intent(ctx, DnsVpnService::class.java).setAction(ACTION_START)
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+        fun stop(ctx: Context) {
+            ctx.startService(Intent(ctx, DnsVpnService::class.java).setAction(ACTION_STOP))
+        }
+    }
+
+    private val rt get() = (application as YugaApp).container.guard
+    private var tun: ParcelFileDescriptor? = null
+    private var reader: Thread? = null
+    private var out: FileOutputStream? = null
+    private var pool: ThreadPoolExecutor? = null
+    private lateinit var cm: ConnectivityManager
+
+    @Volatile private var upstream: Network? = null
+    @Volatile private var upstreamDns: List<InetAddress> = emptyList()
+    @Volatile private var netLabel: String? = null
+    @Volatile private var netOpen: Boolean? = null
+
+    private val netCb = object : ConnectivityManager.NetworkCallback() {
+        override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
+            if (isVpn(network)) return                                 // never our own tunnel (that would loop)
+            upstream = network
+            upstreamDns = lp.dnsServers.filter { !it.isLoopbackAddress && it.hostAddress !in OWN }
+            Log.i(TAG, "network ${lp.interfaceName}: ${upstreamDns.size} DNS servers, private DNS ${Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive}")
+            val priv = if (Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive) lp.privateDnsServerName else null
+            rt.network(netLabel, upstreamDns.firstOrNull()?.hostAddress, priv)
+        }
+        override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) {
+            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return
+            val wifi = nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+            netLabel = (if (wifi) "wifi:" else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) "mobile:" else "net:") +
+                    network.networkHandle.toString(16)
+            netOpen = if (wifi && Build.VERSION.SDK_INT >= 31) (nc.transportInfo as? WifiInfo)?.let {
+                it.currentSecurityType == WifiInfo.SECURITY_TYPE_OPEN
+            } else null
+            rt.network(netLabel, upstreamDns.firstOrNull()?.hostAddress, rt.state.value.privateDns)
+        }
+        override fun onLost(network: Network) {
+            if (network == upstream) { upstream = null; upstreamDns = emptyList() }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Log.i(TAG, "start command ${intent?.action}")
+        if (intent?.action == ACTION_STOP) { shutdown(null); return START_NOT_STICKY }
+        goForeground()
+        if (prepare(this) != null) { shutdown("VPN permission not granted"); return START_NOT_STICKY }
+        if (tun == null) runCatching { startTunnel() }.onFailure { Log.w(TAG, "tunnel failed", it); shutdown("Could not start: ${it.message}") }
+        return START_STICKY
+    }
+
+    private fun goForeground() {
+        val stop = PendingIntent.getService(this, 1, Intent(this, DnsVpnService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE)
+        val n = rt.notifier.status(stop)
+        // specialUse (Android 14+): "systemExempted" would also require exact-alarm permissions, which YUGA does not need
+        if (Build.VERSION.SDK_INT >= 34) startForeground(GuardNotifier.ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(GuardNotifier.ID_STATUS, n)
+    }
+
+    private fun startTunnel() {
+        cm = getSystemService(ConnectivityManager::class.java)
+        val b = Builder().setSession("YUGA DNS Guard").setMtu(1500).setBlocking(false)
+            .addAddress(V4_ADDR, 32).addDnsServer(V4_DNS).addRoute(V4_DNS, 32)
+            .addAddress(V6_ADDR, 128).addDnsServer(V6_DNS).addRoute(V6_DNS, 128)
+            .addDisallowedApplication(packageName)                    // YUGA's own traffic never enters the tunnel
+        if (Build.VERSION.SDK_INT >= 22) b.setUnderlyingNetworks(null)  // follow the default network (metered etc.)
+        val fd = b.establish() ?: error("VPN not allowed")
+        tun = fd
+        out = FileOutputStream(fd.fileDescriptor)
+        pool = ThreadPoolExecutor(2, 8, 30, TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue(512),
+            { r -> Thread(r, "dns-forward").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardOldestPolicy())
+        // The real network under the tunnel: the best non-VPN network (= the system default). The plain default-network
+        // callback can report the VPN itself, and forwarding to our own DNS address would loop.
+        if (Build.VERSION.SDK_INT >= 31) cm.registerBestMatchingNetworkCallback(NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(),
+            netCb, Handler(Looper.getMainLooper()))
+        else cm.registerDefaultNetworkCallback(netCb)
+        running = true
+        rt.started()
+        Log.i(TAG, "tunnel up")
+        reader = Thread({ readLoop(fd) }, "dns-tun").apply { isDaemon = true; start() }
+    }
+
+    @Volatile private var running = false
+
+    /** Non-blocking reads with poll(1 s): a blocked read() would keep the tunnel alive after "Turn off". */
+    private fun readLoop(fd: ParcelFileDescriptor) {
+        val pfd = StructPollfd().apply { this.fd = fd.fileDescriptor; events = OsConstants.POLLIN.toShort() }
+        val buf = ByteArray(32767)
+        while (running) {
+            try {
+                if (Os.poll(arrayOf(pfd), 1000) <= 0) continue
+                val n = Os.read(fd.fileDescriptor, buf, 0, buf.size)
+                if (n <= 0) continue
+                val u = DnsPacket.parseUdp(buf, n) ?: continue           // TCP (e.g. a DNS-over-TLS probe) is ignored
+                if (u.dstPort != 53) continue
+                val q = DnsPacket.parseQuery(u.payload) ?: continue
+                val t = System.currentTimeMillis()
+                pool?.execute { handle(u, q, t) }
+            } catch (e: ErrnoException) {
+                if (e.errno == OsConstants.EAGAIN || e.errno == OsConstants.EINTR) continue
+                break                                                     // tunnel closed
+            } catch (_: Exception) { break }
+        }
+    }
+
+    private fun write(p: ByteArray) {
+        val o = out ?: return
+        synchronized(o) { runCatching { o.write(p) } }
+    }
+
+    private fun isVpn(n: Network) = runCatching { cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) }.getOrNull() == true
+
+    private fun owner(u: DnsPacket.Udp): Int? {
+        if (Build.VERSION.SDK_INT < 29) return null
+        return runCatching {
+            cm.getConnectionOwnerUid(OsConstants.IPPROTO_UDP, InetSocketAddress(InetAddress.getByAddress(u.src), u.srcPort),
+                InetSocketAddress(InetAddress.getByAddress(u.dst), u.dstPort))
+        }.getOrNull()?.takeIf { it >= 0 }
+    }
+
+    private fun handle(u: DnsPacket.Udp, q: DnsPacket.Query, t: Long) {
+        val uid = owner(u)
+        var rcode = "SERVFAIL"
+        var answers: List<String> = emptyList()
+        val servers = upstreamDns
+        if (rt.isBlocked(q.qname)) {
+            write(DnsPacket.wrapReply(u, DnsPacket.reply(u.payload, q, 3)))
+            rcode = "NXDOMAIN"
+        } else {
+            val reply = forward(u.payload, q.id, servers)
+            if (reply != null) {
+                write(DnsPacket.wrapReply(u, reply))
+                DnsPacket.parseAnswer(reply)?.let { a -> rcode = DnsPacket.RCODES[a.rcode] ?: "RCODE${a.rcode}"; answers = a.addresses }
+            } else write(DnsPacket.wrapReply(u, DnsPacket.reply(u.payload, q, 2)))
+        }
+        val app = rt.appFor(uid)
+        rt.onLookup(DnsEvent(t, uid, app.label, q.qname, DnsPacket.QTYPES[q.qtype] ?: "TYPE${q.qtype}", rcode, answers,
+            servers.firstOrNull()?.hostAddress, netLabel, netOpen), app)
+    }
+
+    /** Sends one lookup to the network's DNS servers in turn (protected socket, bound to that network). */
+    private fun forward(payload: ByteArray, id: Int, servers: List<InetAddress>): ByteArray? {
+        val net = upstream
+        for (s in servers.take(3)) {
+            try {
+                DatagramSocket().use { sock ->
+                    protect(sock)
+                    net?.bindSocket(sock)
+                    sock.soTimeout = TIMEOUT_MS
+                    sock.send(DatagramPacket(payload, payload.size, InetSocketAddress(s, 53)))
+                    val buf = ByteArray(4096)
+                    val deadline = System.currentTimeMillis() + TIMEOUT_MS
+                    while (System.currentTimeMillis() < deadline) {
+                        val p = DatagramPacket(buf, buf.size)
+                        sock.receive(p)
+                        if (p.length >= 12 && ((buf[0].toInt() and 0xff) shl 8 or (buf[1].toInt() and 0xff)) == id)
+                            return buf.copyOf(p.length)
+                    }
+                }
+            } catch (_: Exception) { /* next server */ }
+        }
+        return null
+    }
+
+    private fun shutdown(error: String?) {
+        Log.i(TAG, "stopping" + (error?.let { ": $it" } ?: ""))
+        running = false
+        reader?.let { runCatching { it.join(1500) } }; reader = null
+        runCatching { cm.unregisterNetworkCallback(netCb) }
+        pool?.shutdownNow(); pool = null
+        runCatching { tun?.close() }; tun = null; out = null
+        rt.stopped(error)
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
+        stopSelf()
+    }
+
+    override fun onRevoke() { shutdown("Another VPN was turned on, or the VPN was turned off in Settings") }
+    override fun onDestroy() { if (tun != null) shutdown(null); super.onDestroy() }
+}

@@ -11,8 +11,9 @@ TESTDIR=android/android-assets            # read by EngineParityTest (app/../and
 SHIP=(engine_v2.json psl_v2.txt allowlist_v2.txt confusables_v2.tsv scripts_v2.tsv feed.bloom
       message_v2.json message_v2.pte url_v2.json url_v2.pte llm_config.json
       net_v1.json flow_v1.json flow_v1.pte net_demo.pcap            # network checker (ml/network_model/export*.py)
-      dga_v1.json dga_v1.pte)                                      # DNS Guard DGA model (ml/dga_model/train.py)
-GOLD=(url_parse_goldens.json engine_v2_goldens.json llm_fixtures.json
+      dga_v1.json dga_v1.pte dns_guard.json llm_config_dns.json    # DNS Guard (ml/dga_model, export_dns_guard.py)
+      dns_replay.json)                                              # DNS Guard Simulation (replay) log
+GOLD=(url_parse_goldens.json engine_v2_goldens.json llm_fixtures.json llm_fixtures_dns.json dns_goldens.json
       net_goldens.json flow_v1_weights.json)                         # test only (JVM parity tests)
 PARITY=(artifacts/parity/message_v2_goldens.json artifacts/parity/url_v2_goldens.json   # Phase 3 Kotlin encoder test
         artifacts/parity/flow_v1_goldens.json artifacts/parity/dga_v1_goldens.json)   # .pte on the phone

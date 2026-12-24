@@ -1,6 +1,139 @@
 # DNS Guard (network monitoring on the phone)
 
-Status: N2 done (DGA model). N3 (app) and N4 (phone measurements) follow below as they are built.
+Status: N2 (DGA model) and N3 (the Guard in the app) done; tested end to end on the Android emulator. N4 (phone
+measurements: battery, latency, memory, alerts per day) needs a real phone: see "Measurements" below.
+
+<p align="center">
+  <img src="screenshots/guard_on_emulator.png" width="200" alt="Network Guard on, with three alerts and the apps list">
+  <img src="screenshots/guard_alert_emulator.png" width="200" alt="One alert: High risk, why, what to do">
+  <img src="screenshots/guard_simulation_emulator.png" width="200" alt="Simulation: six planted problems found">
+</p>
+<p align="center"><sub>Android 17 emulator (API 37). The "ADB shell" alerts come from the test lookups made over adb;
+"This network" is the emulator's Wi-Fi, which has no password.</sub></p>
+
+## How it works
+
+```
+ app on the phone ──DNS query──▶ tun (VPN routes ONLY 10.111.222.2 and fd00:7975:6761::2)
+                                   │
+                      DnsVpnService│ parse IP/UDP/DNS name (threat/dns/DnsPacket.kt)
+                                   │ blocked by the user?  ── yes ─▶ NXDOMAIN
+                                   ▼
+            protected UDP socket, bound to the real network ──▶ that network's own DNS server
+                                   │ answer
+                                   ▼
+            reply to the app at once │ then, on one background thread:
+                                   ▼
+   getConnectionOwnerUid ─▶ app name    DnsGuard.process (threat/dns/DnsGuard.kt = core/network/dns_guard.py)
+   (Android 10+; else "Unknown app")    known-bad list · DGA model · brand look-alike · beaconing · hijack ·
+                                        resolver change · open Wi-Fi  ──▶ dns_policy (shared/policy/policy.yaml)
+                                                                       ──▶ alert, notification, encrypted log
+```
+
+- **Only DNS enters the tunnel.** The VPN routes only its own virtual DNS address, so all other traffic goes
+  straight to the network as before. YUGA never sees page content, and there is no TLS interception and no
+  certificate.
+- **The app opens no connection of its own.** YUGA is excluded from its own tunnel. The only sockets are the
+  protected UDP sockets that carry other apps' lookups to the network's DNS server. `scripts/check_no_own_connections.sh`
+  and `NoOwnConnectionsTest` fail the build if any other networking code appears.
+- **The Guard is off by default.** The Network tab switch starts it (Android asks for VPN consent the first time). If it
+  was on, it starts again when the app opens. "Turn off" in the notification or the switch stops it; the tunnel
+  closes within about a second.
+- **Detection never slows a lookup.** The answer goes back to the app first, and checking runs afterwards.
+- **App attribution.** `ConnectivityManager.getConnectionOwnerUid` (Android 10+) gives the uid, shown by its label.
+  Launcher apps only are visible (no QUERY_ALL_PACKAGES). System uids get fixed names ("Android system",
+  "ADB shell"), and without attribution the app is "Unknown app".
+- **Network problems are filed under "This network"**, not under an app: open Wi-Fi, a changed DNS server, sites
+  redirected to a local address.
+- **Private DNS.** If Private DNS is set to a hostname, Android sends lookups encrypted to that server and the Guard
+  cannot see them. The Network tab says so and links to the setting.
+
+### Verdicts (`dns_policy` in shared/policy/policy.yaml)
+
+| Row | When | Verdict |
+|---|---|---|
+| known_bad | name on the bundled phishing list (Phishing.Database, host keys only) | HIGH_RISK |
+| dga_high_new_or_beacon | DGA score ≥ high threshold AND (first time for this app OR beaconing) | HIGH_RISK |
+| one_medium | brand look-alike, beaconing, hijack, resolver change, open Wi-Fi, or DGA high; a DGA *flag* only together with one of these | SUSPICIOUS |
+| detector_error | a detector failed and nothing else fired | INCONCLUSIVE (not shown) |
+| nothing_found | | SAFE_UNVERIFIED (never shown) |
+
+A DGA flag alone is not shown. At the 1% false-positive rate of the flag threshold, a phone that looks up a few
+hundred unknown names a day would get several false alarms a day. It is kept in the evidence.
+
+Repeats are grouped per app and domain, with at most one notification per app per hour, silent during quiet hours
+(22:00–07:00, on by default). Beaconing fires once per app and domain every 6 hours, and open Wi-Fi once a day per
+network.
+
+### Alerts, "Why this alert", actions
+- Each alert shows the verdict, the facts behind it, and the actions from `dns_actions` in
+  `shared/llm/action_catalog.yaml`: block the domain, open the app's settings, don't enter details, leave the Wi-Fi,
+  report to 1930.
+- "Explain in plain words" runs the same on-device Llama with the DNS prompt (`llm_config_dns.json`) and the same
+  validator. Llama sees only the verdict and the facts, and the template stays if validation fails.
+- "Block" makes the Guard answer NXDOMAIN for that domain and its subdomains.
+
+### What is stored (SQLCipher `dnsguard.db`, Keystore-wrapped key, deleted after 30 days)
+- per day, per app: looked-up registrable domains and a count;
+- alerts: app, domain, name, verdict, signal facts;
+- blocked domains.
+
+Not stored: IP traffic, content, URLs (DNS has none), answer addresses. "Clear the Guard log" deletes lookups and
+alerts.
+
+### Data use per app (Level 1, optional)
+- With Usage access, the tab lists today's data use per app from `NetworkStatsManager` (byte counts only).
+- It marks an app as "more than usual" when it used over 3× its 7-day average and over 50 MB.
+- This is a hint, never an alert.
+
+### Simulation
+- "Try a simulation" replays `dns_replay.json` through a fresh Guard on the phone: one hour of synthetic lookups by
+  ordinary apps, with 6 planted problems (a known phishing name in Chrome, a bank look-alike from WhatsApp, a made-up
+  flashlight app with 3 DGA names and a 2-minute check-in).
+- Nothing is saved or notified. Made by `ml/network_model/make_dns_replay.py`.
+- The debug build also knows `guard-test.yuga.invalid`, which always gives a HIGH_RISK alert.
+
+## Tests (N3)
+
+| Test | What it checks | Result |
+|---|---|---|
+| `tests/run_dns_golden.py` (Python) | 122 cases: 72 benign app lookups (must never be shown), 41 malicious, 9 edge (ignored names, detector failures, repeat limits); every event validated against evidence schema 2.1.0 | 122/122 |
+| `EngineDnsParityTest` (JVM) | Kotlin DnsGuard = Python on every event of every golden case (verdict, rule, signals, facts, detectors, headline, actions); DNS Llama prompts and validator = Python | 3/3 |
+| `DnsPacketTest` (JVM) | DNS/IP/UDP parsing, IPv4/IPv6 checksums, NXDOMAIN replies, compression loops | 5/5 |
+| `NoOwnConnectionsTest` (JVM) | no networking code outside the forwarder; every socket protected; only allowed permissions | 2/2 |
+| `GuardVpnTest` (emulator) | VPN up; internet works through it; test name → HIGH_RISK attributed to uid 2000; blocked name gets no address; only the shell and "This network" have alerts; clean stop, tunnel removed, internet still works | passed (API 37 emulator, 2026-12-24) |
+| `OnDeviceTest` (emulator) | `dga_v1.pte` = PyTorch (max logit diff 9.5e-6); Guard verdicts with the real model; simulation finds 6; plus the existing engine parity 4842/4842 | 7/7 (x86_64 emulator) |
+
+Found and fixed while testing on the emulator:
+- The default-network callback reported the VPN itself, so lookups were forwarded to the Guard's own address and
+  timed out. The Guard now follows the best *non-VPN* network and never forwards to its own addresses.
+- A blocking tunnel read kept the interface alive after "Turn off". It now uses non-blocking reads with poll.
+
+### Checklist for a real phone
+1. Install the APK. In the Network tab, turn the Guard on and accept the VPN dialog (and notifications on Android 13+).
+2. Browse, open WhatsApp, YouTube and a bank app for 10 minutes. Internet must work normally, and these apps must
+   appear under "Apps today" with their names (no alerts).
+3. In Chrome, open `http://guard-test.yuga.invalid` (debug build). A High risk alert for Chrome and a notification
+   must appear.
+4. Open the alert, tap Block, then reload the page: it must fail to load. Unblock it again in "Blocked sites".
+5. Switch between Wi-Fi and mobile data with the Guard on: internet must keep working.
+6. Set Private DNS to a hostname (e.g. dns.google): the "Private DNS is on" notice must appear.
+7. Turn the Guard off: the key icon disappears and internet works.
+8. Run `adb shell am instrument -w -e class yuga.app.GuardVpnTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`
+   (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`).
+
+## Measurements (N4)
+
+Not measured yet: these need a real phone (none was connected; emulator numbers would not mean anything for battery or
+speed). Fill this table with `scripts/phone_benchmark.sh` and a one-day run:
+
+| Measure | How | Result |
+|---|---|---|
+| Battery per day with the Guard on | Settings → Battery, 24 h normal use, Guard on vs off | TODO (phone) |
+| Added DNS latency | `adb shell ping` name lookups, Guard on vs off, 100 names | TODO (phone) |
+| Memory of the Guard | `dumpsys meminfo in.yuga.threatassistant` with the Guard on | TODO (phone) |
+| Alerts per day on normal use | count after one day | TODO (phone) |
+
 
 ## DGA model (`dga_v1`)
 

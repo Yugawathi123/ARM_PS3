@@ -3,6 +3,17 @@ package yuga.app
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import yuga.app.ui.NetworkScreen
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.VpnService
+import android.provider.Settings
+import androidx.compose.runtime.collectAsState
+import yuga.app.guard.DnsVpnService
+import yuga.app.guard.GuardNotifier
+import yuga.app.ui.GuardActions
+import yuga.app.ui.GuardAlertScreen
+import yuga.app.ui.GuardHome
+import yuga.app.ui.GuardSimulationScreen
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -85,6 +96,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val info = buildInfo()
         if (savedInstanceState == null) handle(intent)
+        // Guard was on when the app or phone last stopped: start it again if the VPN permission still holds
+        if (savedInstanceState == null && vm.guardWanted && !vm.guardState.value.running) {
+            if (VpnService.prepare(this) == null) runCatching { DnsVpnService.start(this) }.onFailure { vm.wantGuard(false) }
+            else vm.wantGuard(false)
+        }
         setContent {
             YugaTheme(vm.highContrast, vm.themeMode, vm.textScale) {
                 if (!vm.onboarded) OnboardingScreen(vm::finishOnboarding) else App(info)
@@ -152,16 +168,79 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Network tab: the system file picker (no storage permission; the app only sees the one file chosen). */
+    /**
+     * Network tab. Main view: the DNS Guard (switch, alerts, apps). Secondary: "Analyse a capture file" (the system file
+     * picker; no storage permission, the app only sees the one file chosen).
+     */
     @Composable
     private fun NetworkTab() {
+        if (vm.netView == MainViewModel.NetView.Capture) { CaptureView(); return }
+        val st by vm.guardState.collectAsState()
+        LaunchedEffect(st.changes / 20, st.running, st.alertsNew) { vm.refreshGuard() }
+        LaunchedEffect(Unit) { vm.refreshGuard() }
+        val vpn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            if (r.resultCode == RESULT_OK) DnsVpnService.start(this) else { vm.wantGuard(false); vm.message = "The Guard needs the VPN permission to see lookups." }
+        }
+        fun startGuard() { VpnService.prepare(this)?.let { vpn.launch(it) } ?: DnsVpnService.start(this) }
+        val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startGuard() }
+        var simOpen by remember { mutableStateOf<Int?>(null) }
+
+        val alert = vm.openAlert
+        val sim = vm.simulation
+        when {
+            alert != null -> {
+                BackHandler { vm.closeAlert() }
+                val shown = vm.alertShown
+                GuardAlertScreen(alert.label, alert.domain, if (alert.app == "network") alert.domain else alert.qname, alert.verdict, alert.signals.map { it.second },
+                    shown?.headline ?: alert.headline, shown?.actionIds ?: alert.actionIds, vm.alertStatus, vm.alertExplaining,
+                    alert.domain in vm.blockedDomains, vm::actionText, onBack = { vm.closeAlert() },
+                    onExplain = { vm.explainAlert() }, onBlock = if (alert.app == "network") null else ({ vm.block(alert.domain) }),
+                    onAppSettings = if (alert.app.contains('.') && !alert.app.startsWith("uid:")) ({ openAppSettings(alert.app) }) else null,
+                    onDismiss = { vm.dismissAlert(alert.id) })
+            }
+            sim != null && simOpen != null -> {
+                BackHandler { simOpen = null }
+                val s = sim[simOpen!!]
+                val r = s.result
+                GuardAlertScreen(s.app, r.domain, r.qname, r.verdict, r.signals.map { it.fact }, r.template.headline,
+                    r.template.actionIds, "template", false, false, vm::actionText, onBack = { simOpen = null },
+                    onExplain = null, onBlock = null, onAppSettings = null, onDismiss = null,
+                    footnote = "Simulation: synthetic lookup, not real traffic.")
+            }
+            sim != null -> {
+                BackHandler { vm.closeSimulation() }
+                GuardSimulationScreen(sim.map { it.app to it.result }, onOpen = { simOpen = it }, onBack = { vm.closeSimulation() })
+            }
+            else -> GuardHome(st, vm.guardWanted && !st.running && st.error == null, vm.guardAlerts, vm.guardApps, vm.usage,
+                vm.usageAccess, vm.blockedDomains, vm.quietHours, vm.simulating, GuardActions(
+                    toggle = { on ->
+                        vm.wantGuard(on)
+                        if (!on) DnsVpnService.stop(this)
+                        else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                            notif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else startGuard()
+                    },
+                    openAlert = { vm.showAlert(it) }, simulate = { vm.runSimulation() },
+                    capture = { vm.netView = MainViewModel.NetView.Capture },
+                    usageAccess = { safeStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+                    unblock = { vm.unblock(it) }, quiet = { vm.changeQuiet(it) }, clear = { vm.clearGuardLog() },
+                    privateDnsSettings = { safeStart(Intent(Settings.ACTION_WIRELESS_SETTINGS)) },
+                ))
+        }
+    }
+
+    @Composable
+    private fun CaptureView() {
         val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.checkCapture(it) } }
         val r = vm.netResult
-        if (r != null || vm.netChecking) BackHandler { vm.newNetCheck() }
+        BackHandler { if (r != null || vm.netChecking) vm.newNetCheck() else vm.netView = MainViewModel.NetView.Guard }
         val ui = remember(r) { r?.toUi(vm.netFileName, vm.container.netBundle) }
         NetworkScreen(vm.netChecking, ui, onPick = { pick.launch(arrayOf("*/*")) }, onDemo = { vm.checkDemoCapture() },
-            onNew = { vm.newNetCheck() })
+            onNew = { vm.newNetCheck() }, onBack = { vm.netView = MainViewModel.NetView.Guard })
     }
+
+    private fun safeStart(i: Intent) { try { startActivity(i) } catch (_: Exception) { vm.message = "This phone has no such settings screen." } }
+    private fun openAppSettings(pkg: String) = safeStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
 
     private enum class HomeStage { Home, Input, Scanning, Result }
 
@@ -238,6 +317,11 @@ class MainActivity : ComponentActivity() {
 
     /** Tier-0 ingestion only: text the user explicitly shares to Expose or selects and sends with "Check with Expose". */
     private fun handle(i: Intent?) {
+        i?.getLongExtra(GuardNotifier.EXTRA_ALERT, -1L)?.takeIf { it >= 0 }?.let { id ->
+            vm.tab = Tab.Network
+            if (id > 0) vm.openAlertById(id)
+            return
+        }
         val (text, source) = when (i?.action) {
             Intent.ACTION_SEND -> i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() to "share"
             Intent.ACTION_PROCESS_TEXT -> i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() to "selection"

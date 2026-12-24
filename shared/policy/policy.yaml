@@ -79,3 +79,34 @@ independence_groups:
   threat_deadline: [msg.urgent_threat, msg.electricity_disconnect]
   credential_link: [msg.credential_request_link, msg.reward_points_expiry]
   brand_url: [url.brand_in_path, url.suspicious_tld_keyword, url.brand_name_in_domain]
+
+# DNS Guard (the phone's own DNS lookups; core/network/dns_guard.py, threat/dns/DnsGuard.kt). Separate table:
+# one lookup at a time, and the network prompt's precedence. SAFE_UNVERIFIED events are never shown or notified.
+dns_policy:
+  version: "dns-1.0.0"
+  rows:
+    - row: 1
+      id: known_bad
+      when: "signal dns.known_bad (the name is on the offline phishing filter, or the debug test list)"
+      verdict: HIGH_RISK
+      reason: "The app looked up a known phishing site."
+    - row: 2
+      id: dga_high_new_or_beacon
+      when: "ml.dga band high AND (dns.beaconing OR dns.new_for_app)"
+      verdict: HIGH_RISK
+      reason: "A machine-generated-looking domain, new for this app or contacted on a schedule."
+    - row: 3
+      id: one_medium
+      when: "any of dns.brand_lookalike, dns.beaconing, dns.hijack, dns.resolver_changed, dns.open_wifi, or ml.dga band high; ml.dga band flag only together with one of those (a flag alone, 1% benign FPR, is kept in the evidence but not shown)"
+      verdict: SUSPICIOUS
+      reason: "One warning sign was found."
+    - row: 4
+      id: detector_error
+      when: "a detector failed and nothing above matched"
+      verdict: INCONCLUSIVE
+      reason: "A check could not run."
+    - row: 5
+      id: nothing_found
+      when: "otherwise"
+      verdict: SAFE_UNVERIFIED
+      reason: "No warning signs (not shown to the user)."
