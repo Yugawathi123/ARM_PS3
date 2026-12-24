@@ -143,7 +143,7 @@ OpenPhish was removed: its terms do not allow redistribution. Data cards: `docs/
   - word-list DGAs are missed;
   - the DGA flag FPR is 1.03%.
 - **Llama:** often too slow on a mid-range phone to finish within the budget.
-- **Not measured yet:** Guard battery, latency, RAM and false alarms per day on a real phone.
+- **Not measured yet:** Guard battery and false alarms per day on a real phone (latency and memory were measured; see above).
 - **Planned:** a Pi network sensor for the whole home network.
 
 ## 10. Reproduce
