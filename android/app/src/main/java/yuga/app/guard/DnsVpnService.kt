@@ -73,10 +73,15 @@ class DnsVpnService : VpnService() {
     @Volatile private var upstreamDns: List<InetAddress> = emptyList()
     @Volatile private var netLabel: String? = null
     @Volatile private var netOpen: Boolean? = null
+    /** Android was encrypting lookups on the real network (Private DNS active): the Guard then does too. */
+    @Volatile private var encrypt = false
+    private val tls = DnsOverTls { protect(it) }
 
     private val netCb = object : ConnectivityManager.NetworkCallback() {
         override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
             if (isVpn(network)) return                                 // never our own tunnel (that would loop)
+            if (network != upstream) tls.close()
+            encrypt = Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive
             upstream = network
             upstreamDns = lp.dnsServers.filter { !it.isLoopbackAddress && it.hostAddress !in OWN }
             Log.i(TAG, "network ${lp.interfaceName}: ${upstreamDns.size} DNS servers, private DNS ${Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive}")
@@ -126,8 +131,9 @@ class DnsVpnService : VpnService() {
         val fd = b.establish() ?: error("VPN not allowed")
         tun = fd
         out = FileOutputStream(fd.fileDescriptor)
-        pool = ThreadPoolExecutor(2, 8, 30, TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue(512),
+        pool = ThreadPoolExecutor(8, 8, 30, TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue(512),
             { r -> Thread(r, "dns-forward").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardOldestPolicy())
+            .apply { allowCoreThreadTimeOut(true) }
         // The real network under the tunnel: the best non-VPN network (= the system default). The plain default-network
         // callback can report the VPN itself, and forwarding to our own DNS address would loop.
         if (Build.VERSION.SDK_INT >= 31) cm.registerBestMatchingNetworkCallback(NetworkRequest.Builder()
@@ -201,6 +207,7 @@ class DnsVpnService : VpnService() {
     /** Sends one lookup to the network's DNS servers in turn (protected socket, bound to that network). */
     private fun forward(payload: ByteArray, id: Int, servers: List<InetAddress>): ByteArray? {
         val net = upstream
+        if (encrypt) for (s in servers.take(3)) tls.query(s, payload, id, net)?.let { return it }
         for (s in servers.take(3)) {
             try {
                 DatagramSocket().use { sock ->
@@ -228,6 +235,7 @@ class DnsVpnService : VpnService() {
         reader?.let { runCatching { it.join(1500) } }; reader = null
         runCatching { cm.unregisterNetworkCallback(netCb) }
         pool?.shutdownNow(); pool = null
+        tls.close()
         runCatching { tun?.close() }; tun = null; out = null
         rt.stopped(error)
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)

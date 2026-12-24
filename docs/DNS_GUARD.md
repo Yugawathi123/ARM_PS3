@@ -135,18 +135,19 @@ could not be measured in this session.
 | Measure | How | Result |
 |---|---|---|
 | Battery per day with the Guard on | Settings → Battery, 24 h normal use, Guard on vs off | TODO (needs a day off USB power) |
-| Added DNS latency | `adb shell ping` of 60 never-seen names (`<random>.example.com`, so no cache), Guard on vs off | median 148.5 ms on vs 95 ms off (**+53 ms**); p90 215 vs 138 ms |
-| Where the time goes (Guard on) | temporary timing log in the forwarder | finding the app ~1 ms, socket setup ~1.5 ms, answer from 8.8.8.8 over plain UDP ~77 ms |
+| Added DNS latency (with DNS-over-TLS) | `adb shell ping` of 60 never-seen names, Guard on vs off, screen awake | median 105 ms on vs 112 ms off; p90 138 vs 171 ms: **no measurable added delay** |
+| Before DNS-over-TLS (same day) | same method, Guard forwarding plain UDP | median 148.5 ms on vs 95 ms off (+53 ms) |
 | Memory of the Guard | `dumpsys meminfo` with the Guard on, app in background (same process as the app, models loaded) | 130 MB PSS (Java heap 17 MB, native heap 32 MB) |
 | CPU when idle | `top` with the Guard on, app in background | 0% |
 | Alerts per day on normal use | count after one day | TODO (one day of use); in the first test minutes no real app raised an alert |
 
-Why lookups are slower: on this Wi-Fi, Android normally sends lookups to 8.8.8.8 as encrypted DNS-over-TLS
-(Private DNS "Automatic", validated). With the Guard on, apps send lookups to the Guard as plain DNS, and the Guard
-forwards them as plain DNS on port 53, which on this network answers more slowly. YUGA's own work is about 3 ms.
-This also means that **with the Guard on, lookups leave the phone unencrypted** on networks where Android would
-otherwise have encrypted them. Forwarding over DNS-over-TLS would fix both, but needs a TLS connection to the DNS
-server, which the current "one protected UDP socket" rule does not allow; this is an open decision.
+The first version forwarded lookups as plain UDP, replacing Android's encrypted DNS (Private DNS "Automatic"): that
+was 53 ms slower on this Wi-Fi and left lookups unencrypted. The Guard now forwards over DNS-over-TLS (port 853) to the
+same server whenever Android was encrypting lookups on that network, checks the certificate, and falls back to plain
+UDP if that fails (retried after 60 s). Code: `guard/DnsOverTls.kt`, the second and last place YUGA opens a socket. On
+the phone, YUGA held established port-853 connections while lookups ran. One run with the screen locked showed much
+slower lookups (median about 280 ms) that did not repeat with the screen awake; Wi-Fi power saving is the likely cause,
+not confirmed.
 
 Phone test results (same day): OnDeviceTest 7/7 (message, URL, DGA and flow `.pte` = PyTorch, max logit diff
 ≤ 9.5e-6; engine 4842/4842; Llama explains; history encrypted) and GuardVpnTest passed three times on Wi-Fi.

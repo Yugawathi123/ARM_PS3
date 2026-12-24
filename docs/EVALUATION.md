@@ -271,7 +271,7 @@ see the policy in DNS_GUARD.md.
 | Measure | Target | Result |
 |---|---|---|
 | Battery per hour, Guard on vs off | small | TODO (phone was on USB power) |
-| Added DNS latency, median | < 10 ms | **+53 ms (missed)**: 148.5 ms on vs 95 ms off, 60 uncached names. YUGA's own work ≈ 3 ms; the rest is plain DNS to 8.8.8.8 being slower than the encrypted DNS Android uses without the Guard |
+| Added DNS latency, median | < 10 ms | **met**: 105 ms on vs 112 ms off (60 uncached names, screen awake), with DNS-over-TLS; the earlier plain-UDP forwarder was +53 ms |
 | RAM with the Guard on | | 130 MB PSS (whole app process, models loaded); idle CPU 0% |
 | False alarms per day on normal use | ≤ 1 | TODO (one day of use) |
 
@@ -280,8 +280,8 @@ see the policy in DNS_GUARD.md.
 - What it cannot see:
   - encrypted traffic is never inspected;
   - apps with their own encrypted DNS (DoH) are invisible, as are all lookups when Private DNS is set to a hostname.
-- With Private DNS on "Automatic", Android's encrypted DNS is replaced by plain DNS while the Guard is on (see the
-  latency row).
+- Lookups are forwarded encrypted only where Android was encrypting them (Private DNS active); elsewhere plain DNS, as
+  without the Guard. (Changed after the first phone measurement; see the latency row).
 - Attribution needs Android 10+; some system lookups show as "Android system" or "Unknown app".
 - Detection: lists only know reported sites, and the DGA model misses word-list DGAs.
 - A Pi network sensor for the whole home network is planned for later. The Pi Sentinel code is paused.

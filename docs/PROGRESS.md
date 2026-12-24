@@ -352,3 +352,6 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   idle CPU 0%. Bug found and fixed: the Guard did not come back on when Android restored the app from Recents (after an
   update or a kill); it now restarts whenever the app opens while "Guard on" is saved, and a revoked VPN clears that
   setting. Still TODO: battery and alerts per day (need a day off USB power).
+- **Encrypted forwarding (2026-12-24).** The Guard forwards over DNS-over-TLS when Private DNS is active (certificate
+  checked, plain UDP fallback), with 8 forwarding threads instead of 2. On the phone: GuardVpnTest passes; median lookup
+  105 ms with the Guard on vs 112 ms off (was +53 ms). 41 JVM tests and lint pass.

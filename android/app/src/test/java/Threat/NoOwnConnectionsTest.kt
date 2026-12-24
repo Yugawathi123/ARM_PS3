@@ -14,13 +14,16 @@ class NoOwnConnectionsTest {
     private val pat = Regex("""(Datagram)?Socket\(|SocketChannel|HttpURLConnection|openConnection\(|openStream\(|URL\(|okhttp|retrofit|ktor|java\.net\.http|WebView|DownloadManager|firebase|InetAddress\.getByName\(|getAllByName\(""")
 
     @Test fun noNetworkUseOutsideTheForwarder() {
-        val bad = src.walk().filter { it.isFile && (it.extension == "kt" || it.extension == "java") && it.name != "DnsVpnService.kt" }
+        val bad = src.walk().filter { it.isFile && (it.extension == "kt" || it.extension == "java") && it.name != "DnsVpnService.kt" && it.name != "DnsOverTls.kt" }
             .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (pat.containsMatchIn(l)) "${f.path}:${i + 1}: $l" else null } }.toList()
         assert(bad.isEmpty()) { "network use outside the DNS Guard forwarder:\n" + bad.joinToString("\n") }
         val vpn = File(src, "yuga/app/guard/DnsVpnService.kt").readText()
         val sockets = Regex("""DatagramSocket\(\)""").findAll(vpn).count()
         assert(sockets >= 1 && sockets == Regex("""protect\(sock\)""").findAll(vpn).count()) { "unprotected socket in DnsVpnService" }
         assert(!Regex("""[^md]Socket\(|ServerSocket|URL\(|HttpURLConnection""").containsMatchIn(vpn))
+        val tls = File(src, "yuga/app/guard/DnsOverTls.kt").readText()
+        assert(Regex("""= Socket\(\)""").findAll(tls).count() == 1 && tls.contains("check(protect(sock))")) { "unprotected TLS socket" }
+        assert(!Regex("""DatagramSocket|ServerSocket|URL\(|HttpURLConnection|TrustManager|HostnameVerifier""").containsMatchIn(tls))
     }
 
     @Test fun manifestOnlyHasAllowedPermissions() {

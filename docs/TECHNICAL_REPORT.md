@@ -95,9 +95,8 @@ Details: [DNS_GUARD.md](DNS_GUARD.md).
   - Emulator end-to-end: internet works through the Guard, the test name raises High risk for the right app,
     blocking works, and stop is clean.
   - `dga_v1.pte` = PyTorch (9.5e-6).
-- **Phone (2026-12-24, OPPO CPH2553, Android 15):** OnDeviceTest 7/7 and GuardVpnTest pass. Added DNS latency
-  +53 ms median (target < 10 ms missed; YUGA's own work ≈ 3 ms, the rest is plain DNS replacing Android's encrypted
-  DNS); 130 MB PSS; idle CPU 0%. Battery and alerts per day: **TODO** (need a day of normal use).
+- **Phone (2026-12-24, OPPO CPH2553, Android 15):** OnDeviceTest 7/7 and GuardVpnTest pass. Added DNS latency:
+  none measurable with DNS-over-TLS (105 ms on vs 112 ms off; the first plain-UDP forwarder was +53 ms); 130 MB PSS; idle CPU 0%. Battery and alerts per day: **TODO** (need a day of normal use).
 
 ## 6. Capture-file check
 

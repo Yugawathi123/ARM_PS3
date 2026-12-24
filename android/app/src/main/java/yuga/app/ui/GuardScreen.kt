@@ -155,6 +155,7 @@ fun GuardHome(
                 listOf("Sees only the names of sites apps look up (DNS), and which app asked. Never page content, messages or passwords.",
                     "No certificates installed, no encrypted traffic opened. All checks run on this phone; nothing is uploaded.",
                     "Log is encrypted on the phone, keeps site names only, and is deleted after 30 days.",
+                    "Where your phone already encrypts lookups (Private DNS on Automatic), the Guard keeps them encrypted when the network's server supports it.",
                     "Apps that use their own encrypted DNS, or a Private DNS setting, are not seen. Some apps show as \"Unknown app\".",
                     "Finds known phishing sites, look-alikes of brands, machine-generated malware names, apps that check in with a " +
                         "server on a timer, and networks that redirect websites. It can miss new threats.",
