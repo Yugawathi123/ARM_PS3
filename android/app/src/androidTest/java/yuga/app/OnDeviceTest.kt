@@ -119,6 +119,24 @@ class OnDeviceTest {
         assertEquals(before, after)
     }
 
+    /** A user can explain, check something else, then explain again in one app run: Llama must still generate after
+     *  the char-CNNs have been reloaded and run. */
+    @Test fun llamaStillGeneratesAfterAnotherCheck() = runBlocking<Unit> {
+        val c = app.container
+        val llm = c.llm()
+        assumeTrue("Llama not installed", llm != null)
+        val ev = ExplainV2.evidenceFromJson(JSONObject(testAsset("llm_fixtures.json")).getJSONArray("prompt_cases")
+            .let { a -> (0 until a.length()).map { a.getJSONObject(it) }.first { it.getBoolean("llm_applicable") } }.getJSONObject("ev"))
+        val link = "Your SBI KYC is pending, update now at http://sbi-kyc-update.top/login"
+        c.engine.analyze(link)
+        repeat(3) { i ->
+            val r = llm!!.explain(ev)
+            Log.i("YUGA_TEST", "llama after check, round $i: ${r.status} in ${r.elapsedMs} ms")
+            assertTrue("round $i: ${r.error}", r.status != "error")
+            c.engine.analyze(link)
+        }
+    }
+
     /** History is encrypted at rest and stores only masked text. */
     @Test fun historyIsEncryptedAndMasked() {
         val c = app.container
