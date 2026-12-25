@@ -137,6 +137,18 @@ Found and fixed while testing on the emulator:
    (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`; on ColorOS/OPPO phones adb may not
    set app-ops, so instead turn the Guard on once in the app and accept the VPN request, then run the test).
 
+## Phone check, 2026-12-25 (OPPO CPH2553, Android 15)
+
+- Guard switch off and on: VPN removed and restored, internet works both ways.
+- Forced crash (`am crash`) with the Guard on: VPN removed, internet keeps working. The Guard does **not** restart by
+  itself; it comes back when YUGA is next opened.
+- Test-domain alert explained by Llama, validator passed: 41 to 82 s per explanation.
+  The first run failed: the model copied the prompt's example app and words. Fixed by writing the app's name into the
+  start of the headline and rewording the example. The sentence stays close to the example's wording.
+- False alarms found in the log and fixed: `meeshoapi.com` and `googletagservices.com` (brand name inside a normal
+  server name), and "DNS server changed" when switching from one network to another (the forwarder mixed two networks'
+  details). The last fix has not been re-checked by switching networks.
+
 ## Measurements (N4)
 
 Measured on 2026-12-24 on a real phone: OPPO CPH2553, Android 15, MediaTek MT6833 (arm64), Wi-Fi with Private DNS "Automatic". The phone was on USB power, so battery

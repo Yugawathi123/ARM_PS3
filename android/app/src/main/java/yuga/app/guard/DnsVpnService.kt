@@ -69,37 +69,42 @@ class DnsVpnService : VpnService() {
     private var pool: ThreadPoolExecutor? = null
     private lateinit var cm: ConnectivityManager
 
-    @Volatile private var upstream: Network? = null
-    @Volatile private var upstreamDns: List<InetAddress> = emptyList()
-    @Volatile private var netLabel: String? = null
-    @Volatile private var netOpen: Boolean? = null
-    /** Android was encrypting lookups on the real network (Private DNS active): the Guard then does too. */
-    @Volatile private var encrypt = false
+    /** The real network under the tunnel. One object, so a lookup never pairs one network's name with another's server. */
+    private data class Upstream(val network: Network?, val dns: List<InetAddress>, val label: String?, val open: Boolean?,
+                                /** Android was encrypting lookups here (Private DNS active): the Guard then does too. */
+                                val encrypt: Boolean)
+    @Volatile private var up = Upstream(null, emptyList(), null, null, false)
     private val tls = DnsOverTls { protect(it) }
+
+    private fun label(network: Network, nc: NetworkCapabilities?) = (when {
+        nc?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "wifi:"
+        nc?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> "mobile:"
+        else -> "net:"
+    }) + network.networkHandle.toString(16)
+
+    private fun openWifi(nc: NetworkCapabilities?): Boolean? =
+        if (nc?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true && Build.VERSION.SDK_INT >= 31)
+            (nc.transportInfo as? WifiInfo)?.let { it.currentSecurityType == WifiInfo.SECURITY_TYPE_OPEN } else null
 
     private val netCb = object : ConnectivityManager.NetworkCallback() {
         override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
             if (isVpn(network)) return                                 // never our own tunnel (that would loop)
-            if (network != upstream) tls.close()
-            encrypt = Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive
-            upstream = network
-            upstreamDns = lp.dnsServers.filter { !it.isLoopbackAddress && it.hostAddress !in OWN }
-            Log.i(TAG, "network ${lp.interfaceName}: ${upstreamDns.size} DNS servers, private DNS ${Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive}")
+            if (network != up.network) tls.close()
+            val nc = cm.getNetworkCapabilities(network)
+            up = Upstream(network, lp.dnsServers.filter { !it.isLoopbackAddress && it.hostAddress !in OWN }, label(network, nc),
+                openWifi(nc), Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive)
+            Log.i(TAG, "network ${lp.interfaceName}: ${up.dns.size} DNS servers, private DNS ${up.encrypt}")
             val priv = if (Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive) lp.privateDnsServerName else null
-            rt.network(netLabel, upstreamDns.firstOrNull()?.hostAddress, priv)
+            rt.network(up.label, up.dns.firstOrNull()?.hostAddress, priv)
         }
         override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) {
-            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return
-            val wifi = nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-            netLabel = (if (wifi) "wifi:" else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) "mobile:" else "net:") +
-                    network.networkHandle.toString(16)
-            netOpen = if (wifi && Build.VERSION.SDK_INT >= 31) (nc.transportInfo as? WifiInfo)?.let {
-                it.currentSecurityType == WifiInfo.SECURITY_TYPE_OPEN
-            } else null
-            rt.network(netLabel, upstreamDns.firstOrNull()?.hostAddress, rt.state.value.privateDns)
+            // only details of the network whose servers we already hold; a new one arrives with its link properties
+            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN) || network != up.network) return
+            up = up.copy(label = label(network, nc), open = openWifi(nc))
+            rt.network(up.label, up.dns.firstOrNull()?.hostAddress, rt.state.value.privateDns)
         }
         override fun onLost(network: Network) {
-            if (network == upstream) { upstream = null; upstreamDns = emptyList() }
+            if (network == up.network) up = Upstream(null, emptyList(), null, null, false)
         }
     }
 
@@ -188,12 +193,13 @@ class DnsVpnService : VpnService() {
         val uid = owner(u)
         var rcode = "SERVFAIL"
         var answers: List<String> = emptyList()
-        val servers = upstreamDns
+        val net = up
+        val servers = net.dns
         if (rt.isBlocked(q.qname)) {
             write(DnsPacket.wrapReply(u, DnsPacket.reply(u.payload, q, 3)))
             rcode = "NXDOMAIN"
         } else {
-            val reply = forward(u.payload, q.id, servers)
+            val reply = forward(u.payload, q.id, net)
             if (reply != null) {
                 write(DnsPacket.wrapReply(u, reply))
                 DnsPacket.parseAnswer(reply)?.let { a -> rcode = DnsPacket.RCODES[a.rcode] ?: "RCODE${a.rcode}"; answers = a.addresses }
@@ -201,13 +207,14 @@ class DnsVpnService : VpnService() {
         }
         val app = rt.appFor(uid)
         rt.onLookup(DnsEvent(t, uid, app.label, q.qname, DnsPacket.QTYPES[q.qtype] ?: "TYPE${q.qtype}", rcode, answers,
-            servers.firstOrNull()?.hostAddress, netLabel, netOpen), app)
+            servers.firstOrNull()?.hostAddress, net.label, net.open), app)
     }
 
     /** Sends one lookup to the network's DNS servers in turn (protected socket, bound to that network). */
-    private fun forward(payload: ByteArray, id: Int, servers: List<InetAddress>): ByteArray? {
-        val net = upstream
-        if (encrypt) for (s in servers.take(3)) tls.query(s, payload, id, net)?.let { return it }
+    private fun forward(payload: ByteArray, id: Int, from: Upstream): ByteArray? {
+        val net = from.network
+        val servers = from.dns
+        if (from.encrypt) for (s in servers.take(3)) tls.query(s, payload, id, net)?.let { return it }
         for (s in servers.take(3)) {
             try {
                 DatagramSocket().use { sock ->

@@ -47,7 +47,7 @@ data class DnsResult(
     val ruleRow: Int, val counted: List<String>, val template: Explanation, val policyVersion: String,
 ) {
     val show: Boolean get() = verdict == "HIGH_RISK" || verdict == "SUSPICIOUS"
-    fun llmEvidence() = LlmEvidence(verdict, signals.map { Signal(it.id, it.fact, it.severity, it.band) })
+    fun llmEvidence() = LlmEvidence(verdict, signals.map { Signal(it.id, it.fact, it.severity, it.band) }, app)
 }
 
 /** The exported config (artifacts/android/dns_guard.json). */

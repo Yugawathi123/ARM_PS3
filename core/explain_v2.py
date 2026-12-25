@@ -99,12 +99,12 @@ TEMPLATE_HEADLINE_DNS = {
 HEADLINE_START_DNS = {"HIGH_RISK": "This is very likely dangerous", "SUSPICIOUS": "This could be dangerous"}
 EXAMPLE_DNS_USER = """VERDICT: HIGH_RISK (an app on this phone very likely contacted a malicious or phishing site)
 SIGNALS:
-- example.feed: Example Browser looked up login-example.test, which is on a list of known phishing sites
+- example.feed: Example Browser looked up login-example.test, which is on a blocked list
 ACTIONS:
 - block_domain: block this domain in YUGA
 - dont_enter_details: do not enter passwords or card details
 - app_settings: uninstall or restrict the app"""
-EXAMPLE_DNS_ASSISTANT = ('{"headline": "This is very likely dangerous: Example Browser opened a known phishing site.", '
+EXAMPLE_DNS_ASSISTANT = ('{"headline": "This is very likely dangerous: Example Browser looked up a blocked site.", '
                          '"reasons": [], "action_ids": ["dont_enter_details", "block_domain"]}')
 EXAMPLES_DNS = [(EXAMPLE_DNS_USER, EXAMPLE_DNS_ASSISTANT)]
 HEADLINE_LIMIT_DNS = 130    # headlines name an app and a domain
@@ -242,8 +242,11 @@ def static_prefix(net=False):
 
 def headline_start(ev):
     k = variant(ev)
-    return (HEADLINE_START_DNS if k == "dns" else HEADLINE_START_NET if k == "net" else HEADLINE_START).get(
+    start = (HEADLINE_START_DNS if k == "dns" else HEADLINE_START_NET if k == "net" else HEADLINE_START).get(
         ev["policy"]["verdict"], "")
+    # A phone alert also gets the app's name written for the model: left to itself it copies the example's app.
+    app = re.sub(r'[\\"<>|]', "", _one_line(ev.get("network", {}).get("app") or "")).strip() if k == "dns" else ""
+    return f"{start}: {app}" if start and app else start
 
 
 def chat_prompt(ev):

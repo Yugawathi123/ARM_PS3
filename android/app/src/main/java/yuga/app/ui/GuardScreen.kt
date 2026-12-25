@@ -233,7 +233,7 @@ private fun AlertRow(al: GuardAlert, onClick: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(al.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("${v.label}: ${if (al.app == "network") al.domain else al.qname}", style = MaterialTheme.typography.bodySmall, color = v.colors().fg, maxLines = 1)
+                Text("${v.label}: ${if (al.app == "network") al.domain else al.qname}", style = MaterialTheme.typography.bodySmall, color = v.colors().fg, maxLines = 2)
                 Text(if (al.count > 1) "${al.count} times, last ${time(al.lastMs)}" else time(al.lastMs),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

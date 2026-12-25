@@ -10,7 +10,8 @@ import java.util.regex.Pattern
 /** One signal card input (from Evidence v2): id, one-line fact, and severity (rules) or band (ML). */
 data class Signal(val id: String?, val fact: String?, val severity: String? = null, val band: String? = null)
 
-data class LlmEvidence(val verdict: String, val signals: List<Signal>)
+/** app: set for phone DNS alerts only; its name is written into the start of the headline. */
+data class LlmEvidence(val verdict: String, val signals: List<Signal>, val app: String? = null)
 
 data class Reason(val signalId: String, val text: String)
 
@@ -102,7 +103,12 @@ class ExplainV2(json: String) {
     }
 
     /** The runner writes the start of the headline from the verdict; the model only finishes the sentence. */
-    fun headlineStart(ev: LlmEvidence): String = headlineStarts[ev.verdict] ?: ""
+    fun headlineStart(ev: LlmEvidence): String {
+        val start = headlineStarts[ev.verdict] ?: return ""
+        val app = ev.app?.replace("<|", "< |")?.replace("|>", "| >")?.split(Regex("\\s+"))?.joinToString(" ")
+            ?.replace(Regex("[\\\\\"<>|]"), "")?.trim().orEmpty()
+        return if (app.isEmpty()) start else "$start: $app"
+    }
 
     fun chatPrompt(ev: LlmEvidence): String =
         staticPrefix + turn("user", userPrompt(ev)) + "<|start_header_id|>assistant<|end_header_id|>\n\n" +
@@ -247,7 +253,8 @@ class ExplainV2(json: String) {
                     Signal(g("id"), g("fact"), g("severity"), g("band"))
                 }
             } ?: emptyList()
-            return LlmEvidence(o.getJSONObject("policy").getString("verdict"), sigs)
+            val app = if (o.optString("threat_class") == "phone_dns") o.optJSONObject("network")?.optString("app") else null
+            return LlmEvidence(o.getJSONObject("policy").getString("verdict"), sigs, app)
         }
 
         private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
