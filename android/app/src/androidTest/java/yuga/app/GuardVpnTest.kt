@@ -44,7 +44,8 @@ class GuardVpnTest {
 
     @Test fun guardEndToEnd() {
         assumeTrue("VPN consent missing: adb shell appops set ${ctx.packageName} ACTIVATE_VPN allow", VpnService.prepare(ctx) == null)
-        runCatching { rt.store.clear() }
+        val start = System.currentTimeMillis()        // the user's log is not cleared: only alerts from this run are judged
+        fun fresh() = rt.store.alerts(true).filter { it.lastMs >= start }
         DnsVpnService.start(ctx)
         waitFor(60_000, "Guard running") { rt.state.value.running }
         waitFor(30_000, "tun interface") { Regex("""\btun\d+:""").containsMatchIn(sh("ip link")) }
@@ -56,8 +57,8 @@ class GuardVpnTest {
 
         // 2. the debug test name raises a HIGH_RISK alert, attributed to the shell (uid 2000)
         sh("ping -c 1 -W 5 guard-test.yuga.invalid")
-        waitFor(30_000, "alert for guard-test.yuga.invalid") { rt.store.alerts().any { it.qname == "guard-test.yuga.invalid" } }
-        val a = rt.store.alerts().first { it.qname == "guard-test.yuga.invalid" }
+        waitFor(30_000, "alert for guard-test.yuga.invalid") { fresh().any { it.qname == "guard-test.yuga.invalid" } }
+        val a = fresh().first { it.qname == "guard-test.yuga.invalid" }
         Log.i("YUGA_TEST", "alert: ${a.verdict} app=${a.app} label=${a.label} uid=${a.uid} headline=${a.headline}")
         assertEquals("HIGH_RISK", a.verdict)
         if (android.os.Build.VERSION.SDK_INT >= 29) assertEquals("lookup attributed to the shell", 2000, a.uid)
@@ -70,9 +71,9 @@ class GuardVpnTest {
         // 4. lookups were counted, and the log keeps names only (domains, no addresses or content)
         waitFor(15_000, "lookup counts flushed") { rt.store.appsToday().isNotEmpty() }
         Log.i("YUGA_TEST", "apps today: ${rt.store.appsToday()}; state ${rt.state.value}")
-        for (al in rt.store.alerts()) Log.i("YUGA_TEST", "alert ${al.label} ${al.domain} ${al.verdict} ${al.signals.map { it.first }}")
+        for (al in fresh()) Log.i("YUGA_TEST", "alert ${al.label} ${al.domain} ${al.verdict} ${al.signals.map { it.first }}")
         // no app other than the shell (which looked up the test name) gets an alert; network problems are "This network"
-        assertTrue(rt.store.alerts().all { it.app == "uid:2000" || it.app == "network" })
+        assertTrue(fresh().all { it.app == "uid:2000" || it.app == "network" })
 
         // 5. clean stop: the tunnel goes away and internet still works without it
         DnsVpnService.stop(ctx)

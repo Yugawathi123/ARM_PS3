@@ -366,3 +366,7 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   malicious cases 38 still caught (3 missed by design).
 - **Part 3, Network tab (2026-12-25).** Numbered "Unknown app N", duplicates merged, every alert says whether Llama or the
   template wrote it, Settings privacy text covers INTERNET, DNS forwarding, app names and Usage access.
+- **Part 4, test and build (2026-12-25).** Python suites pass (messages and links golden 325/325, DNS golden 132/132),
+  49 JVM tests pass, no own connections, merged manifest has no QUERY_ALL_PACKAGES, SMS, notification-listener or
+  accessibility permission. GuardVpnTest passed on the phone and no longer clears the user's Guard log. The full
+  OnDeviceTest run on this build was cut off by the phone disconnecting: TODO.
