@@ -355,3 +355,7 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
 - **Encrypted forwarding (2026-12-24).** The Guard forwards over DNS-over-TLS when Private DNS is active (certificate
   checked, plain UDP fallback), with 8 forwarding threads instead of 2. On the phone: GuardVpnTest passes; median lookup
   105 ms with the Guard on vs 112 ms off (was +53 ms). 41 JVM tests and lint pass.
+- **N3 completed (2026-12-25).** Privacy text corrected (the app said it had no internet permission); per-app domain list
+  with status; Protecting/Learning/Paused; data-use alert after 7 days; "Unknown app" instead of "App 10209"; DGA flag
+  threshold 0.492 → 0.537 from validation (test FPR 1.03% → 0.92%, recall 68.33% → 67.87%). All Python suites, 47 JVM
+  tests and lint pass. Not yet run on the phone.

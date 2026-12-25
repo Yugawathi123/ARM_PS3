@@ -171,7 +171,7 @@ fun ComposeCheckScreen(text: String, onText: (String) -> Unit, onPaste: () -> Un
         Row(verticalAlignment = Alignment.Top) {
             Icon(ExposeIcons.Lock, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Checked on this phone. Expose has no internet permission: nothing you paste is sent anywhere.",
+            Text("Checked on this phone: nothing you paste is sent anywhere.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

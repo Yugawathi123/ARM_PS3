@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import threat.dns.DnsResult
 import yuga.app.MainActivity
 import yuga.app.R
 import java.util.Calendar
@@ -51,7 +50,7 @@ class GuardNotifier(private val ctx: Context) {
 
     fun status(stop: PendingIntent): Notification = NotificationCompat.Builder(ctx, CH_STATUS)
         .setSmallIcon(R.drawable.ic_stat_guard).setContentTitle("DNS Guard is on")
-        .setContentText("Checking the sites your apps look up. Nothing leaves this phone.")
+        .setContentText("Checking the sites your apps look up, on this phone. Nothing is uploaded.")
         .setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW)
         .setContentIntent(open(null)).addAction(0, "Turn off", stop).build()
 
@@ -65,17 +64,17 @@ class GuardNotifier(private val ctx: Context) {
             ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     @Synchronized
-    fun alert(id: Long, app: AppId, r: DnsResult) {
+    fun alert(id: Long, app: AppId, verdict: String, headline: String, detail: String) {
         if (!allowed()) return
         val now = System.currentTimeMillis()
         val last = lastByApp[app.pkg]
         if (last != null && now - last < PER_APP_GAP_MS) return
         lastByApp[app.pkg] = now
-        val title = (if (r.verdict == "HIGH_RISK") "High risk: " else "Suspicious: ") + app.label
+        val title = (if (verdict == "HIGH_RISK") "High risk: " else "Suspicious: ") + app.label
         val n = NotificationCompat.Builder(ctx, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_guard).setContentTitle(title)
-            .setContentText(r.template.headline)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(r.template.headline + "\n" + r.qname))
+            .setContentText(headline)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(headline + "\n" + detail))
             .setCategory(NotificationCompat.CATEGORY_STATUS).setAutoCancel(true)
             .setSilent(quietNow(now)).setContentIntent(open(id)).build()
         runCatching { nm.notify(("alert" + app.pkg).hashCode(), n) }

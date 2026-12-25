@@ -56,7 +56,7 @@ private val pages = listOf(
         Box(contentAlignment = Alignment.Center) { ShieldHero(size = 180.dp) }
     },
     Page("100% on your phone. Works offline.",
-        "Expose has no internet permission. Nothing you check ever leaves your phone, not even to us.") {
+        "What you check stays on your phone, not even we see it. Expose uses the internet only if you turn on the Network Guard, to pass on your apps' site lookups.") {
         Art(ExposeIcons.Lock)
     },
     Page("How to use it",

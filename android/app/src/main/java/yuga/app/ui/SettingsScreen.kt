@@ -126,7 +126,7 @@ private fun PrivacyCard() {
         AnimatedVisibility(open) {
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
-                    "No internet permission: Android itself stops Expose from sending anything.",
+                    "Nothing you check is uploaded. The internet permission is used only by the Network Guard, to pass your apps' DNS lookups on to your network's DNS server.",
                     "No SMS, notification or contacts access: Expose sees only what you paste, share or select.",
                     "Links are never opened to check them.",
                     "The AI model runs on this phone; your text is never sent to a server.",

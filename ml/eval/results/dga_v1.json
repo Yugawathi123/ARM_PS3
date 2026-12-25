@@ -3,7 +3,7 @@
  "params": 69313,
  "temperature": 1.0880223144833607,
  "thresholds": {
-  "flag": 0.4920461773872376,
+  "flag": 0.5369321703910829,
   "high": 0.9762535691261293
  },
  "val": {
@@ -11,13 +11,13 @@
    "n": 35807,
    "positives": 5989,
    "negatives": 29818,
-   "tp": 5792,
-   "fp": 299,
-   "tn": 29519,
-   "fn": 197,
-   "precision": 0.9509111804301429,
-   "recall": 0.967106361663049,
-   "fpr": 0.01002750016768395,
+   "tp": 5778,
+   "fp": 272,
+   "tn": 29546,
+   "fn": 211,
+   "precision": 0.9550413223140496,
+   "recall": 0.9647687426949407,
+   "fpr": 0.009122006841505131,
    "roc_auc": 0.9981209458156461,
    "pr_auc": 0.9918964463013611,
    "ece": 0.007610648711341941
@@ -28,13 +28,13 @@
    "n": 57751,
    "positives": 27934,
    "negatives": 29817,
-   "tp": 19088,
-   "fp": 308,
-   "tn": 29509,
-   "fn": 8846,
-   "precision": 0.9841204372035471,
-   "recall": 0.6833249803107324,
-   "fpr": 0.010329677700640574,
+   "tp": 18958,
+   "fp": 273,
+   "tn": 29544,
+   "fn": 8976,
+   "precision": 0.9858041703499558,
+   "recall": 0.6786711534330923,
+   "fpr": 0.009155850689204145,
    "roc_auc": 0.9226205265594746,
    "pr_auc": 0.9376544172471301,
    "ece": 0.14456299491182584
@@ -58,7 +58,7 @@
  "test_per_family": {
   "chinad": {
    "n": 3000,
-   "recall_flag": 0.989,
+   "recall_flag": 0.988,
    "recall_high": 0.9503333333333334,
    "examples_missed": [
     "tan3almu3z79yed7.cn",
@@ -76,7 +76,7 @@
   },
   "mydoom": {
    "n": 1499,
-   "recall_flag": 0.8992661774516344,
+   "recall_flag": 0.8912608405603736,
    "recall_high": 0.7278185456971314,
    "examples_missed": [
     "meehsmasws.in",
@@ -88,7 +88,7 @@
   },
   "necurs": {
    "n": 3000,
-   "recall_flag": 0.9613333333333334,
+   "recall_flag": 0.9593333333333334,
    "recall_high": 0.8713333333333333,
    "examples_missed": [
     "seaxbpitxaouie.de",
@@ -100,7 +100,7 @@
   },
   "nymaim2": {
    "n": 3000,
-   "recall_flag": 0.038,
+   "recall_flag": 0.035333333333333335,
    "recall_high": 0.0036666666666666666,
    "examples_missed": [
     "spot-glossary.hn",
@@ -112,7 +112,7 @@
   },
   "padcrypt": {
    "n": 1152,
-   "recall_flag": 0.8932291666666666,
+   "recall_flag": 0.8880208333333334,
    "recall_high": 0.7100694444444444,
    "examples_missed": [
     "lfoodbccaonfoadf.online",
@@ -124,7 +124,7 @@
   },
   "pushdo": {
    "n": 3000,
-   "recall_flag": 0.2816666666666667,
+   "recall_flag": 0.26966666666666667,
    "recall_high": 0.07966666666666666,
    "examples_missed": [
     "hurosonafti.kz",
@@ -136,14 +136,14 @@
   },
   "qakbot": {
    "n": 3000,
-   "recall_flag": 0.982,
+   "recall_flag": 0.9813333333333333,
    "recall_high": 0.9086666666666666,
    "examples_missed": [
     "sjhopafix.net",
     "ukseojeztu.org",
+    "uunwiprelasbyj.org",
     "abbtaoyte.com",
-    "etaugsticfl.com",
-    "bhemglgeyl.org"
+    "etaugsticfl.com"
    ]
   },
   "sharkbot": {
@@ -154,7 +154,7 @@
   },
   "suppobox": {
    "n": 3000,
-   "recall_flag": 0.024333333333333332,
+   "recall_flag": 0.021333333333333333,
    "recall_high": 0.0006666666666666666,
    "examples_missed": [
     "forwardguard.net",
@@ -166,7 +166,7 @@
   },
   "symmi": {
    "n": 2816,
-   "recall_flag": 0.890625,
+   "recall_flag": 0.875,
    "recall_high": 0.53515625,
    "examples_missed": [
     "guhaularak.ddns.net",
@@ -178,7 +178,7 @@
   },
   "tinba": {
    "n": 2211,
-   "recall_flag": 0.9579375848032564,
+   "recall_flag": 0.9561284486657621,
    "recall_high": 0.8136589778380823,
    "examples_missed": [
     "newstatinru.ru",

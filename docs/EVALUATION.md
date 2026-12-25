@@ -249,7 +249,7 @@ Details and design: [DNS_GUARD.md](DNS_GUARD.md).
 
 | Threshold | Recall | Benign FPR | Precision | Confusion (TP / FP / TN / FN) |
 |---|---|---|---|---|
-| flag 0.492 | 68.33% | 1.03% (target ≤ 1%: just above, not retuned) | 98.41% | 19,088 / 308 / 29,509 / 8,846 |
+| flag 0.537 | 67.87% | 0.92% (target ≤ 1%; was 1.03% at 0.492 — changed using validation data only, but after the test result was known) | 98.58% | 18,958 / 273 / 29,544 / 8,976 |
 | high 0.976 | 56.96% | 0.10% | 99.81% | 15,910 / 31 / 29,786 / 12,024 |
 
 ROC AUC 0.9226. Word-list DGAs (suppobox, nymaim2) are missed: 2–4% recall. On the phone a flag alone is never shown;

@@ -22,6 +22,7 @@ import yuga.app.ui.ThemeMode
 import yuga.app.guard.AppDay
 import yuga.app.guard.AppUsage
 import yuga.app.guard.GuardAlert
+import yuga.app.guard.DomainRow
 import yuga.app.guard.GuardRuntime
 import threat.v2.llm.ExplainV2
 import org.json.JSONObject
@@ -244,6 +245,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var quietHours by mutableStateOf(c.prefs.getBoolean("guard_quiet_hours", true)); private set
     var guardWanted by mutableStateOf(c.prefs.getBoolean("guard_on", false)); private set   // off by default
 
+    var learnedDays by mutableStateOf<Int?>(null); private set
+    var openedApp by mutableStateOf<String?>(null); private set
+    var appDomains by mutableStateOf<List<DomainRow>>(emptyList()); private set
+
+    /** Show or hide one app's domains. */
+    fun toggleApp(app: String) {
+        openedApp = if (openedApp == app) null else app
+        appDomains = emptyList()
+        refreshGuard()
+    }
+
     fun refreshGuard() = viewModelScope.launch {
         withContext(Dispatchers.IO) {
             runCatching {
@@ -252,6 +264,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }.onSuccess { (a, ap, b) -> guardAlerts = a; guardApps = ap; blockedDomains = b }
             usageAccess = c.usage.hasAccess()
             usage = runCatching { c.usage.today() }.getOrDefault(emptyList())
+            learnedDays = c.usage.learnedDays()
+            openedApp?.let { app -> appDomains = runCatching { c.guard.store.domainsToday(app) }.getOrDefault(emptyList()) }
         }
     }
 

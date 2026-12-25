@@ -9,20 +9,18 @@ import android.os.Build
 import android.os.Process
 import java.util.Calendar
 
-/** One app's data use today against its own 7-day daily average. */
-data class AppUsage(val uid: Int, val app: AppId, val todayBytes: Long, val avgBytes: Long, val unusual: Boolean)
+/** One app's data use today against its own usual day (median of the previous 7). */
+data class AppUsage(val uid: Int, val app: AppId, val todayBytes: Long, val usualBytes: Long, val unusual: Boolean)
 
 /**
- * Prompt Level 1: per-app data use from Android's own counters (NetworkStatsManager). Optional: needs "Usage access",
- * which the user grants in Settings (PACKAGE_USAGE_STATS); without it this section is simply not shown. Reads byte
- * counts only, never content. "Unusual" = today is over 3x the app's 7-day daily average and over 50 MB; it is a
- * hint shown in the Network tab, never an alert or a verdict.
+ * Per-app data use from Android's own counters (NetworkStatsManager). Optional: needs "Usage access". Reads byte
+ * counts only, never content. "Unusual" follows [UsageRule]: nothing is unusual during the first 7 days after Usage
+ * access is allowed.
  */
 class UsageMonitor(private val ctx: Context, private val names: (Int) -> AppId) {
     companion object {
-        const val MIN_UNUSUAL = 50L * 1024 * 1024
-        const val FACTOR = 3.0
         const val DAY = 24L * 3600 * 1000
+        private const val SINCE = "usage_since"
     }
 
     fun hasAccess(): Boolean {
@@ -47,18 +45,27 @@ class UsageMonitor(private val ctx: Context, private val names: (Int) -> AppId) 
         return out
     }
 
-    /** Top apps by data today. Empty without usage access. */
-    fun today(now: Long = System.currentTimeMillis(), top: Int = 12): List<AppUsage> {
-        if (!hasAccess()) return emptyList()
+    /** Days of learning so far; null without Usage access. The count starts the first time access is seen. */
+    fun learnedDays(now: Long = System.currentTimeMillis()): Int? {
+        if (!hasAccess()) return null
+        val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        var since = prefs.getLong(SINCE, 0)
+        if (since == 0L || since > now) { since = now; prefs.edit().putLong(SINCE, since).apply() }
+        return ((now - since) / DAY).toInt()
+    }
+
+    /** Every app with data use today, biggest first. Empty without Usage access. */
+    fun today(now: Long = System.currentTimeMillis()): List<AppUsage> {
+        val learned = learnedDays(now) ?: return emptyList()
         val nsm = ctx.getSystemService(NetworkStatsManager::class.java) ?: return emptyList()
         val midnight = Calendar.getInstance().apply {
             timeInMillis = now; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
         val today = perUid(nsm, midnight, now)
-        val week = perUid(nsm, midnight - 7 * DAY, midnight)
-        return today.entries.filter { it.key >= 0 && it.value > 0 }.sortedByDescending { it.value }.take(top).map { (uid, bytes) ->
-            val avg = (week[uid] ?: 0L) / 7
-            AppUsage(uid, names(uid), bytes, avg, bytes > MIN_UNUSUAL && bytes > FACTOR * avg)
+        val days = (1..UsageRule.LEARNING_DAYS).map { perUid(nsm, midnight - it * DAY, midnight - (it - 1) * DAY) }
+        return today.entries.filter { it.key >= 0 && it.value > 0 }.sortedByDescending { it.value }.map { (uid, bytes) ->
+            val history = days.map { it[uid] ?: 0L }
+            AppUsage(uid, names(uid), bytes, UsageRule.usual(history), UsageRule.isUnusual(bytes, history, learned))
         }
     }
 }

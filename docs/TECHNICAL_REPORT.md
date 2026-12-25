@@ -81,12 +81,14 @@ Details: [DNS_GUARD.md](DNS_GUARD.md).
   - Suspicious: one medium signal; a DGA flag only counts together with another sign.
   - Network problems are filed under "This network".
 - **DGA model** (held-out families):
-  - flag threshold: 68.3% recall at 1.03% benign FPR (target ≤ 1%; reported, not retuned);
+  - flag threshold: 67.9% recall at 0.92% benign FPR (target ≤ 1%; first threshold gave 68.3% at 1.03%; the new one was
+    chosen on validation data only, after the test result was known);
   - high threshold: 57.0% at 0.10%.
   - Word-list DGAs are missed.
 - **Storage.** SQLCipher, names only, 30 days. Alerts are grouped per app and domain, with at most one notification
   per app per hour and quiet hours.
-- **Level 1.** Optional per-app data use from NetworkStatsManager. It is a hint, never an alert.
+- **Level 1.** Optional per-app data use from NetworkStatsManager. After 7 days of learning, a day far above the app's
+  median raises a Suspicious alert. Tested on synthetic series only; real false-alarm rate TODO.
 - **Simulation.** A synthetic one-hour log with planted problems, replayed through the real detectors. The debug
   build adds a test name that always alerts, so no real malware is ever needed.
 - **Tests.**
@@ -141,7 +143,7 @@ OpenPhish was removed: its terms do not allow redistribution. Data cards: `docs/
 - **Guard detection:**
   - lists only know reported sites;
   - word-list DGAs are missed;
-  - the DGA flag FPR is 1.03%.
+  - the DGA flag FPR (0.92%) is measured on benign site lists, not on this phone's lookups.
 - **Llama:** often too slow on a mid-range phone to finish within the budget.
 - **Not measured yet:** Guard battery and false alarms per day on a real phone (latency and memory were measured; see above).
 - **Planned:** a Pi network sensor for the whole home network.

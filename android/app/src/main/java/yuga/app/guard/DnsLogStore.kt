@@ -16,6 +16,9 @@ data class GuardAlert(
     val firstMs: Long, val lastMs: Long, val count: Int, val evidence: String,
 )
 
+/** A domain one app looked up today. verdict is null when nothing was wrong with it. */
+data class DomainRow(val domain: String, val lookups: Int, val lastMs: Long, val verdict: String?)
+
 data class AppDay(val app: String, val label: String, val lookups: Int, val domains: Int, val alerts: Int)
 
 /**
@@ -123,7 +126,7 @@ class DnsLogStore(private val ctx: Context) {
                 " ORDER BY last_ms DESC", null).use { c ->
             while (c.moveToNext()) {
                 val sigs = JSONArray(c.getString(8)).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-                out.add(GuardAlert(c.getLong(0), c.getString(1), c.getString(2), if (c.isNull(3)) null else c.getInt(3),
+                out.add(GuardAlert(c.getLong(0), c.getString(1), displayLabel(c.getString(2)), if (c.isNull(3)) null else c.getInt(3),
                     c.getString(4), c.getString(5), c.getString(6), c.getString(7),
                     sigs.map { it.getString("id") to it.getString("fact") }, sigs.map { it.optString("level") },
                     c.getString(9), JSONArray(c.getString(10)).let { a -> (0 until a.length()).map { a.getString(it) } },
@@ -143,18 +146,25 @@ class DnsLogStore(private val ctx: Context) {
         val out = ArrayList<AppDay>()
         db.rawQuery("SELECT app, MAX(label), SUM(n), COUNT(*) FROM lookups WHERE day = ? GROUP BY app ORDER BY SUM(n) DESC",
             arrayOf(day.toString())).use { c ->
-            while (c.moveToNext()) out.add(AppDay(c.getString(0), c.getString(1), c.getInt(2), c.getInt(3), alerts[c.getString(0)] ?: 0))
+            while (c.moveToNext()) out.add(AppDay(c.getString(0), displayLabel(c.getString(1)), c.getInt(2), c.getInt(3), alerts[c.getString(0)] ?: 0))
         }
         return out
     }
 
+    /** Today's domains of one app, warnings first, then newest first. A dismissed alert keeps its verdict here. */
     @Synchronized
-    fun domainsToday(app: String, nowMs: Long = System.currentTimeMillis()): List<Pair<String, Int>> {
-        val out = ArrayList<Pair<String, Int>>()
-        db.rawQuery("SELECT domain, n FROM lookups WHERE day = ? AND app = ? ORDER BY n DESC LIMIT 200",
-            arrayOf(dayOf(nowMs).toString(), app)).use { c -> while (c.moveToNext()) out.add(c.getString(0) to c.getInt(1)) }
+    fun domainsToday(app: String, nowMs: Long = System.currentTimeMillis()): List<DomainRow> {
+        val out = ArrayList<DomainRow>()
+        db.rawQuery("SELECT l.domain, l.n, l.last_ms, a.verdict FROM lookups l LEFT JOIN alerts a ON a.app = l.app AND a.domain = l.domain " +
+                "WHERE l.day = ? AND l.app = ? ORDER BY a.verdict IS NULL, l.last_ms DESC LIMIT 200",
+            arrayOf(dayOf(nowMs).toString(), app)).use { c ->
+            while (c.moveToNext()) out.add(DomainRow(c.getString(0), c.getInt(1), c.getLong(2), if (c.isNull(3)) null else c.getString(3)))
+        }
         return out
     }
+
+    @Synchronized fun hasAlert(app: String, domain: String): Boolean =
+        db.rawQuery("SELECT 1 FROM alerts WHERE app = ? AND domain = ?", arrayOf(app, domain)).use { it.moveToFirst() }
 
     @Synchronized fun block(domain: String) {
         db.insertWithOnConflict("blocked", null, ContentValues().apply { put("domain", domain); put("added_ms", System.currentTimeMillis()) },

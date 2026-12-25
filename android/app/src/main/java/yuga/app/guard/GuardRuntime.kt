@@ -34,6 +34,7 @@ data class AppId(val pkg: String, val label: String)
 class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
     companion object {
         val NETWORK = AppId("network", "This network")
+        const val USAGE_KEY = "unusual data use"
         val NETWORK_PROBLEM = mapOf("dns.open_wifi" to "Wi-Fi without a password", "dns.resolver_changed" to "DNS server changed",
             "dns.hijack" to "websites redirected")
     }
@@ -70,16 +71,18 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
     fun isBlocked(q: String) = blocked.isNotEmpty() && blocked.any { q == it || q.endsWith(".$it") }
 
     private var flushTask: java.util.concurrent.ScheduledFuture<*>? = null
+    private var usageTask: java.util.concurrent.ScheduledFuture<*>? = null
 
     fun started() = exec.execute {
         guard = newGuard()
         blocked = runCatching { store.blocked() }.getOrDefault(emptySet())
         update { GuardState(running = true, startedMs = System.currentTimeMillis(), changes = it.changes) }
         flushTask = exec.scheduleWithFixedDelay({ flush() }, 5, 5, TimeUnit.SECONDS)
+        usageTask = exec.scheduleWithFixedDelay({ runCatching { checkUsage() } }, 1, 15, TimeUnit.MINUTES)
     }
 
     fun stopped(error: String? = null) = exec.execute {
-        flushTask?.cancel(false); flush(); guard = null
+        flushTask?.cancel(false); usageTask?.cancel(false); flush(); guard = null
         update { it.copy(running = false, error = error) }
     }
 
@@ -104,9 +107,31 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
         if (r.show) runCatching {
             val (id, isNew) = store.upsertAlert(who.pkg, who.label, if (netOnly) null else e.uid, key, r.qname, r.verdict,
                 r.ruleId, signalsJson(r), r.template.headline, r.template.actionIds, e.tMs, evidenceJson(r).toString())
-            if (isNew) { newAlert = true; notifier.alert(id, who, r) }
+            if (isNew) { newAlert = true; notifier.alert(id, who, r.verdict, r.template.headline, r.qname) }
         }
         update { it.copy(lookups = it.lookups + 1, alertsNew = it.alertsNew + if (newAlert) 1 else 0) }
+    }
+
+    /**
+     * Unusual data use (after 7 days of learning): one medium signal, so SUSPICIOUS at most, by the same policy row as a
+     * single DNS signal. One alert per app per day. Apps only, not the system or YUGA itself.
+     */
+    private fun checkUsage() {
+        val day = java.text.SimpleDateFormat("d MMM", java.util.Locale.US).format(java.util.Date())
+        val key = "$USAGE_KEY, $day"
+        val verdict = cfg.rows.getValue("one_medium").getString("verdict")
+        for (u in c.usage.today()) {
+            if (!u.unusual || u.uid < 10000 || u.uid == android.os.Process.myUid() || store.hasAlert(u.app.pkg, key)) continue
+            val fact = "${u.app.label} used ${u.todayBytes / 1_000_000} MB today; on a usual day it uses about ${u.usualBytes / 1_000_000} MB"
+            val headline = "Be careful: an app used much more data than usual."
+            val (id, isNew) = store.upsertAlert(u.app.pkg, u.app.label, u.uid, key, key, verdict, "dns.one_medium",
+                JSONArray().put(JSONObject().put("id", "usage.unusual").put("level", "medium").put("fact", fact)),
+                headline, listOf("app_settings", "keep_guard_on"), System.currentTimeMillis(), "{}")
+            if (isNew) {
+                notifier.alert(id, u.app, verdict, headline, fact)
+                update { it.copy(alertsNew = it.alertsNew + 1) }
+            }
+        }
     }
 
     private fun flush() {
@@ -154,12 +179,12 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
     private val names = HashMap<Int, AppId>()
 
     fun appFor(uid: Int?): AppId {
-        if (uid == null || uid < 0) return AppId("unknown", "Unknown app")
+        if (uid == null || uid < 0) return AppId("unknown", UNKNOWN_APP)
         synchronized(names) { names[uid]?.let { return it } }
         val id = cfg.systemUids[uid]?.let { AppId("uid:$uid", it) } ?: run {
             val pm = ctx.packageManager
             val pkgs = runCatching { pm.getPackagesForUid(uid) }.getOrNull()
-            if (pkgs.isNullOrEmpty()) AppId("uid:$uid", if (uid < 10000) "Android system" else "App $uid")
+            if (pkgs.isNullOrEmpty()) AppId("uid:$uid", if (uid < 10000) "Android system" else UNKNOWN_APP)
             else {
                 val p = pkgs.sorted().first()
                 val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(p, PackageManager.GET_META_DATA)).toString() }.getOrDefault(p)

@@ -9,6 +9,7 @@ import android.net.VpnService
 import android.provider.Settings
 import androidx.compose.runtime.collectAsState
 import yuga.app.guard.DnsVpnService
+import yuga.app.guard.GuardRuntime
 import yuga.app.guard.GuardNotifier
 import yuga.app.ui.GuardActions
 import yuga.app.ui.GuardAlertScreen
@@ -192,12 +193,15 @@ class MainActivity : ComponentActivity() {
             alert != null -> {
                 BackHandler { vm.closeAlert() }
                 val shown = vm.alertShown
+                // data-use alerts have no site to block and nothing for the Llama DNS prompt to read
+                val usageAlert = alert.domain.startsWith(GuardRuntime.USAGE_KEY)
                 GuardAlertScreen(alert.label, alert.domain, if (alert.app == "network") alert.domain else alert.qname, alert.verdict, alert.signals.map { it.second },
                     shown?.headline ?: alert.headline, shown?.actionIds ?: alert.actionIds, vm.alertStatus, vm.alertExplaining,
                     alert.domain in vm.blockedDomains, vm::actionText, onBack = { vm.closeAlert() },
-                    onExplain = { vm.explainAlert() }, onBlock = if (alert.app == "network") null else ({ vm.block(alert.domain) }),
+                    onExplain = if (usageAlert) null else ({ vm.explainAlert() }), onBlock = if (alert.app == "network" || usageAlert) null else ({ vm.block(alert.domain) }),
                     onAppSettings = if (alert.app.contains('.') && !alert.app.startsWith("uid:")) ({ openAppSettings(alert.app) }) else null,
-                    onDismiss = { vm.dismissAlert(alert.id) })
+                    onDismiss = { vm.dismissAlert(alert.id) },
+                    subtitle = if (usageAlert) "This app used much more data than usual" else null)
             }
             sim != null && simOpen != null -> {
                 BackHandler { simOpen = null }
@@ -213,7 +217,7 @@ class MainActivity : ComponentActivity() {
                 GuardSimulationScreen(sim.map { it.app to it.result }, onOpen = { simOpen = it }, onBack = { vm.closeSimulation() })
             }
             else -> GuardHome(st, vm.guardWanted && !st.running && st.error == null, vm.guardAlerts, vm.guardApps, vm.usage,
-                vm.usageAccess, vm.blockedDomains, vm.quietHours, vm.simulating, GuardActions(
+                vm.usageAccess, vm.blockedDomains, vm.quietHours, vm.simulating, vm.learnedDays, vm.openedApp, vm.appDomains, GuardActions(
                     toggle = { on ->
                         vm.wantGuard(on)
                         if (!on) DnsVpnService.stop(this)
@@ -226,6 +230,7 @@ class MainActivity : ComponentActivity() {
                     usageAccess = { safeStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
                     unblock = { vm.unblock(it) }, quiet = { vm.changeQuiet(it) }, clear = { vm.clearGuardLog() },
                     privateDnsSettings = { safeStart(Intent(Settings.ACTION_WIRELESS_SETTINGS)) },
+                    openApp = { vm.toggleApp(it) },
                 ))
         }
     }

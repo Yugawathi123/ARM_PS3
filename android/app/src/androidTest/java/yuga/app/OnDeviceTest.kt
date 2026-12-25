@@ -149,4 +149,16 @@ class OnDeviceTest {
         Log.i("YUGA_TEST", "llama statuses $statuses")
         assertTrue("Llama never produced an answer: $statuses", statuses.keys.any { it != "error" })
     }
+
+    /** The test-domain alert must be explained by Llama itself (validator passed), not by the template. */
+    @Test fun llamaExplainsGuardAlert() = runBlocking<Unit> {
+        val c = app.container
+        val llm = c.llm()
+        assumeTrue("Llama not installed in ${c.llamaDir}", llm != null)
+        val r = c.guard.newGuard().process(threat.dns.DnsEvent(System.currentTimeMillis(), 2000, "ADB shell", "guard-test.yuga.invalid"))
+        assertEquals("HIGH_RISK", r.verdict)
+        val e = llm!!.explain(r.llmEvidence(), with = c.explainDns)
+        Log.i("YUGA_TEST", "llama guard alert: ${e.status} in ${e.elapsedMs} ms: ${e.completion}")
+        assertEquals("validated", e.status)
+    }
 }

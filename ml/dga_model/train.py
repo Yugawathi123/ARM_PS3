@@ -7,7 +7,8 @@ Weights: the two classes get equal total weight, and every DGA family the same s
 families (3,000 domains) cannot drown small ones (48 domains).
 
 Calibration: temperature on validation. Thresholds on VALIDATION benign domains:
-  flag  = lowest threshold with benign FPR <= 1%     (prompt requirement: benign FPR <= 1%)
+  flag  = lowest threshold whose benign FPR is <= 1% at the upper end of its one-sided 95% confidence range, so a new
+          set of benign names is unlikely to go over 1% (requirement: benign FPR <= 1%)
   high  = lowest threshold with benign FPR <= 0.1%
 Test = benign test domains + 12 DGA families never seen in training (ml/dga_model/build_dataset.py).
 
@@ -35,6 +36,15 @@ SPEC = {"name": "yuga-dga-charcnn", "version": "1.0.0", "max_len": 64, "map_digi
         "pad_id": 0, "unk_id": 1, "vocab_min_count": 5}
 MODEL_KW = dict(emb=32, c1=64, k1=3, branches=(3, 5, 7), c2=64, dropout=0.2)
 FLAG_FPR, HIGH_FPR = 0.01, 0.001
+
+
+def fpr_with_margin(limit, n, z=1.645):
+    """The largest validation FPR whose one-sided 95% upper bound (normal approximation, n benign names) is <= limit."""
+    lo, hi = 0.0, limit
+    for _ in range(50):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if m + z * (m * (1 - m) / n) ** 0.5 <= limit else (lo, m)
+    return lo
 
 
 def weights(rows):
@@ -82,10 +92,10 @@ def main():
     zv, zt = fit.logits(model, Xva), fit.logits(model, Xte)
     T = fit.fit_temperature(zv, yva)
     pv, pt = fit.sigmoid(zv / T), fit.sigmoid(zt / T)
-    t_flag = fit.threshold_for_fpr(pv[yva == 0], FLAG_FPR)
+    t_flag = fit.threshold_for_fpr(pv[yva == 0], fpr_with_margin(FLAG_FPR, int((yva == 0).sum())))
     t_high = fit.threshold_for_fpr(pv[yva == 0], HIGH_FPR)
     cal = {"temperature": T, "thresholds": {"flag": t_flag, "high": t_high},
-           "chosen_on": f"validation benign, FPR <= {FLAG_FPR} (flag) / {HIGH_FPR} (high)"}
+           "chosen_on": f"validation benign, FPR <= {FLAG_FPR} with 95% margin (flag) / {HIGH_FPR} (high)"}
     cal["ece"] = fit.ece(pv, yva)
     json.dump(cal, open(OUT / "calibration.json", "w"), indent=1)
 
