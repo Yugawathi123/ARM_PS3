@@ -98,7 +98,7 @@ alerts.
 
 ### Simulation
 - "Try a simulation" replays `dns_replay.json` through a fresh Guard on the phone: one hour of synthetic lookups by
-  ordinary apps, with 6 planted problems (a known phishing name in Chrome, a bank look-alike from WhatsApp, a made-up
+  ordinary apps, with 5 problems that alert and one timer-only app that is deliberately silent (a known phishing name in Chrome, a bank look-alike from WhatsApp, a made-up
   flashlight app with 3 DGA names and a 2-minute check-in).
 - Nothing is saved or notified. Made by `ml/network_model/make_dns_replay.py`.
 - The debug build also knows `guard-test.yuga.invalid`, which always gives a HIGH_RISK alert.
@@ -148,6 +148,30 @@ Found and fixed while testing on the emulator:
 - False alarms found in the log and fixed: `meeshoapi.com` and `googletagservices.com` (brand name inside a normal
   server name), and "DNS server changed" when switching from one network to another (the forwarder mixed two networks'
   details). The last fix has not been re-checked by switching networks.
+
+## Two-sign rule and the alerts seen on the phone (2026-12-25)
+
+| Alert on the phone (24 Dec) | Check | Cause | Now |
+|---|---|---|---|
+| `www.googletagservices.com`, "Unknown app", 41 times | brand look-alike (rule, no score) | brand name inside a server name | silent |
+| `prod` / `events.meeshoapi.com`, Meesho | brand look-alike (rule) | same | silent |
+| "DNS server changed", 2 times | resolver change (rule) | a network switch paired one network's id with the other's server, and this sign alerted alone | fixed; alone it is only logged |
+
+A timer (`dns.beaconing`) and a DNS server change (`dns.resolver_changed`) never alert alone. Golden suite, measured
+before and after this change (the two brand cases were already fixed by the earlier brand rule, so they passed both times):
+
+| | Before | After |
+|---|---|---|
+| Benign cases that alerted | 2 of 79 (DNS change alone, timer alone) | 0 of 79 |
+| Original 41 malicious cases caught | 41 | 38: the two timer-only cases and the DNS-change-only case are missed by design |
+| With 3 new two-sign cases | n/a | 41 of 44 |
+
+No model or threshold was changed. These are hand-written cases, not a measured rate on real traffic.
+
+Lists that silence a check (for review): the 27 `heartbeat_domains` in `shared/network/dns_guard.yaml` (skip DGA and
+timer checks, not brand or known-bad), `meeshoapi.com` as an official Meesho domain in `brand_list.csv`, and the top-10k
+site allowlist shared with the link checker (**it also skips the brand check for subdomains of those sites**, e.g.
+`*.googleusercontent.com`; open question).
 
 ## Measurements (N4)
 

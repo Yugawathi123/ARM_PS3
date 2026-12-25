@@ -60,7 +60,7 @@ class OnDeviceTest {
         assertEquals("HIGH_RISK", d.verdict)
         val sims = app.container.guard.simulate()
         Log.i("YUGA_TEST", "simulation: ${sims.map { it.app to it.result.qname }}")
-        assertEquals(6, sims.size)
+        assertEquals(5, sims.size)
     }
 
     /** Network checker: flow_v1.pte on the phone gives PyTorch's logits, and the demo capture finds every attack. */

@@ -88,6 +88,7 @@ class DnsGuard(
     private val dgaFlag: Double, private val dgaHigh: Double,
     testDomains: Collection<String> = emptyList(),
 ) {
+    private val WEAK = setOf("dns.beaconing", "dns.resolver_changed")
     private val norm = UrlNorm(assets)
     private val brands = Brands(assets, norm)
     private val feed = assets.feed
@@ -186,7 +187,7 @@ class DnsGuard(
                     band = band, score = Math.round(p * 10000) / 10000.0))
             }
 
-            val found = run("brands") { if (heartbeat) emptyList() else brands.match(i) }
+            val found = run("brands") { brands.match(i) }
             found?.firstOrNull()?.let { f ->
                 // bait word, or written with swapped characters (amaz0n): the brand's own spelling is nowhere in the name
                 val bait = c.brandBait.any { it in q } ||
@@ -259,9 +260,11 @@ class DnsGuard(
         if ("dns.known_bad" in ids) return "known_bad" to listOf("dns.known_bad")
         val ctx = setOf("dns.beaconing", "dns.new_for_app").intersect(ids)
         if (dga != null && dga.band == "high" && ctx.isNotEmpty()) return "dga_high_new_or_beacon" to (listOf("ml.dga") + ctx.sorted())
-        val medium = ids.filter { it in c.medium }.sorted().toMutableList()
-        if (dga != null && (dga.band == "high" || medium.isNotEmpty())) medium.add("ml.dga")
-        if (medium.isNotEmpty()) return "one_medium" to medium
+        // A timer or a changed DNS server happens on healthy phones: it never alerts alone, only as the second sign.
+        val strong = ids.filter { it in c.medium && it !in WEAK }
+        val model = dga != null && (dga.band == "high" || strong.isNotEmpty() || "dns.beaconing" in ids)
+        if (strong.isNotEmpty() || model)
+            return "one_medium" to (strong + ids.intersect(WEAK)).sorted() + (if (model) listOf("ml.dga") else emptyList())
         val errors = detectors.filter { it.status != "ok" }.map { it.id }
         if (errors.isNotEmpty()) return "detector_error" to errors
         return "nothing_found" to emptyList()

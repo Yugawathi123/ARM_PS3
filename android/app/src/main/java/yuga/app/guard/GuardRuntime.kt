@@ -22,6 +22,8 @@ data class GuardState(
     val running: Boolean = false, val startedMs: Long = 0, val lookups: Int = 0, val alertsNew: Int = 0,
     val privateDns: String? = null, val resolver: String? = null, val network: String? = null,
     val error: String? = null, val changes: Long = 0,
+    /** Last DNS server change seen with nothing else wrong: logged and shown as a note, never an alert. */
+    val dnsChange: String? = null,
 )
 
 /** App identity for one lookup: package (the grouping key) and the label people know it by. */
@@ -99,6 +101,10 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
             batch[k] = batch[k]?.let { it.first + 1 to e.tMs } ?: (1 to e.tMs)
         }
         var newAlert = false
+        r.signals.firstOrNull { it.id == "dns.resolver_changed" }?.let { s ->
+            android.util.Log.i("YUGA_GUARD", "logged: ${s.fact}")
+            if (!r.show) update { it.copy(dnsChange = s.fact) }
+        }
         // A problem with the network itself (open Wi-Fi, DNS server changed, sites redirected) is filed under
         // "This network", not under whichever app happened to make the lookup.
         val netOnly = r.counted.isNotEmpty() && r.counted.all { it in g.networkLevel }

@@ -123,6 +123,19 @@ def main():
                   "events": [ev("www.google.com", k) for k in range(25)] +
                             [ev("www.google.com", 100, network="mobile-jio", resolver="49.45.0.1")]})
 
+    # ---- Alerts seen on the real phone on 2026-12-24, and the rules that came out of them
+    cases.append({"id": "benign.phone.googletagservices_unknown_app", "label": "benign", "expect": "SAFE_UNVERIFIED",
+                  "judge": "worst", "events": [ev("www.googletagservices.com", k * 6, app="Unknown app", qtype="AAAA") for k in range(41)]})
+    cases.append({"id": "benign.phone.meesho_events", "label": "benign", "expect": "SAFE_UNVERIFIED", "judge": "worst",
+                  "events": [ev("events.meeshoapi.com", k * 14, app="com.meesho.supply") for k in range(2)] +
+                            [ev("prod.meeshoapi.com", 30, app="com.meesho.supply")]})
+    cases.append({"id": "benign.phone.resolver_changed_alone", "label": "benign", "expect": "SAFE_UNVERIFIED", "judge": "worst",
+                  "note": "DNS server changed with nothing else wrong: logged, not an alert",
+                  "events": [ev("pool.ntp.org", k, resolver="192.168.137.1") for k in range(25)] +
+                            [ev("pool.ntp.org", 100, resolver="2405:200:800::11")]})
+    cases.append({"id": "benign.timer_alone", "label": "benign", "expect": "SAFE_UNVERIFIED", "judge": "worst",
+                  "note": "a regular schedule with no second sign",
+                  "events": [ev("stats-sync-cdn.info", k * 300 + (k % 3), app="com.some.app") for k in range(10)]})
     for q in LOOKALIKE:
         cases.append({"id": f"malicious.lookalike.{q}", "label": "malicious", "expect": "SUSPICIOUS",
                       "events": [ev(q, 1)]})
@@ -133,17 +146,25 @@ def main():
         cases.append({"id": f"malicious.dga_new.{f}.{d}", "label": "malicious", "expect": "HIGH_RISK",
                       "note": "held-out family; high band + first lookup by this app",
                       "events": [ev(d, 1, app="com.fake.flashlight", uid=10321)]})
-    cases.append({"id": "malicious.beaconing_unknown_domain", "label": "malicious", "expect": "SUSPICIOUS", "judge": "worst",
+    cases.append({"id": "malicious.beaconing_unknown_domain", "label": "malicious", "expect": "SAFE_UNVERIFIED", "note": "MISSED BY DESIGN: a single weak sign no longer alerts", "judge": "worst",
                   "events": [ev("stats-sync-cdn.info", k * 300 + (k % 3), app="com.fake.flashlight") for k in range(10)]})
-    cases.append({"id": "malicious.beaconing_every_minute", "label": "malicious", "expect": "SUSPICIOUS", "judge": "worst",
+    cases.append({"id": "malicious.beaconing_every_minute", "label": "malicious", "expect": "SAFE_UNVERIFIED", "note": "MISSED BY DESIGN: a single weak sign no longer alerts", "judge": "worst",
                   "events": [ev("telemetry-node.click", k * 60, app="com.free.vpn.pro") for k in range(40)]})
     for q, ip in (("www.google.com", "192.168.0.10"), ("www.hdfcbank.com", "10.0.0.5"), ("www.sbi.co.in", "172.16.4.4"),
                   ("www.paytm.com", "100.64.1.1"), ("www.amazon.in", "127.0.0.2")):
         cases.append({"id": f"malicious.hijack.{q}", "label": "malicious", "expect": "SUSPICIOUS",
                       "events": [ev(q, 1, answers=[ip])]})
-    cases.append({"id": "malicious.resolver_changed", "label": "malicious", "expect": "SUSPICIOUS",
+    cases.append({"id": "malicious.resolver_changed", "label": "malicious", "expect": "SAFE_UNVERIFIED", "note": "MISSED BY DESIGN: a single weak sign no longer alerts",
                   "events": [ev("www.google.com", k) for k in range(25)] +
                             [ev("www.google.com", 100, resolver="45.77.10.10")]})
+    cases.append({"id": "malicious.fake_brand_on_heartbeat_domain", "label": "malicious", "expect": "SUSPICIOUS",
+                  "note": "made up: a reviewed background domain must not hide a fake brand",
+                  "events": [ev("hdfcbank-kyc.googleapis.com", 1)]})
+    cases.append({"id": "malicious.resolver_changed_and_hijack", "label": "malicious", "expect": "SUSPICIOUS",
+                  "events": [ev("www.google.com", k) for k in range(25)] +
+                            [ev("www.google.com", 100, resolver="45.77.10.10", answers=["192.168.0.10"])]})
+    cases.append({"id": "malicious.timer_and_fake_brand", "label": "malicious", "expect": "SUSPICIOUS", "judge": "worst",
+                  "events": [ev("hdfcbank-kyc-update.com", k * 300, app="com.fake.flashlight") for k in range(10)]})
     cases.append({"id": "malicious.open_wifi", "label": "malicious", "expect": "SUSPICIOUS",
                   "events": [ev("www.google.com", 1, network="wifi-cafe", open_=True)]})
 

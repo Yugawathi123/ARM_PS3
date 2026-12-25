@@ -109,6 +109,10 @@ fun GuardHome(
                 }
             }
 
+            s.dnsChange?.let {
+                Text("Note, not an alert: ${it.replaceFirstChar { ch -> ch.uppercase() }}.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             SectionTitle(if (alerts.isEmpty()) "No alerts" else if (alerts.size == 1) "1 alert" else "${alerts.size} alerts")
             if (alerts.isEmpty()) Text(if (s.running) "Nothing dangerous so far. That is not a guarantee." else
                 "Alerts appear here and as a notification (at most one per app per hour).",
@@ -175,8 +179,8 @@ fun GuardHome(
                     "Log is encrypted on the phone, keeps site names only, and is deleted after 30 days.",
                     "Where your phone already encrypts lookups (Private DNS on Automatic), the Guard keeps them encrypted when the network's server supports it.",
                     "Apps that use their own encrypted DNS, or a Private DNS setting, are not seen. Some apps show as \"Unknown app\".",
-                    "Finds known phishing sites, look-alikes of brands, machine-generated malware names, apps that check in with a " +
-                        "server on a timer, and networks that redirect websites. It can miss new threats.",
+                    "Finds known phishing sites, look-alikes of brands, machine-generated malware names and networks that redirect " +
+                        "websites. A regular timer or a changed DNS server alone does not alert. It can miss new threats.",
                 ).forEach { Line(it) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Quiet hours (22:00-07:00, silent alerts)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

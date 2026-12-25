@@ -9,14 +9,14 @@ Detectors (shared/network/dns_guard.yaml):
   dns.known_bad        the name is on the offline phishing filter (feed.bloom, Phishing.Database)        critical
   ml.dga               the registrable domain looks machine-generated (dga_v1 char-CNN)                   band
   dns.brand_lookalike  the name imitates a known brand (core/url/brands.py, the link checker's matcher)    medium
-                       (not for names on the reviewed heartbeat list, e.g. youtubei.googleapis.com)
   dns.beaconing        one app looks up one domain on a near-regular schedule for 30+ minutes            medium
   dns.hijack           a well-known name answered with a private / reserved address                       medium
   dns.resolver_changed the network's DNS server changed after being stable                                 medium
   dns.open_wifi        the phone is on a Wi-Fi network without a password                                  medium
   dns.new_for_app      context: the first lookup of this domain by this app                                low
 Policy (shared/policy/policy.yaml, dns_policy): known-bad -> HIGH_RISK; DGA high and (beaconing or new for the app)
--> HIGH_RISK; any medium signal or a DGA high -> SUSPICIOUS (a DGA flag only together with another sign); a detector error with nothing else -> INCONCLUSIVE;
+-> HIGH_RISK; brand, hijack, open Wi-Fi or a DGA high -> SUSPICIOUS (a DGA flag only together with another sign; a timer
+or a DNS server change never alone); a detector error with nothing else -> INCONCLUSIVE;
 else SAFE_UNVERIFIED, which is never shown to the user.
 """
 import hashlib
@@ -43,6 +43,7 @@ FEED = ROOT / "artifacts" / "android" / "feed.bloom"
 SCHEMA_VERSION = "2.1.0"
 TEST_HMAC_KEY = b"yuga-test-key-not-secret"
 MEDIUM = ("dns.brand_lookalike", "dns.beaconing", "dns.hijack", "dns.resolver_changed", "dns.open_wifi")
+WEAK = frozenset(("dns.beaconing", "dns.resolver_changed"))
 
 
 @lru_cache(maxsize=1)
@@ -200,7 +201,7 @@ class DnsGuard:
                                     "fact": f"{app} looked up {etld1}, a name that looks machine-generated "
                                             f"(like the random domains malware uses)"})
 
-            found = run("brands", lambda: [] if heartbeat else brands.match(info))
+            found = run("brands", lambda: brands.match(info))      # no list here may hide a fake brand
             for f in (found or [])[:1]:
                 bait = any(w in q for w in self.cfg["brand_bait_words"])
                 # written with swapped characters (amaz0n): the brand's own spelling is nowhere in the name
@@ -300,11 +301,11 @@ def decide(signals, detectors):
         return out("dga_high_new_or_beacon", ["ml.dga"] + sorted({"dns.beaconing", "dns.new_for_app"} & ids))
     # a DGA "flag" (1% benign FPR) alone is kept in the evidence but not shown: at a few hundred unknown domains a
     # day it would mean several false alarms a day. "high" (0.1% FPR) counts on its own; "flag" only with another sign.
-    medium = sorted(i for i in ids if i in MEDIUM)
-    if dga and (dga["band"] == "high" or medium):
-        medium.append("ml.dga")
-    if medium:
-        return out("one_medium", medium)
+    # A timer or a changed DNS server happens on healthy phones: it never alerts alone, only as the second sign.
+    strong = {i for i in ids if i in MEDIUM and i not in WEAK}
+    model = dga and (dga["band"] == "high" or strong or "dns.beaconing" in ids)
+    if strong or model:
+        return out("one_medium", sorted(strong | (ids & WEAK)) + (["ml.dga"] if model else []))
     if errors:
         return out("detector_error", errors)
     return out("nothing_found", [])
