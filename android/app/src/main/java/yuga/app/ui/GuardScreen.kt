@@ -274,9 +274,10 @@ fun GuardAlertScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(qname, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (status == "validated") Pill("Explained by the on-device Llama, checked against the facts", ExposeIcons.Lock)
-                else if (status.startsWith("rejected") || status == "timeout" || status == "error")
-                    Text("The Llama explanation did not pass the checks, so the fixed explanation is shown.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else Text(if (status.startsWith("rejected") || status == "timeout" || status == "error")
+                        "Written by the fixed template: the Llama explanation did not pass the checks."
+                    else "Written by the fixed template, not by Llama.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ExposeCard {
                 SectionTitle("Why this alert")

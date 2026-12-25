@@ -45,3 +45,28 @@ class GuardLogicTest {
         assertEquals("App Store", displayLabel("App Store"))
     }
 }
+
+class GuardAppNamesTest {
+    private val store = HashMap<String, Int>()
+    private val names = yuga.app.guard.UnknownNames({ store[it] ?: 0 }, { store.size }, { k, n -> store[k] = n })
+
+    @Test fun differentUnknownAppsGetStableNumbers() {
+        assertEquals("Unknown app 1", names.label("uid:10209", "App 10209"))
+        assertEquals("Unknown app 2", names.label("uid:10310", "Unknown app"))
+        assertEquals("Unknown app 1", names.label("uid:10209", "Unknown app 1"))
+        assertEquals("Unknown app", names.label("unknown", "Unknown app"))
+        assertEquals("WhatsApp", names.label("com.whatsapp", "WhatsApp"))
+    }
+
+    @Test fun sameNameIsOneRow() {
+        val rows = listOf(
+            yuga.app.guard.LookupRow("uid:1000", "Android system", "ntp.org", 2),
+            yuga.app.guard.LookupRow("uid:1051", "Android system", "ntp.org", 1),
+            yuga.app.guard.LookupRow("uid:1051", "Android system", "android.com", 1),
+            yuga.app.guard.LookupRow("uid:10209", "Unknown app 1", "a.com", 9))
+        val out = yuga.app.guard.mergeApps(rows, mapOf("uid:1051" to 1))
+        assertEquals(listOf("Unknown app 1", "Android system"), out.map { it.label })
+        assertEquals(4, out[1].lookups); assertEquals(2, out[1].domains); assertEquals(1, out[1].alerts)
+        assertEquals(listOf("uid:1000", "uid:1051"), out[1].keys)
+    }
+}

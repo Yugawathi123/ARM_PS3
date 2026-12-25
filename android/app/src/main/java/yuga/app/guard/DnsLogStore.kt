@@ -19,15 +19,13 @@ data class GuardAlert(
 /** A domain one app looked up today. verdict is null when nothing was wrong with it. */
 data class DomainRow(val domain: String, val lookups: Int, val lastMs: Long, val verdict: String?)
 
-data class AppDay(val app: String, val label: String, val lookups: Int, val domains: Int, val alerts: Int)
-
 /**
  * DNS Guard log (prompt: "encrypted DB, domains only, 30-day retention"). Same SQLCipher setup and Keystore-wrapped
  * passphrase as History. Stored: per app per day, each looked-up domain (eTLD+1) and a count; alerts (grouped per
  * app + domain, with the evidence JSON: names, signal facts, verdict); the user's blocked domains. Never stored: full
  * URLs (DNS has none), page content, IP traffic, or anything else from other apps.
  */
-class DnsLogStore(private val ctx: Context) {
+class DnsLogStore(private val ctx: Context, private val names: UnknownNames) {
     companion object {
         const val RETENTION_MS = 30L * 24 * 3600 * 1000
         private const val DB = "dnsguard.db"
@@ -126,7 +124,7 @@ class DnsLogStore(private val ctx: Context) {
                 " ORDER BY last_ms DESC", null).use { c ->
             while (c.moveToNext()) {
                 val sigs = JSONArray(c.getString(8)).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-                out.add(GuardAlert(c.getLong(0), c.getString(1), displayLabel(c.getString(2)), if (c.isNull(3)) null else c.getInt(3),
+                out.add(GuardAlert(c.getLong(0), c.getString(1), names.label(c.getString(1), c.getString(2)), if (c.isNull(3)) null else c.getInt(3),
                     c.getString(4), c.getString(5), c.getString(6), c.getString(7),
                     sigs.map { it.getString("id") to it.getString("fact") }, sigs.map { it.optString("level") },
                     c.getString(9), JSONArray(c.getString(10)).let { a -> (0 until a.length()).map { a.getString(it) } },
@@ -138,27 +136,27 @@ class DnsLogStore(private val ctx: Context) {
 
     @Synchronized
     fun appsToday(nowMs: Long = System.currentTimeMillis()): List<AppDay> {
-        val day = dayOf(nowMs)
         val alerts = HashMap<String, Int>()
         db.rawQuery("SELECT app, COUNT(*) FROM alerts WHERE dismissed = 0 GROUP BY app", null).use { c ->
             while (c.moveToNext()) alerts[c.getString(0)] = c.getInt(1)
         }
-        val out = ArrayList<AppDay>()
-        db.rawQuery("SELECT app, MAX(label), SUM(n), COUNT(*) FROM lookups WHERE day = ? GROUP BY app ORDER BY SUM(n) DESC",
-            arrayOf(day.toString())).use { c ->
-            while (c.moveToNext()) out.add(AppDay(c.getString(0), displayLabel(c.getString(1)), c.getInt(2), c.getInt(3), alerts[c.getString(0)] ?: 0))
+        val rows = ArrayList<LookupRow>()
+        db.rawQuery("SELECT app, label, domain, n FROM lookups WHERE day = ? ORDER BY app", arrayOf(dayOf(nowMs).toString())).use { c ->
+            while (c.moveToNext()) rows.add(LookupRow(c.getString(0), names.label(c.getString(0), c.getString(1)), c.getString(2), c.getInt(3)))
         }
-        return out
+        return mergeApps(rows, alerts)
     }
 
-    /** Today's domains of one app, warnings first, then newest first. A dismissed alert keeps its verdict here. */
+    /** Today's domains of one app (all its keys), warnings first, then newest first. A dismissed alert keeps its verdict. */
     @Synchronized
-    fun domainsToday(app: String, nowMs: Long = System.currentTimeMillis()): List<DomainRow> {
+    fun domainsToday(apps: List<String>, nowMs: Long = System.currentTimeMillis()): List<DomainRow> {
         val out = ArrayList<DomainRow>()
-        db.rawQuery("SELECT l.domain, l.n, l.last_ms, a.verdict FROM lookups l LEFT JOIN alerts a ON a.app = l.app AND a.domain = l.domain " +
-                "WHERE l.day = ? AND l.app = ? ORDER BY a.verdict IS NULL, l.last_ms DESC LIMIT 200",
-            arrayOf(dayOf(nowMs).toString(), app)).use { c ->
-            while (c.moveToNext()) out.add(DomainRow(c.getString(0), c.getInt(1), c.getLong(2), if (c.isNull(3)) null else c.getString(3)))
+        val marks = apps.joinToString(",") { "?" }
+        db.rawQuery("SELECT l.domain, SUM(l.n), MAX(l.last_ms), MAX(a.verdict = 'HIGH_RISK'), MAX(a.verdict IS NOT NULL) FROM lookups l " +
+                "LEFT JOIN alerts a ON a.app = l.app AND a.domain = l.domain WHERE l.day = ? AND l.app IN ($marks) " +
+                "GROUP BY l.domain ORDER BY 5 DESC, 3 DESC LIMIT 200", (listOf(dayOf(nowMs).toString()) + apps).toTypedArray()).use { c ->
+            while (c.moveToNext()) out.add(DomainRow(c.getString(0), c.getInt(1), c.getLong(2),
+                if (c.getInt(4) != 1) null else if (c.getInt(3) == 1) "HIGH_RISK" else "SUSPICIOUS"))
         }
         return out
     }

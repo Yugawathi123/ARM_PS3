@@ -127,7 +127,11 @@ private fun PrivacyCard() {
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
                     "Nothing you check is uploaded. The internet permission is used only by the Network Guard, to pass your apps' DNS lookups on to your network's DNS server.",
-                    "No SMS, notification or contacts access: Expose sees only what you paste, share or select.",
+                    "No SMS, notification or contacts access. For messages and links, Expose sees only what you paste, share or select.",
+                    "Network Guard (off until you turn it on) sees the site names your apps look up, and passes those lookups to your network's DNS server, encrypted where your phone already encrypts them.",
+                    "It also reads the name of the app that made each lookup. It does not list or check your installed apps.",
+                    "Usage access is optional: Expose reads only how much data each app used, to notice unusual use.",
+                    "The Guard log (app names and site names) is encrypted on this phone and deleted after 30 days.",
                     "Links are never opened to check them.",
                     "The AI model runs on this phone; your text is never sent to a server.",
                     "History is encrypted on this phone, codes and numbers hidden, deleted after 30 days. You can turn it off.",

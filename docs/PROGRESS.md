@@ -360,3 +360,9 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   threshold 0.492 → 0.537 from validation (test FPR 1.03% → 0.92%, recall 68.33% → 67.87%). All Python suites, 47 JVM
   tests and lint pass. Not yet run on the phone.
 - **Installed-app checking (2026-12-25).** Searched the project: no app scan, app rating, risky-app warning, sideload check or QUERY_ALL_PACKAGES exists, so nothing was removed. PackageManager is used only to name an app seen in network traffic.
+- **Part 2, false alarms (2026-12-25).** Phone alerts traced to the brand rule (brand name inside a server name) and to a
+  network-switch mix-up. A timer or a DNS server change no longer alerts alone (logged; the change shows as a note). The
+  Guard's heartbeat list no longer skips the brand check. DNS golden: benign alerts 2/79 → 0/79; of the original 41
+  malicious cases 38 still caught (3 missed by design).
+- **Part 3, Network tab (2026-12-25).** Numbered "Unknown app N", duplicates merged, every alert says whether Llama or the
+  template wrote it, Settings privacy text covers INTERNET, DNS forwarding, app names and Usage access.

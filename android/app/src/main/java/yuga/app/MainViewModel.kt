@@ -265,7 +265,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             usageAccess = c.usage.hasAccess()
             usage = runCatching { c.usage.today() }.getOrDefault(emptyList())
             learnedDays = c.usage.learnedDays()
-            openedApp?.let { app -> appDomains = runCatching { c.guard.store.domainsToday(app) }.getOrDefault(emptyList()) }
+            openedApp?.let { app ->
+                val keys = guardApps.firstOrNull { it.app == app }?.keys ?: listOf(app)
+                appDomains = runCatching { c.guard.store.domainsToday(keys) }.getOrDefault(emptyList())
+            }
         }
     }
 

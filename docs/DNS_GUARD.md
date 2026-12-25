@@ -93,7 +93,8 @@ alerts.
 
 - Status: Protecting, Learning (data-use baseline) or Paused (Guard off, or Private DNS set to a server).
 - Tap an app under "Apps today" to see the sites it looked up, each marked Normal, Suspicious or High risk.
-- An app Android does not let YUGA name is shown as "Unknown app" (launcher apps are visible through `<queries>`; no
+- An app Android does not let YUGA name is shown as "Unknown app 1", "Unknown app 2" (one stable number per uid; rows with
+  the same name are merged; a lookup with no uid stays "Unknown app"). Launcher apps are visible through `<queries>`; no
   QUERY_ALL_PACKAGES).
 
 ### Simulation

@@ -46,3 +46,27 @@ const val UNKNOWN_APP = "Unknown app"
 
 /** Labels written by earlier builds ("App 10209") are a number, not a name. */
 fun displayLabel(label: String) = if (label.matches(Regex("App \\d+"))) UNKNOWN_APP else label
+
+/** "Unknown app 1", "Unknown app 2": one stable number per app identity (its uid key), so different apps stay apart. */
+class UnknownNames(private val load: (String) -> Int, private val count: () -> Int, private val save: (String, Int) -> Unit) {
+    @Synchronized
+    fun label(key: String, label: String): String {
+        val shown = displayLabel(label)
+        // without a uid there is nothing to tell two apps apart, so no number is invented
+        if (!key.startsWith("uid:") || !shown.startsWith(UNKNOWN_APP)) return shown
+        var n = load(key)
+        if (n == 0) { n = count() + 1; save(key, n) }
+        return "$UNKNOWN_APP $n"
+    }
+}
+
+/** One app's lookups of one domain today, as stored. */
+data class LookupRow(val app: String, val label: String, val domain: String, val n: Int)
+
+data class AppDay(val app: String, val label: String, val lookups: Int, val domains: Int, val alerts: Int, val keys: List<String> = listOf(app))
+
+/** Rows with the same name are one app (true duplicates merged); busiest first. */
+fun mergeApps(rows: List<LookupRow>, alerts: Map<String, Int>): List<AppDay> = rows.groupBy { it.label }.map { (label, r) ->
+    val keys = r.map { it.app }.distinct()
+    AppDay(keys.first(), label, r.sumOf { it.n }, r.map { it.domain }.distinct().size, keys.sumOf { alerts[it] ?: 0 }, keys)
+}.sortedByDescending { it.lookups }

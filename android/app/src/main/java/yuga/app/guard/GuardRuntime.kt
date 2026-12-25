@@ -43,7 +43,10 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
 
     val cfgText: String by lazy { c.assetText("dns_guard.json") }
     val cfg: DnsGuardConfig by lazy { DnsGuardConfig(cfgText) }
-    val store: DnsLogStore by lazy { DnsLogStore(ctx) }
+    private val unknown = ctx.getSharedPreferences("unknown_apps", Context.MODE_PRIVATE).let { p ->
+        UnknownNames({ p.getInt(it, 0) }, { p.all.size }, { k, n -> p.edit().putInt(k, n).commit() })
+    }
+    val store: DnsLogStore by lazy { DnsLogStore(ctx, unknown) }
     val notifier by lazy { GuardNotifier(ctx) }
     private val debuggable = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -197,7 +200,8 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
                 AppId(p, if (pkgs.size > 1) "$label (+${pkgs.size - 1} more)" else label)
             }
         }
-        synchronized(names) { names[uid] = id }
-        return id
+        val named = AppId(id.pkg, unknown.label(id.pkg, id.label))
+        synchronized(names) { names[uid] = named }
+        return named
     }
 }
