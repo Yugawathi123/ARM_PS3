@@ -46,6 +46,8 @@ BENIGN = {
     "com.linkedin.android": ["www.linkedin.com", "media.licdn.com"],
     "com.jio.myjio": ["www.jio.com"],
     "com.myairtelapp": ["www.airtel.in"],
+    "com.meesho.supply": ["prod.meeshoapi.com"],          # false alarm seen on a real phone, 2026-12-24
+    "test.brand.servers": ["img.swiggyassets.com", "cdn.flipkartcontent.net"],   # made up: brand name + neutral word
     "com.truecaller": ["api4.truecaller.com"],
     "com.amazon.mShop.android.shopping": ["m.media-amazon.com", "images-eu.ssl-images-amazon.com"],
     "com.zoom.videomeetings": ["zoom.us"],

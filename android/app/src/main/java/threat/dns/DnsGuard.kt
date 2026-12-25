@@ -59,6 +59,7 @@ class DnsGuardConfig(json: String) {
     val ignoreSuffixes = cfg.getJSONArray("ignore_suffixes").strs()
     val ignoreQtypes = cfg.getJSONArray("ignore_qtypes").strs().toSet()
     val heartbeat = cfg.getJSONArray("heartbeat_domains").strs().map { it.lowercase() }.toSet()
+    val brandBait = cfg.getJSONArray("brand_bait_words").strs()
     val minLabel = cfg.getJSONObject("dga").getInt("min_label_chars")
     private val b = cfg.getJSONObject("beaconing")
     val beaconMin = b.getInt("min_lookups"); val beaconSpanS = b.getDouble("min_span_s")
@@ -187,7 +188,10 @@ class DnsGuard(
 
             val found = run("brands") { if (heartbeat) emptyList() else brands.match(i) }
             found?.firstOrNull()?.let { f ->
-                if (f.check == "brand_lookalike_domain" || f.check == "brand_in_subdomain")
+                // bait word, or written with swapped characters (amaz0n): the brand's own spelling is nowhere in the name
+                val bait = c.brandBait.any { it in q } ||
+                    brands.brands.none { br -> br.id == f.brandId && br.tokens.any { it.raw in q } }
+                if ((f.check == "brand_lookalike_domain" || f.check == "brand_in_subdomain") && (f.how == "typo" || bait))
                     signals.add(DnsSignal("dns.brand_lookalike", "brands",
                         "$app looked up $q, which imitates ${f.brand} but is not its official site", severity = "medium"))
             }

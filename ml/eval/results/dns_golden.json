@@ -1,10 +1,10 @@
 {
- "passed": 122,
- "run": 122,
+ "passed": 125,
+ "run": 125,
  "skipped": [],
  "failures": [],
  "verdicts": {
-  "benign:SAFE_UNVERIFIED": 72,
+  "benign:SAFE_UNVERIFIED": 75,
   "malicious:SUSPICIOUS": 17,
   "malicious:HIGH_RISK": 24,
   "edge:SAFE_UNVERIFIED": 6,
@@ -12,7 +12,7 @@
   "edge:INCONCLUSIVE": 1
  },
  "labels": {
-  "benign": 72,
+  "benign": 75,
   "malicious": 41,
   "edge": 9
  }

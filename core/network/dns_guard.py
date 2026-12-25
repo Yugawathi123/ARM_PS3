@@ -202,7 +202,11 @@ class DnsGuard:
 
             found = run("brands", lambda: [] if heartbeat else brands.match(info))
             for f in (found or [])[:1]:
-                if f["check"] in ("brand_lookalike_domain", "brand_in_subdomain"):
+                bait = any(w in q for w in self.cfg["brand_bait_words"])
+                # written with swapped characters (amaz0n): the brand's own spelling is nowhere in the name
+                bait = bait or (f is not None and not any(tok[3] in q for br in brands.load_brands()
+                                                          if br.brand_id == f["brand_id"] for tok in br.tokens))
+                if f["check"] in ("brand_lookalike_domain", "brand_in_subdomain") and (f["how"] == "typo" or bait):
                     signals.append({"id": "dns.brand_lookalike", "detector": "brands", "severity": "medium",
                                     "fact": f"{app} looked up {q}, which imitates {f['brand']} but is not its official site"})
 

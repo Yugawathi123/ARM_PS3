@@ -7,6 +7,11 @@ ignore_suffixes: [".local", ".arpa", ".home.arpa", ".lan", ".internal", ".locald
                   ".test", ".example", ".onion"]
 ignore_qtypes: [PTR, SRV]
 
+# A name that merely CONTAINS a brand is normal (brands run servers like meeshoapi.com). The Guard reports a brand
+# look-alike only for a misspelt brand or swapped characters (amaz0n), or when the name also carries one of these words that scam sites use.
+brand_bait_words: [kyc, verify, verification, login, signin, secure, update, reward, offer, gift, refund, claim,
+                   unlock, suspend, blocked, unblock, alert, support, wallet, bonus, lottery, prize, cashback, redeem, confirm]
+
 # Reviewed list of normal background lookups (push, time, connectivity checks, OS updates). Matched on the
 # name or any parent name (so *.googleapis.com, a private PSL suffix, matches). Never DGA-scored, never
 # "beaconing", never a brand look-alike.
