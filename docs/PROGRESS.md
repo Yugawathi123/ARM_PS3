@@ -370,9 +370,8 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   49 JVM tests pass, no own connections, merged manifest has no QUERY_ALL_PACKAGES, SMS, notification-listener or
   accessibility permission. GuardVpnTest passed on the phone and no longer clears the user's Guard log. The full
   OnDeviceTest run on this build was cut off by the phone disconnecting: TODO.
-- **KNOWN ISSUE, not fixed (2026-12-26): Llama can crash the app.** Native crash inside ExecuTorch 1.4.0
-  (`libexecutorch_jni.so`, SIGSEGV or "mutex destroyed") on a later explanation in a process that has already done other
-  model work. Seen repeatedly in the phone test suite; a single explanation in a fresh app has passed. Cause not found:
-  "another model used in between" and "message then Guard explanation" did not reproduce it alone, and reloading Llama
-  for every explanation did not stop it (tried, removed). If it happens, the app closes, the internet keeps working and
-  the Guard is off until the app is reopened. Possible fix, not built: run Llama in its own process.
+- **Llama native crash, fixed (2026-12-26).** Cause: loading a small .pte resized ExecuTorch's shared thread pool
+  (Llama: 1 thread, small models: 4), destroying the pool Llama's XNNPACK runtime still pointed to. Small models now load
+  with thread count -1, which leaves the pool alone (undocumented ExecuTorch 1.4.0 behaviour: recheck on upgrade). The
+  crash sequence passed 3/3, two complete phone model runs passed 9/9, GuardVpnTest passed; a third run was cut off by
+  USB and counts as neither. One earlier crash, with a since-removed reload workaround, was never explained.

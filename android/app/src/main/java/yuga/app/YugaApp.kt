@@ -138,6 +138,14 @@ class AppContainer(private val ctx: Context) {
 /** One lock for every ExecuTorch call that touches the shared thread pool's lifetime (see aroundLlamaLoad). */
 object NativeLock
 
+/**
+ * Loads a small .pte without touching ExecuTorch's shared thread pool. With the default (0 threads) every load resized
+ * the pool, which destroyed the one Llama's XNNPACK runtime still pointed to: Llama's next explanation then crashed the
+ * app. ExecuTorch 1.4.0 (jni_layer.cpp) resizes only for a positive count, so -1 leaves the pool alone. This is not
+ * documented behaviour: check it again when ExecuTorch is upgraded.
+ */
+private fun loadSmallModel(path: String): Module = Module.load(path, Module.LOAD_MODE_FILE, -1)
+
 /** Runs a char-CNN .pte: ids int64 (1, max_len) -> (logit (1,), attribution (1, max_len)). */
 class PteScorer(private val path: String) : CharScorer {
     companion object {
@@ -153,7 +161,7 @@ class PteScorer(private val path: String) : CharScorer {
     override fun run(ids: LongArray, input: String): RawScore = synchronized(NativeLock) {
         if (module == null || loadedAt != generation) {
             module?.let { runCatching { it.destroy() } }
-            module = Module.load(path)
+            module = loadSmallModel(path)
             loadedAt = generation
         }
         val out = module!!.forward(EValue.from(Tensor.fromBlob(ids, longArrayOf(1, ids.size.toLong()))))
@@ -170,7 +178,7 @@ class PteFlowScorer(private val path: String) : FlowScorer {
     override fun logits(features: FloatArray): FloatArray = synchronized(NativeLock) {
         if (module == null || loadedAt != PteScorer.generationNow()) {
             module?.let { runCatching { it.destroy() } }
-            module = Module.load(path)
+            module = loadSmallModel(path)
             loadedAt = PteScorer.generationNow()
         }
         module!!.forward(EValue.from(Tensor.fromBlob(features, shape)))[0].toTensor().dataAsFloatArray
