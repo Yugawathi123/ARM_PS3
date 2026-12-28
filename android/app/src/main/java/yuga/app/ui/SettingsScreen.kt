@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -50,6 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import yuga.app.guard.AppUsage
+import yuga.app.guard.UsageRule
 
 data class SettingsState(
     val theme: ThemeMode, val highContrast: Boolean, val textScale: Float, val llama: Boolean, val saveHistory: Boolean,
@@ -61,8 +66,16 @@ class SettingsActions(
     val llama: (Boolean) -> Unit, val saveHistory: (Boolean) -> Unit, val replayOnboarding: () -> Unit,
 )
 
+/** Network Guard controls, demo and advanced tools that live in Settings. */
+class GuardSettings(
+    val quiet: Boolean = true, val usage: List<AppUsage> = emptyList(), val usageAccess: Boolean = false,
+    val blocked: Set<String> = emptySet(), val simulating: Boolean = false,
+    val setQuiet: (Boolean) -> Unit = {}, val askUsageAccess: () -> Unit = {}, val unblock: (String) -> Unit = {},
+    val clearLog: () -> Unit = {}, val demo: () -> Unit = {}, val capture: () -> Unit = {},
+)
+
 @Composable
-fun SettingsScreen(s: SettingsState, a: SettingsActions) {
+fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = GuardSettings()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         GradientHeader {
             Spacer(Modifier.statusBarsPadding())
@@ -101,12 +114,83 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
                 Toggle(ExposeIcons.Clock, "Save checks in History", "Encrypted, codes hidden, deleted after 30 days", s.saveHistory, a.saveHistory)
             }
 
+            NetworkGuardCard(g)
+
+            ExposeCard {
+                SectionTitle("Demo")
+                Text("Demo, not real alerts. Made-up site names are run through the Guard's checks; no malware, nothing saved.",
+                    style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = g.demo, enabled = !g.simulating, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(if (g.simulating) "Running the demo..." else "Try a simulation")
+                }
+            }
+
+            ExposeCard {
+                SectionTitle("Advanced tools")
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = g.capture), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(ExposeIcons.Search, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Analyse a capture file", style = MaterialTheme.typography.bodyLarge)
+                        Text("Check a .pcap from a router or computer. Its model learned from office-network traffic " +
+                            "(CIC-IDS2017), not phone traffic, and is never used for Guard warnings.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(ExposeIcons.Arrow, null)
+                }
+            }
+
             Versions(s.versions + listOfNotNull(s.lastCheckMs?.let { "Last check took $it ms" }))
 
             Text("Show the welcome screens again", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = a.replayOnboarding).padding(vertical = 14.dp))
         }
     }
+}
+
+private fun mb(b: Long) = if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else "%.0f MB".format(b / 1e6)
+
+@Composable
+private fun NetworkGuardCard(g: GuardSettings) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    ExposeCard {
+        SectionTitle("Network Guard")
+        Toggle(ExposeIcons.Moon, "Quiet hours", "Warnings are silent from 22:00 to 07:00", g.quiet, g.setQuiet)
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        Text("Data use per app today", style = MaterialTheme.typography.bodyLarge)
+        if (!g.usageAccess) {
+            Text("Optional. With Usage access the Guard shows how much data each app used and marks unusual use. Only byte " +
+                "counts are read.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = g.askUsageAccess, modifier = Modifier.heightIn(min = 48.dp)) { Text("Allow Usage access") }
+        } else {
+            if (g.usage.isEmpty()) Text("No data use recorded today.", style = MaterialTheme.typography.bodySmall)
+            g.usage.take(12).forEach { u ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                    Text("${u.app.label}: ${mb(u.todayBytes)}", style = MaterialTheme.typography.bodyMedium)
+                    if (u.unusual) Pill("More than usual", ExposeIcons.Warning)
+                }
+            }
+            Text("\"More than usual\" means over 50 MB and far above the app's usual day. It warns only after " +
+                "${UsageRule.LEARNING_DAYS} days of learning.", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (g.blocked.isNotEmpty()) {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text("Blocked sites", style = MaterialTheme.typography.bodyLarge)
+            g.blocked.sorted().forEach { d ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(d, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = { g.unblock(d) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Unblock") }
+                }
+            }
+        }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        TextButton(onClick = { confirm = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear the Guard log") }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("Clear the Guard log?") },
+        text = { Text("This deletes all saved warnings and app activity. It cannot be undone.") },
+        confirmButton = { TextButton(onClick = { confirm = false; g.clearLog() }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear") } },
+        dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Keep") } })
 }
 
 @Composable

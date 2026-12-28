@@ -15,6 +15,10 @@ import yuga.app.ui.GuardActions
 import yuga.app.ui.GuardAlertScreen
 import yuga.app.ui.GuardHome
 import yuga.app.ui.GuardSimulationScreen
+import yuga.app.ui.GuardWarningsScreen
+import yuga.app.ui.GuardAppsScreen
+import yuga.app.ui.GuardAboutScreen
+import yuga.app.ui.GuardSettings
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -90,6 +94,7 @@ import yuga.app.ui.toUi
 class BuildConfigInfo(val lines: List<String>)
 
 class MainActivity : ComponentActivity() {
+    private companion object { const val ADB_SHELL_UID = 2000 }        // android.os.Process.SHELL_UID
     private val vm: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -154,12 +159,20 @@ class MainActivity : ComponentActivity() {
                         }, onClearAll = { vm.clearHistory() })
                         Tab.Settings -> {
                             LaunchedEffect(Unit) { vm.refreshLlamaStatus() }
-                            SettingsScreen(
+                            if (vm.captureOpen) CaptureView() else SimulationOr {
+                              LaunchedEffect(Unit) { vm.refreshGuard() }
+                              SettingsScreen(
                                 SettingsState(vm.themeMode, vm.highContrast, vm.textScale, vm.llamaEnabled, vm.saveHistory,
                                     vm.llamaStatus, info.lines, vm.lastCheckMs),
                                 SettingsActions(vm::setTheme, vm::toggleHighContrast, vm::setTextSize, vm::toggleLlama,
                                     vm::toggleSaveHistory, replayOnboarding = { vm.replayOnboarding() }),
-                            )
+                                GuardSettings(vm.quietHours, vm.usage, vm.usageAccess, vm.blockedDomains, vm.simulating,
+                                    setQuiet = { vm.changeQuiet(it) },
+                                    askUsageAccess = { safeStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+                                    unblock = { vm.unblock(it) }, clearLog = { vm.clearGuardLog() },
+                                    demo = { vm.runSimulation() }, capture = { vm.captureOpen = true }),
+                              )
+                            }
                         }
                     }
                 }
@@ -171,12 +184,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Network tab. Main view: the DNS Guard (switch, alerts, apps). Secondary: "Analyse a capture file" (the system file
-     * picker; no storage permission, the app only sees the one file chosen).
+     * Network tab: the DNS Guard's main page and its "See all" and "How Guard works" pages. The capture check is under
+     * Settings (the system file picker; no storage permission, the app only sees the one file chosen).
      */
     @Composable
     private fun NetworkTab() {
-        if (vm.netView == MainViewModel.NetView.Capture) { CaptureView(); return }
         val st by vm.guardState.collectAsState()
         LaunchedEffect(st.changes / 20, st.running, st.alertsNew) { vm.refreshGuard() }
         LaunchedEffect(Unit) { vm.refreshGuard() }
@@ -185,10 +197,7 @@ class MainActivity : ComponentActivity() {
         }
         fun startGuard() { VpnService.prepare(this)?.let { vpn.launch(it) } ?: DnsVpnService.start(this) }
         val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startGuard() }
-        var simOpen by remember { mutableStateOf<Int?>(null) }
-
         val alert = vm.openAlert
-        val sim = vm.simulation
         when {
             alert != null -> {
                 BackHandler { vm.closeAlert() }
@@ -201,23 +210,23 @@ class MainActivity : ComponentActivity() {
                     onExplain = if (usageAlert) null else ({ vm.explainAlert() }), onBlock = if (alert.app == "network" || usageAlert) null else ({ vm.block(alert.domain) }),
                     onAppSettings = if (alert.app.contains('.') && !alert.app.startsWith("uid:")) ({ openAppSettings(alert.app) }) else null,
                     onDismiss = { vm.dismissAlert(alert.id) },
-                    subtitle = if (usageAlert) "This app used much more data than usual" else null)
+                    subtitle = if (usageAlert) "This app used much more data than usual" else null,
+                    testWarning = vm.isTestName(alert.qname), fromAdbShell = alert.uid == ADB_SHELL_UID)
             }
-            sim != null && simOpen != null -> {
-                BackHandler { simOpen = null }
-                val s = sim[simOpen!!]
-                val r = s.result
-                GuardAlertScreen(s.app, r.domain, r.qname, r.verdict, r.signals.map { it.fact }, r.template.headline,
-                    r.template.actionIds, "template", false, false, vm::actionText, onBack = { simOpen = null },
-                    onExplain = null, onBlock = null, onAppSettings = null, onDismiss = null,
-                    footnote = "Simulation: synthetic lookup, not real traffic.")
+            vm.netView == MainViewModel.NetView.Warnings -> {
+                BackHandler { vm.netView = MainViewModel.NetView.Guard }
+                GuardWarningsScreen(vm.guardAlerts, onOpen = { vm.showAlert(it) }, onBack = { vm.netView = MainViewModel.NetView.Guard })
             }
-            sim != null -> {
-                BackHandler { vm.closeSimulation() }
-                GuardSimulationScreen(sim.map { it.app to it.result }, onOpen = { simOpen = it }, onBack = { vm.closeSimulation() })
+            vm.netView == MainViewModel.NetView.Apps -> {
+                BackHandler { vm.netView = MainViewModel.NetView.Guard }
+                GuardAppsScreen(vm.guardApps, vm.openedApp, vm.appDomains, { vm.toggleApp(it) }, onBack = { vm.netView = MainViewModel.NetView.Guard })
             }
-            else -> GuardHome(st, vm.guardWanted && !st.running && st.error == null, vm.guardAlerts, vm.guardApps, vm.usage,
-                vm.usageAccess, vm.blockedDomains, vm.quietHours, vm.simulating, vm.learnedDays, vm.openedApp, vm.appDomains, GuardActions(
+            vm.netView == MainViewModel.NetView.About -> {
+                BackHandler { vm.netView = MainViewModel.NetView.Guard }
+                GuardAboutScreen(st.dnsChange, onBack = { vm.netView = MainViewModel.NetView.Guard })
+            }
+            else -> GuardHome(st, vm.guardWanted && !st.running && st.error == null, vm.guardAlerts, vm.guardApps, vm.sitesToday,
+                vm.learnedDays, vm.openedApp, vm.appDomains, GuardActions(
                     toggle = { on ->
                         vm.wantGuard(on)
                         if (!on) DnsVpnService.stop(this)
@@ -225,13 +234,34 @@ class MainActivity : ComponentActivity() {
                             notif.launch(Manifest.permission.POST_NOTIFICATIONS)
                         else startGuard()
                     },
-                    openAlert = { vm.showAlert(it) }, simulate = { vm.runSimulation() },
-                    capture = { vm.netView = MainViewModel.NetView.Capture },
-                    usageAccess = { safeStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
-                    unblock = { vm.unblock(it) }, quiet = { vm.changeQuiet(it) }, clear = { vm.clearGuardLog() },
+                    openAlert = { vm.showAlert(it) },
                     privateDnsSettings = { safeStart(Intent(Settings.ACTION_WIRELESS_SETTINGS)) },
                     openApp = { vm.toggleApp(it) },
+                    seeWarnings = { vm.netView = MainViewModel.NetView.Warnings },
+                    seeApps = { vm.netView = MainViewModel.NetView.Apps },
+                    about = { vm.netView = MainViewModel.NetView.About },
                 ))
+        }
+    }
+
+    /** The demo (simulation) pages while one is open, else [other]. Nothing here is saved or notified. */
+    @Composable
+    private fun SimulationOr(other: @Composable () -> Unit) {
+        val sim = vm.simulation
+        var simOpen by remember { mutableStateOf<Int?>(null) }
+        if (sim == null) { other(); return }
+        val i = simOpen
+        if (i != null && i < sim.size) {
+            BackHandler { simOpen = null }
+            val s = sim[i]
+            val r = s.result
+            GuardAlertScreen(s.app, r.domain, r.qname, r.verdict, r.signals.map { it.fact }, r.template.headline,
+                r.template.actionIds, "template", false, false, vm::actionText, onBack = { simOpen = null },
+                onExplain = null, onBlock = null, onAppSettings = null, onDismiss = null,
+                footnote = "Demo, not a real alert: made-up site name, not real traffic.", testWarning = vm.isTestName(r.qname))
+        } else {
+            BackHandler { vm.closeSimulation() }
+            GuardSimulationScreen(sim.map { it.app to it.result }, onOpen = { simOpen = it }, onBack = { vm.closeSimulation() })
         }
     }
 
@@ -239,10 +269,10 @@ class MainActivity : ComponentActivity() {
     private fun CaptureView() {
         val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.checkCapture(it) } }
         val r = vm.netResult
-        BackHandler { if (r != null || vm.netChecking) vm.newNetCheck() else vm.netView = MainViewModel.NetView.Guard }
+        BackHandler { if (r != null || vm.netChecking) vm.newNetCheck() else vm.captureOpen = false }
         val ui = remember(r) { r?.toUi(vm.netFileName, vm.container.netBundle) }
         NetworkScreen(vm.netChecking, ui, onPick = { pick.launch(arrayOf("*/*")) }, onDemo = { vm.checkDemoCapture() },
-            onNew = { vm.newNetCheck() }, onBack = { vm.netView = MainViewModel.NetView.Guard })
+            onNew = { vm.newNetCheck() }, onBack = { vm.captureOpen = false })
     }
 
     private fun safeStart(i: Intent) { try { startActivity(i) } catch (_: Exception) { vm.message = "This phone has no such settings screen." } }

@@ -3,6 +3,8 @@ package yuga.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,18 +32,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import threat.dns.DnsResult
 import yuga.app.guard.AppDay
-import yuga.app.guard.AppUsage
 import yuga.app.guard.DomainRow
 import yuga.app.guard.GuardPhase
 import yuga.app.guard.UsageRule
 import yuga.app.guard.GuardAlert
 import yuga.app.guard.GuardState
+import yuga.app.guard.GuardRuntime
 import java.text.DateFormat
 import java.util.Date
 
@@ -53,49 +56,56 @@ fun guardSub(v: Verdict) = when (v) {
     else -> v.sub
 }
 
-private fun mb(b: Long) = if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else "%.0f MB".format(b / 1e6)
+private fun clock(ms: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(ms))
 private fun time(ms: Long) = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ms))
 
-/** Callbacks of the Guard screens (kept in one place so the screen signature stays readable). */
+/** Callbacks of the Network tab pages. */
 class GuardActions(
-    val toggle: (Boolean) -> Unit, val openAlert: (GuardAlert) -> Unit, val simulate: () -> Unit, val capture: () -> Unit,
-    val usageAccess: () -> Unit, val unblock: (String) -> Unit, val quiet: (Boolean) -> Unit, val clear: () -> Unit,
-    val privateDnsSettings: () -> Unit, val openApp: (String) -> Unit,
+    val toggle: (Boolean) -> Unit, val openAlert: (GuardAlert) -> Unit, val privateDnsSettings: () -> Unit,
+    val openApp: (String) -> Unit, val seeWarnings: () -> Unit, val seeApps: () -> Unit, val about: () -> Unit,
 )
+
+private const val APPS_SUBTITLE = "Apps that used the network while Guard was on"
 
 @Composable
 fun GuardHome(
-    s: GuardState, wanted: Boolean, alerts: List<GuardAlert>, apps: List<AppDay>, usage: List<AppUsage>, usageAccess: Boolean,
-    blocked: Set<String>, quiet: Boolean, simulating: Boolean, learnedDays: Int?, openedApp: String?, domains: List<DomainRow>,
-    a: GuardActions,
+    s: GuardState, wanted: Boolean, alerts: List<GuardAlert>, apps: List<AppDay>, sitesToday: Int, learnedDays: Int?,
+    openedApp: String?, domains: List<DomainRow>, a: GuardActions, now: Long = System.currentTimeMillis(),
 ) {
     val phase = GuardPhase.of(s.running, s.privateDns, learnedDays)
+    val today = GuardText.today(alerts, now)
+    val starting = wanted && !s.running
+    val paused = phase == GuardPhase.PAUSED && s.running
+    val tappable = s.running && !paused && today.isNotEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         GradientHeader {
             Spacer(Modifier.statusBarsPadding())
             Text("Network Guard", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() })
-            Text("Warns when an app on this phone looks up a dangerous site", color = Color.White, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(20.dp)).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (s.running) ExposeIcons.ShieldCheck else ExposeIcons.Shield, null, tint = Color.White, modifier = Modifier.size(40.dp))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (wanted && !s.running) "Starting..." else when (phase) {
-                        GuardPhase.PROTECTING -> "Protecting"
-                        GuardPhase.LEARNING -> "Learning"
-                        GuardPhase.PAUSED -> "Paused"
-                    }, color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(when {
-                        !s.running -> "The Guard is off. Turn it on to check which sites your apps look up."
-                        phase == GuardPhase.PAUSED -> "Private DNS is set to a server, so lookups do not pass the Guard."
-                        phase == GuardPhase.LEARNING -> "Dangerous sites are already flagged. Learning your data use, day " +
-                            "${(learnedDays ?: 0) + 1} of ${UsageRule.LEARNING_DAYS}."
-                        else -> "${s.lookups} lookups checked since ${time(s.startedMs)}"
-                    }, color = Color.White, style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(20.dp)).padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(when {
+                        !s.running -> ExposeIcons.Shield
+                        paused || today.isNotEmpty() -> ExposeIcons.Warning
+                        else -> ExposeIcons.ShieldCheck
+                    }, null, tint = Color.White, modifier = Modifier.size(40.dp))
+                    Spacer(Modifier.weight(1f))
+                    Text(if (s.running || wanted) "On" else "Off", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.width(8.dp))
+                    Switch(checked = s.running || wanted, onCheckedChange = a.toggle,
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Network Guard" })
                 }
-                Switch(checked = s.running || wanted, onCheckedChange = a.toggle)
+                // the words get the card's full width, so large text wraps instead of squeezing next to the switch
+                Box(Modifier.fillMaxWidth().then(if (tappable) Modifier.clickable(onClick = a.seeWarnings).heightIn(min = 48.dp) else Modifier),
+                    contentAlignment = Alignment.CenterStart) {
+                    Text(GuardText.status(s.running, starting, paused, today.size), color = Color.White,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 4.dp))
+                }
+                if (s.running && !paused) Text(GuardText.sites(sitesToday), color = Color.White, style = MaterialTheme.typography.bodySmall)
+                if (s.running && phase == GuardPhase.LEARNING) Text("Dangerous sites are already flagged. Still learning your usual " +
+                    "data use: day ${(learnedDays ?: 0) + 1} of ${UsageRule.LEARNING_DAYS}.",
+                    color = Color.White, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
             }
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -103,106 +113,126 @@ fun GuardHome(
             s.privateDns?.let {
                 ExposeCard {
                     SectionTitle("Private DNS is on")
-                    Text("Android sends lookups encrypted straight to $it, so the Guard cannot see them. To use the Guard, set " +
+                    Text("Your phone sends site names straight to $it, so the Guard can't see them. To use the Guard, set " +
                         "Private DNS to Automatic or Off.", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = a.privateDnsSettings) { Text("Open network settings") }
+                    TextButton(onClick = a.privateDnsSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open network settings") }
                 }
             }
 
-            s.dnsChange?.let {
-                Text("Note, not an alert: ${it.replaceFirstChar { ch -> ch.uppercase() }}.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            SectionTitle(if (alerts.isEmpty()) "No alerts" else if (alerts.size == 1) "1 alert" else "${alerts.size} alerts")
-            if (alerts.isEmpty()) Text(if (s.running) "Nothing dangerous so far. That is not a guarantee." else
-                "Alerts appear here and as a notification (at most one per app per hour).",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            alerts.forEach { al -> AlertRow(al) { a.openAlert(al) } }
+            Heading("Warnings today", if (alerts.isEmpty()) null else a.seeWarnings, "See all warnings")
+            if (today.isEmpty()) Text("No warnings today.", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            today.take(3).forEach { al -> WarningRow(al, clock(al.lastMs)) { a.openAlert(al) } }
 
-            if (apps.isNotEmpty()) {
-                SectionTitle("Apps today")
-                Text("Tap an app to see the sites it looked up.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                ExposeCard {
-                    apps.take(15).forEach { ap ->
-                        Row(Modifier.fillMaxWidth().clickable { a.openApp(ap.app) }.heightIn(min = 48.dp).padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(ap.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                Text("${ap.lookups} lookups, ${ap.domains} " + if (ap.domains == 1) "site" else "sites", style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (ap.alerts > 0) Pill(if (ap.alerts == 1) "1 alert" else "${ap.alerts} alerts", ExposeIcons.Warning)
-                        }
-                        if (openedApp == ap.app) domains.forEach { DomainLine(it) }
-                    }
-                }
-            }
+            Heading("App activity", if (apps.isEmpty()) null else a.seeApps, "See all apps")
+            Text(APPS_SUBTITLE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (apps.isEmpty()) Text("No app activity yet today.", style = MaterialTheme.typography.bodyMedium)
+            else AppList(apps.take(3), openedApp, domains, a.openApp)
 
-            ExposeCard {
-                SectionTitle("Data use per app")
-                if (!usageAccess) {
-                    Text("Optional: with Usage access, the Guard also shows how much data each app used today and marks " +
-                        "apps that used much more than usual. Only byte counts are read.", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = a.usageAccess) { Text("Allow Usage access") }
-                } else if (usage.isEmpty()) Text("No data use recorded today.", style = MaterialTheme.typography.bodyMedium)
-                else usage.take(12).forEach { u ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(u.app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        if (u.unusual) { Pill("more than usual"); Spacer(Modifier.width(6.dp)) }
-                        Text(mb(u.todayBytes), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-                if (usageAccess) Text("\"More than usual\" means over 50 MB and far above the app's usual day. It raises a " +
-                    "Suspicious alert, only after ${UsageRule.LEARNING_DAYS} days of learning.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            if (blocked.isNotEmpty()) ExposeCard {
-                SectionTitle("Blocked sites")
-                blocked.sorted().forEach { d ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(d, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { a.unblock(d) }) { Text("Unblock") }
-                    }
-                }
-            }
-
-            OutlinedButton(onClick = a.simulate, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !simulating) {
-                Text(if (simulating) "Running the simulation..." else "Try a simulation (synthetic lookups, no real malware)")
-            }
-
-            ExposeCard {
-                SectionTitle("What the Guard does and does not do")
-                listOf("Sees only the names of sites apps look up (DNS), and which app asked. Never page content, messages or passwords.",
-                    "No certificates installed, no encrypted traffic opened. All checks run on this phone; nothing is uploaded.",
-                    "Log is encrypted on the phone, keeps site names only, and is deleted after 30 days.",
-                    "Where your phone already encrypts lookups (Private DNS on Automatic), the Guard keeps them encrypted when the network's server supports it.",
-                    "Apps that use their own encrypted DNS, or a Private DNS setting, are not seen. Some apps show as \"Unknown app\".",
-                    "Finds known phishing sites, look-alikes of brands, machine-generated malware names and networks that redirect " +
-                        "websites. A regular timer or a changed DNS server alone does not alert. It can miss new threats.",
-                ).forEach { Line(it) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Quiet hours (22:00-07:00, silent alerts)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = quiet, onCheckedChange = a.quiet)
-                }
-                TextButton(onClick = a.clear) { Text("Clear the Guard log") }
-            }
-
-            ExposeCard(Modifier.clickable(onClick = a.capture)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(ExposeIcons.Search, null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Analyse a capture file", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("Check a .pcap from a router or computer. Its flow model was trained on office-network traffic " +
-                            "(CIC-IDS2017), not phone traffic, and is never used for Guard alerts.",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(ExposeIcons.Arrow, null)
-                }
-            }
+            TextButton(onClick = a.about, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("How Guard works and its limits") }
         }
+    }
+}
+
+/** Every saved warning (dismissed ones stay dismissed): today's, then "Earlier". */
+@Composable
+fun GuardWarningsScreen(alerts: List<GuardAlert>, onOpen: (GuardAlert) -> Unit, onBack: () -> Unit, now: Long = System.currentTimeMillis()) {
+    SubPage("Warnings", onBack) {
+        val today = GuardText.today(alerts, now)
+        val earlier = GuardText.earlier(alerts, now)
+        SectionTitle("Today")
+        if (today.isEmpty()) Text("No warnings today.", style = MaterialTheme.typography.bodyMedium)
+        today.forEach { al -> WarningRow(al, clock(al.lastMs)) { onOpen(al) } }
+        if (earlier.isNotEmpty()) SectionTitle("Earlier")
+        earlier.forEach { al -> WarningRow(al, time(al.lastMs)) { onOpen(al) } }
+    }
+}
+
+@Composable
+fun GuardAppsScreen(apps: List<AppDay>, openedApp: String?, domains: List<DomainRow>, onOpenApp: (String) -> Unit, onBack: () -> Unit) {
+    SubPage("App activity", onBack) {
+        Text("$APPS_SUBTITLE today. Tap an app to see its sites.", style = MaterialTheme.typography.bodyMedium)
+        if (apps.isEmpty()) Text("No app activity yet today.", style = MaterialTheme.typography.bodyMedium)
+        else AppList(apps, openedApp, domains, onOpenApp)
+    }
+}
+
+/** What the Guard does and does not do: every limit, in short words. */
+@Composable
+fun GuardAboutScreen(dnsChange: String?, onBack: () -> Unit) {
+    SubPage("How Guard works", onBack) {
+        ExposeCard {
+            SectionTitle("What it does")
+            listOf("Checks the names of the sites your apps contact (DNS), and notes which app asked.",
+                "Flags known scam sites, fake brand names, computer-made malware addresses and networks that redirect you.",
+                "All checks happen on this phone. Nothing is uploaded.",
+                "At most one notification per app per hour.",
+            ).forEach { Line(it) }
+        }
+        ExposeCard {
+            SectionTitle("Its limits")
+            listOf("It never sees pages, messages or passwords. It installs no certificates and opens no encrypted traffic.",
+                "It can miss new threats. No warnings does not guarantee you are safe.",
+                "A regular timer or a changed DNS server alone gives no warning.",
+                "Apps with their own encrypted DNS are not seen. With a Private DNS server set on the phone, nothing is seen.",
+                "Some apps show as \"Unknown app\".",
+                "If your phone already encrypts DNS (Private DNS on Automatic), the Guard keeps it encrypted when the network supports it.",
+                "Its log is encrypted, keeps site names only and is deleted after 30 days.",
+            ).forEach { Line(it) }
+        }
+        dnsChange?.let {
+            Text("Note, not a warning: ${it.replaceFirstChar { ch -> ch.uppercase() }}.", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SubPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(ExposeIcons.Back, "Back") }
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        }
+        content()
+    }
+}
+
+@Composable
+private fun Heading(title: String, onSeeAll: (() -> Unit)?, seeAllLabel: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+    SectionTitle(title, Modifier.weight(1f))
+    if (onSeeAll != null) TextButton(onClick = onSeeAll,
+        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = seeAllLabel }) { Text("See all") }
+}
+
+@Composable
+private fun WarningRow(al: GuardAlert, whenText: String, onClick: () -> Unit) {
+    val v = verdictOf(al.verdict)
+    ExposeCard(Modifier.clickable(onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VerdictDot(v, 32.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(al.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(GuardText.reason(al.signals.map { it.first }, al.domain.startsWith(GuardRuntime.USAGE_KEY)),
+                    style = MaterialTheme.typography.bodyMedium)
+                Text("${v.label} - $whenText", style = MaterialTheme.typography.bodySmall, color = v.colors().fg)
+            }
+            Icon(ExposeIcons.Arrow, null)
+        }
+    }
+}
+
+@Composable
+private fun AppList(apps: List<AppDay>, openedApp: String?, domains: List<DomainRow>, onOpen: (String) -> Unit) = ExposeCard {
+    apps.forEach { ap ->
+        Column(Modifier.fillMaxWidth().clickable { onOpen(ap.app) }.heightIn(min = 48.dp).padding(vertical = 4.dp)) {
+            Text(ap.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(GuardText.sites(ap.domains), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (ap.alerts > 0) Pill(if (ap.alerts == 1) "1 warning" else "${ap.alerts} warnings", ExposeIcons.Warning)
+        }
+        if (openedApp == ap.app) domains.forEach { DomainLine(it) }
     }
 }
 
@@ -221,27 +251,14 @@ private fun Line(t: String) = Row(Modifier.padding(vertical = 3.dp)) {
 @Composable
 private fun DomainLine(d: DomainRow) {
     val v = d.verdict?.let(::verdictOf)
+    val color = v?.colors()?.fg ?: MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, bottom = 4.dp)) {
         Text(d.domain, style = MaterialTheme.typography.bodyMedium)
-        Text((v?.label ?: "Normal") + " - " + (if (d.lookups == 1) "1 lookup" else "${d.lookups} lookups") + ", last " + time(d.lastMs),
-            style = MaterialTheme.typography.bodySmall, color = v?.colors()?.fg ?: MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun AlertRow(al: GuardAlert, onClick: () -> Unit) {
-    val v = verdictOf(al.verdict)
-    ExposeCard(Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            VerdictDot(v, 32.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(al.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("${v.label}: ${if (al.app == "network") al.domain else al.qname}", style = MaterialTheme.typography.bodySmall, color = v.colors().fg, maxLines = 2)
-                Text(if (al.count > 1) "${al.count} times, last ${time(al.lastMs)}" else time(al.lastMs),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(ExposeIcons.Arrow, null)
+            Icon(v?.icon ?: ExposeIcons.Check, null, tint = color, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
+            Text((v?.label ?: "Normal") + " - checked " + (if (d.lookups == 1) "once" else "${d.lookups} times") + ", last " +
+                clock(d.lastMs), style = MaterialTheme.typography.bodySmall, color = color)
         }
     }
 }
@@ -252,7 +269,7 @@ fun GuardAlertScreen(
     title: String, domain: String, qname: String, verdict: String, facts: List<String>, headline: String, actionIds: List<String>,
     status: String, explaining: Boolean, isBlocked: Boolean, actionText: (String) -> String,
     onBack: () -> Unit, onExplain: (() -> Unit)?, onBlock: (() -> Unit)?, onAppSettings: (() -> Unit)?, onDismiss: (() -> Unit)?,
-    footnote: String? = null, subtitle: String? = null,
+    footnote: String? = null, subtitle: String? = null, testWarning: Boolean = false, fromAdbShell: Boolean = false,
 ) {
     val v = verdictOf(verdict)
     val c = v.colors()
@@ -262,6 +279,14 @@ fun GuardAlertScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(ExposeIcons.Back, "Back", tint = c.fg) }
                 Text(title, style = MaterialTheme.typography.titleMedium, color = c.fg, maxLines = 1, modifier = Modifier.semantics { heading() })
+            }
+            if (testWarning) ExposeCard(container = MaterialTheme.colorScheme.secondaryContainer) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(ExposeIcons.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Spacer(Modifier.width(8.dp))
+                    Text(GuardText.TEST_WARNING, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
             }
             if (v.band != null) RiskGauge(v, Modifier.padding(horizontal = 32.dp))
             Spacer(Modifier.height(8.dp))
@@ -273,11 +298,16 @@ fun GuardAlertScreen(
                 Text(headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 Text(qname, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (status == "validated") Pill("Explained by the on-device Llama, checked against the facts", ExposeIcons.Lock)
-                else Text(if (status.startsWith("rejected") || status == "timeout" || status == "error")
-                        "Written by the fixed template: the Llama explanation did not pass the checks."
-                    else "Written by the fixed template, not by Llama.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when {
+                    status == "validated" -> Pill(GuardText.author(status), ExposeIcons.Lock)
+                    GuardText.llamaFailed(status) -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(ExposeIcons.Warning, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(GuardText.author(status), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    }
+                    else -> Text(GuardText.author(status), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             ExposeCard {
                 SectionTitle("Why this alert")
@@ -287,13 +317,14 @@ fun GuardAlertScreen(
                     if (explaining) Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                         Text("Llama is writing an explanation on this phone...", style = MaterialTheme.typography.bodySmall)
-                    } else TextButton(onClick = onExplain) { Text("Explain in plain words (on-device Llama)") }
+                    } else TextButton(onClick = onExplain, modifier = Modifier.heightIn(min = 48.dp)) { Text("Explain in plain words (on-device Llama)") }
                 }
             }
             ExposeCard {
                 SectionTitle("What to do")
-                actionIds.forEachIndexed { i, id -> Text("${i + 1}. ${actionText(id)}", style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 4.dp)) }
+                GuardText.actions(actionIds, fromAdbShell, actionText).forEachIndexed { i, t ->
+                    Text("${i + 1}. $t", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                }
             }
             if (onBlock != null) Button(onClick = onBlock, enabled = !isBlocked, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(if (isBlocked) "$domain is blocked" else "Block $domain", fontWeight = FontWeight.Bold)
@@ -301,7 +332,7 @@ fun GuardAlertScreen(
             if (onAppSettings != null) OutlinedButton(onClick = onAppSettings, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Open the app's settings")
             }
-            if (onDismiss != null) TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("I know this app, dismiss") }
+            if (onDismiss != null) TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("I know this app, dismiss") }
             footnote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
@@ -314,11 +345,11 @@ fun GuardSimulationScreen(items: List<Pair<String, DnsResult>>, onOpen: (Int) ->
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(ExposeIcons.Back, "Back") }
-            Text("Simulation", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Text("Demo, not real alerts", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         }
         Text("One hour of made-up lookups by ordinary apps, with a few planted problems, checked by the real Guard " +
             "detectors on this phone. Not real traffic; nothing is saved.", style = MaterialTheme.typography.bodyMedium)
-        SectionTitle("${items.size} alerts")
+        SectionTitle("${items.size} demo alerts")
         items.forEachIndexed { i, (app, r) ->
             val v = verdictOf(r.verdict)
             ExposeCard(Modifier.clickable { onOpen(i) }) {

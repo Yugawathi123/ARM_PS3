@@ -147,6 +147,12 @@ class DnsLogStore(private val ctx: Context, private val names: UnknownNames) {
         return mergeApps(rows, alerts)
     }
 
+    /** How many different sites were looked up today, over all apps. Read only. */
+    @Synchronized
+    fun sitesToday(nowMs: Long = System.currentTimeMillis()): Int =
+        db.rawQuery("SELECT COUNT(DISTINCT domain) FROM lookups WHERE day = ?", arrayOf(dayOf(nowMs).toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
     /** Today's domains of one app (all its keys), warnings first, then newest first. A dismissed alert keeps its verdict. */
     @Synchronized
     fun domainsToday(apps: List<String>, nowMs: Long = System.currentTimeMillis()): List<DomainRow> {

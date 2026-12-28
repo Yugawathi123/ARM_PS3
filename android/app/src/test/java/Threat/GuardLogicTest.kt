@@ -70,3 +70,49 @@ class GuardAppNamesTest {
         assertEquals(listOf("uid:1000", "uid:1051"), out[1].keys)
     }
 }
+
+class GuardTextTest {
+    private val now = java.util.Calendar.getInstance().apply { set(2026, 11, 26, 15, 0, 0) }.timeInMillis
+    private fun alert(id: Long, verdict: String, agoMs: Long) = yuga.app.guard.GuardAlert(id, "a$id", "App $id", null, "d.example",
+        "d.example", verdict, "r", emptyList(), emptyList(), "h", emptyList(), "template", now - agoMs, now - agoMs, 1, "{}")
+
+    @Test fun todayIsHighRiskFirstAndOlderDaysAreEarlier() {
+        val all = listOf(alert(1, "SUSPICIOUS", 1_000), alert(2, "HIGH_RISK", 3_600_000), alert(3, "HIGH_RISK", 2 * 86_400_000L),
+            alert(4, "SUSPICIOUS", 500))
+        assertEquals(listOf(2L, 4L, 1L), yuga.app.ui.GuardText.today(all, now).map { it.id })
+        assertEquals(listOf(3L), yuga.app.ui.GuardText.earlier(all, now).map { it.id })
+    }
+
+    @Test fun protectedOnlyWhenTheGuardWorks() {
+        val t = yuga.app.ui.GuardText
+        assertEquals("You're protected. No dangerous sites found today.", t.status(true, false, false, 0))
+        assertEquals("2 warnings today. Tap to see them.", t.status(true, false, false, 2))
+        assertEquals("1 warning today. Tap to see it.", t.status(true, false, false, 1))
+        assertEquals("Guard is off. Turn it on to get warnings.", t.status(false, false, false, 2))
+        for (s in listOf(t.status(false, false, false, 0), t.status(false, true, false, 0), t.status(true, false, true, 0)))
+            assert(!s.contains("protected"))
+        assertEquals("1 site checked", t.sites(1)); assertEquals("44 sites checked", t.sites(44))
+    }
+
+    @Test fun reasonNamesTheStrongestSign() {
+        val t = yuga.app.ui.GuardText
+        assertEquals("On a list of known dangerous sites", t.reason(listOf("dns.new_for_app", "dns.known_bad"), false))
+        assertEquals("Looks like a fake copy of a known brand", t.reason(listOf("dns.brand_lookalike"), false))
+        assertEquals("Used much more data than usual", t.reason(emptyList(), true))
+    }
+
+    @Test fun adbShellIsToldToTurnOffDebuggingNotToUninstall() {
+        val t = yuga.app.ui.GuardText
+        val text = { id: String -> if (id == "block_domain") "Block it." else "uninstall it" }
+        assertEquals(listOf("Block it.", "Turn off USB and wireless debugging if you are not using it."),
+            t.actions(listOf("block_domain", "app_settings", "keep_guard_on"), true, text))
+        assertEquals(listOf("Block it.", "uninstall it"), t.actions(listOf("block_domain", "app_settings"), false, text))
+    }
+
+    @Test fun aFailedLlamaIsSaidPlainly() {
+        val t = yuga.app.ui.GuardText
+        for (s in listOf("rejected_ungrounded", "timeout", "error", "unavailable")) {
+            assert(t.llamaFailed(s)); assert(t.author(s).contains("fixed template")) }
+        assert(!t.llamaFailed("validated")); assert(!t.llamaFailed("template"))
+    }
+}

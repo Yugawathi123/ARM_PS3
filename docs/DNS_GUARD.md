@@ -92,13 +92,15 @@ alerts.
 ### Network tab
 
 - Status: Protecting, Learning (data-use baseline) or Paused (Guard off, or Private DNS set to a server).
-- Tap an app under "Apps today" to see the sites it looked up, each marked Normal, Suspicious or High risk.
+- Main page: status card, today's warnings (3, High risk first), the 3 busiest apps, and "How Guard works and its limits".
+  Quiet hours, data use, blocked sites, clearing the log, the demo and the capture check are under Settings.
+- Tap an app under "App activity" to see the sites it looked up, each marked Normal, Suspicious or High risk.
 - An app Android does not let YUGA name is shown as "Unknown app 1", "Unknown app 2" (one stable number per uid; rows with
   the same name are merged; a lookup with no uid stays "Unknown app"). Launcher apps are visible through `<queries>`; no
   QUERY_ALL_PACKAGES).
 
 ### Simulation
-- "Try a simulation" replays `dns_replay.json` through a fresh Guard on the phone: one hour of synthetic lookups by
+- Settings → Demo → "Try a simulation" replays `dns_replay.json` through a fresh Guard on the phone: one hour of synthetic lookups by
   ordinary apps, with 5 problems that alert and one timer-only app that is deliberately silent (a known phishing name in Chrome, a bank look-alike from WhatsApp, a made-up
   flashlight app with 3 DGA names and a 2-minute check-in).
 - Nothing is saved or notified. Made by `ml/network_model/make_dns_replay.py`.
@@ -123,7 +125,7 @@ Found and fixed while testing on the emulator:
 ### Checklist for a real phone
 1. Install the APK. In the Network tab, turn the Guard on and accept the VPN dialog (and notifications on Android 13+).
 2. Browse, open WhatsApp, YouTube and a bank app for 10 minutes. Internet must work normally, and these apps must
-   appear under "Apps today" with their names (no alerts).
+   appear under "App activity" with their names (no alerts).
 3. In Chrome, open `http://guard-test.yuga.invalid` (debug build). A High risk alert for Chrome and a notification
    must appear. (If Chrome refuses `.invalid` names without a lookup, use `adb shell ping -c1 guard-test.yuga.invalid`
    instead; the alert then names "ADB shell".)

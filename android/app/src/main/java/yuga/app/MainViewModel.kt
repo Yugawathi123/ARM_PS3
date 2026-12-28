@@ -228,8 +228,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- DNS Guard (Network tab). The Guard itself runs in guard/DnsVpnService; this only reads its log.
-    enum class NetView { Guard, Capture }
+    enum class NetView { Guard, Warnings, Apps, About }
     var netView by mutableStateOf(NetView.Guard)
+    /** "Analyse a capture file", opened from Settings. */
+    var captureOpen by mutableStateOf(false)
+    var sitesToday by mutableStateOf(0); private set
     val guardState get() = c.guard.state
     var guardAlerts by mutableStateOf<List<GuardAlert>>(emptyList()); private set
     var guardApps by mutableStateOf<List<AppDay>>(emptyList()); private set
@@ -260,6 +263,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.IO) {
             runCatching {
                 val st = c.guard.store
+                sitesToday = st.sitesToday()
                 Triple(st.alerts(), st.appsToday(), st.blocked())
             }.onSuccess { (a, ap, b) -> guardAlerts = a; guardApps = ap; blockedDomains = b }
             usageAccess = c.usage.hasAccess()
@@ -292,7 +296,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun explainAlert() {
         val a = openAlert ?: return
         val llm = if (llamaEnabled) c.llm() else null
-        if (llm == null) { message = "The on-device Llama is not installed or is off. The explanation above is the fixed one."; return }
+        if (llm == null) { if (alertStatus != "validated") alertStatus = "unavailable"; return }
         val le = ExplainV2.evidenceFromJson(JSONObject(a.evidence))
         alertExplaining = true
         viewModelScope.launch {
@@ -300,8 +304,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val r = withTimeoutOrNull(c.explainDns.deadlineMs + 5_000) { work.await() } ?: run { llm.cancel(); null }
             alertExplaining = false
             if (openAlert?.id != a.id) return@launch
-            if (r == null) { alertStatus = "timeout"; return@launch }
-            alertStatus = r.status
+            // a failed retry never relabels an earlier validated text that is still on the page
+            if (r == null) { if (alertStatus != "validated") alertStatus = "timeout"; return@launch }
+            if (r.status == "validated" || alertStatus != "validated") alertStatus = r.status
             if (r.status == "validated") {
                 alertShown = r.text
                 withContext(Dispatchers.IO) { runCatching { c.guard.store.updateExplanation(a.id, r.text.headline, r.text.actionIds, r.status) } }
@@ -310,6 +315,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun isTestName(q: String) = c.guard.isTestName(q)
     fun actionText(id: String) = c.explainDns.actions[id]?.text ?: id
 
     fun block(domain: String) = viewModelScope.launch {

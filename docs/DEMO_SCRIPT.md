@@ -27,11 +27,11 @@ name, never real malware.
 | 15–25 s | Open Chrome, load a normal site, then `guard-test.yuga.invalid` | "Normal browsing works. This test name is on the debug blocklist." |
 | 25–35 s | Notification **High risk: Chrome** → tap it → alert with the reasons | "It names the app, the site, and why. Repeats are grouped, at most one notification per app per hour." |
 | 35–42 s | Tap **Block**, reload in Chrome: page fails | "Blocking answers 'no such site' for every app." |
-| 42–55 s | Back → **Try a simulation** → the 5 alerts (Chrome, WhatsApp, Flashlight) → open the Flashlight DGA alert | "A labelled simulation of synthetic lookups: a known phishing site, a bank look-alike, and a fake flashlight app calling machine-generated names on a timer, found by the DGA model running on the phone." |
+| 42–55 s | Back → Settings → Demo → **Try a simulation** → the 5 alerts (Chrome, WhatsApp, Flashlight) → open the Flashlight DGA alert | "A labelled simulation of synthetic lookups: a known phishing site, a bank look-alike, and a fake flashlight app calling machine-generated names on a timer, found by the DGA model running on the phone." |
 | 55–60 s | Scroll to "What the Guard does and does not do"; turn the Guard off | "It cannot see encrypted traffic or apps with their own encrypted DNS. Turn it off and the phone is exactly as before." |
 
 ## Scene 3: capture file (optional, about 20 s)
-- Network tab → **Analyse a capture file** → Try the demo capture.
+- Settings → Advanced tools → **Analyse a capture file** → Try the demo capture.
 - The demo capture (a home network with 4 attacks) gives High risk with 3 device alerts. Say: "This model was trained on office-network traffic, so it is used
   only for capture files, never for live alerts."
 

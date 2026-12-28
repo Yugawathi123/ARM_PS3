@@ -57,6 +57,9 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
         JSONObject(c.assetText("dga_v1.json")).getJSONObject("thresholds").let { it.getDouble("flag") to it.getDouble("high") }
     }
 
+    /** The debug build's safe test name: its warning is labelled as a test on screen. */
+    fun isTestName(q: String) = q.lowercase() in cfg.debugTestDomains
+
     /** A fresh guard (no history). The debug build also knows guard-test.yuga.invalid, for the on-phone test. */
     fun newGuard(): DnsGuard = DnsGuard(cfg, c.assets, c.explainDns, c.assetText("llm_config_dns.json"),
         dgaModel?.let { m -> { d: String -> m.score(d).score } }, dgaThresholds.first, dgaThresholds.second,
