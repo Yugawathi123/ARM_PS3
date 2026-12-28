@@ -4,7 +4,7 @@ package yuga.app
  * Masks one-time codes and account / card numbers before a message is written to History (brief Phase 6).
  *
  * A "number" is a run of digits that may contain single spaces or hyphens ("4521 8890 1234 5678", "12-34-56").
- *  - phone numbers YUGA extracted as entities and amounts (Rs 2,499.00) are kept: they are the evidence a person
+ *  - phone numbers Expose extracted as entities and amounts (Rs 2,499.00) are kept: they are the evidence a person
  *    needs to recognise the message again, and they are not secrets
  *  - 4-8 digits (OTPs, PINs, short codes)       -> every digit becomes '•'
  *  - 9+ digits (account, card, Aadhaar numbers) -> all but the last 4 digits become '•' (as banks show them)

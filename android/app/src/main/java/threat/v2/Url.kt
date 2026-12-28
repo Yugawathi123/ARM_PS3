@@ -124,7 +124,7 @@ class Bloom(data: ByteArray) {
     private val bits: ByteArray
 
     init {
-        require(String(data, 0, 4, Charsets.US_ASCII) == "YBF1") { "not a YUGA bloom file" }
+        require(String(data, 0, 4, Charsets.US_ASCII) == "YBF1") { "not a Expose bloom file" }
         val bb = java.nio.ByteBuffer.wrap(data, 4, 20)
         k = bb.int
         m = bb.long.toULong()

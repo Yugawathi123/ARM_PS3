@@ -1,4 +1,4 @@
-"""YUGA reference engine v2: input -> detectors -> policy -> evidence (schema v2).
+"""Expose reference engine v2: input -> detectors -> policy -> evidence (schema v2).
 
     from core.engine import Engine
     ev = Engine().analyze("text", source="paste")

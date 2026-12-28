@@ -1,12 +1,26 @@
-# Network intrusion detection (YUGA Sentinel + Expose network check)
+# Network intrusion detection (Expose Sentinel + Expose network check)
 
 This part of the project covers the requirement to monitor and classify network traffic for anomalies and
 intrusions. It runs entirely offline on Arm edge hardware:
 
+## Summary
+
+| Part | Role | State |
+|---|---|---|
+| Live Network Guard on the phone ([DNS_GUARD.md](DNS_GUARD.md)) | **Main** | Watches the site names apps look up. Tested on one Android phone |
+| Capture-file check (Settings → Advanced tools) | Secondary | Checks a .pcap the user picks |
+| Raspberry Pi 5 Sentinel | Optional, **paused** | **Not tested on a real Pi** |
+
+- The attack examples used to test the capture check and the Sentinel are **synthetic** (generated), not real attacks.
+- The flow model's 99.92% attack recall is on a random split of CIC-IDS2017. It is **50.6% on unseen attack days** and **0.6% on unseen port scans**.
+- Where Llama explains network alerts: on the phone, for a Network Guard warning when you tap "Explain in plain words" (not for data-use warnings or the demo); on a PC or Pi with `--llama`. The phone's capture-file check shows the fixed template only.
+- On the PC, Llama's network explanations **passed the validator 6 of 8 times**, on synthetic attack examples. Hand review found two of the six accepted answers wrong: one **called the victim the attacker** (distributed SYN flood), and one said "open ports" where most were refused.
+
+
 | Where | What | How it gets traffic |
 |---|---|---|
 | **Raspberry Pi 5 (Arm Linux)**: `sentinel/yuga_sentinel.py` | Live monitoring of a home or small-office network, LAN dashboard, Llama explanations | Raw socket (AF_PACKET) on the Pi's interface: the Pi as Wi-Fi access point / gateway, or plugged into a switch mirror port |
-| **Android phone**: Expose app, *Network* tab → "Analyse a capture file" | Checks a capture file (.pcap / .pcapng) the user picks. The flow model was trained on CIC-IDS2017 (office network, not phone traffic) and is used only here, never for the live Guard | System file picker (no storage permission); live monitoring on the phone is the DNS Guard, [DNS_GUARD.md](DNS_GUARD.md) |
+| **Android phone**: Expose app, Settings → Advanced tools → "Analyse a capture file" | Checks a capture file (.pcap / .pcapng) the user picks. The flow model was trained on CIC-IDS2017 (office network, not phone traffic) and is used only here, never for the live Guard | System file picker (no storage permission); live monitoring on the phone is the DNS Guard, [DNS_GUARD.md](DNS_GUARD.md) |
 | **Any PC** (x86 or Arm): same script | Check or replay a capture, benchmark | `--pcap` / `--replay` |
 
 All three use the same engine and the same files: `shared/network/net_rules.yaml`, the flow model
@@ -93,6 +107,8 @@ After removing exact duplicates there are 2,480,796 rows. Heartbleed (11 rows) i
 | A: random 70/15/15 | high | 0.106% | 98.98% | bot 62.5%; ECE 0.0074 |
 | B: train Mon–Thu, test unseen Friday | flag | 0.91% | 50.6% | DDoS 86.9%, port scan 0.6%, bot 0% |
 
+So 99.92% does not carry over to new attacks: it is **50.6% on unseen attack days** and **0.6% on unseen port scans** (split B).
+
 Split A is the usual random split. Split B is the honest one: Friday's attacks come from tools and days the model never
 saw, and it misses almost all of Friday's port scans and botnet traffic. **This is why the model is not used on its
 own.** The behaviour rules catch port scans, sweeps, floods and beaconing directly, and the policy lets the model add
@@ -140,13 +156,10 @@ network actions. Llama writes a headline that must start with "This is very like
 When an answer is rejected, the fixed template is shown instead.
 
 Measured on the PC CPU (Llama 3.2 1B 8da4w `.pte`, ExecuTorch 1.4, WSL x86_64), on 8 alerts from the synthetic
-captures: **6/8 validated**, about 16–19 s each (`ml/eval/results/net_llama_pc.json`). One answer was rejected for a
-number not in the facts, and one for the topic "scan" on a host sweep. In hand review, one validated headline got the
-roles wrong: on the distributed SYN flood it called the victim the attacker. The validator cannot catch that, and it
-is listed as a known limit.
+captures, about 16–19 s each (`ml/eval/results/net_llama_pc.json`). One answer was rejected for a number not in the
+facts, and one for the topic "scan" on a host sweep. On the PC, Llama's network explanations **passed the validator 6 of 8 times**, on synthetic attack examples. Hand review found two of the six accepted answers wrong: one **called the victim the attacker** (distributed SYN flood), and one said "open ports" where most were refused. The validator cannot catch such mistakes.
 
-On the phone the Network tab shows the template explanation (same facts, same action texts). Llama runs for
-message checks on the phone, and for network alerts on the Pi (`--llama`).
+Where Llama explains network alerts: on the phone, for a Network Guard warning when you tap "Explain in plain words" (not for data-use warnings or the demo); on a PC or Pi with `--llama`. The phone's capture-file check shows the fixed template only.
 
 ## Parity: phone = Pi
 
@@ -213,8 +226,8 @@ ExecuTorch.** This is not implemented, and no Hailo numbers are claimed.
   scan (under 20 ports per minute) or a slow brute force stays under the thresholds.
 - **Visibility**: the Pi sees only what reaches its interface (see placement above).
 - **Not implemented**: per-device behaviour baselines for IoT (learning what is normal for each device), IPv6
-  neighbour-discovery spoofing, DHCP spoofing, VPN / tunnel detection, and Llama explanations of network alerts on
-  the phone.
+  neighbour-discovery spoofing, DHCP spoofing, VPN / tunnel detection, and Llama explanations on the phone for
+  capture-file results (Network Guard warnings do have them).
 - **Synthetic tests**: the test captures are generated. Real-network false-positive rates for the rules have not been
   measured yet. Run the Sentinel for a few days on a real home network and look at `alerts.jsonl` before trusting
   the thresholds.

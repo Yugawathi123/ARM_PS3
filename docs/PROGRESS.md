@@ -47,8 +47,8 @@ Verified, no behaviour change:
 - Harness: all 70 results identical to the Phase 0 baseline. Python = app, 0 mismatches.
 - `tests/run_golden.py` 13/13, `tests/test_explain.py` 5/5.
 
-Build location (decided 2026-12-03, option 1): the repo moved to **`C:\Users\yuga\YUGA`**
-(`/mnt/c/Users/yuga/YUGA` in WSL). Windows Gradle cannot lock files on the WSL filesystem, so building
+Build location (decided 2026-12-03, option 1): the repo moved to **`C:\Users\yuga\Expose`**
+(`/mnt/c/Users/yuga/Expose` in WSL). Windows Gradle cannot lock files on the WSL filesystem, so building
 `android/` from `\\wsl.localhost\...` failed in three different ways.
 - `.venv` is a symlink to `~/.venvs/yuga` (it stays on the fast Linux disk); its scripts were re-pointed.
 - `.gitattributes` pins LF for sources and CRLF for `.bat`. `core.fileMode=false`, because NTFS shows every
@@ -68,9 +68,9 @@ scripts/fetch_raw_data.sh            # public datasets -> ml/data/raw (hash-chec
 scripts/build_all.sh                 # prepare, train, export, goldens, copy into android/, tests
 SKIP_TRAIN=1 scripts/build_all.sh    # export + copy + tests only
 .venv/bin/python ml/eval/repro/repro_harness.py   # Python vs the last android/ debug build
-# Android (Windows): open C:\Users\yuga\YUGA\android in Android Studio, or from WSL:
+# Android (Windows): open C:\Users\yuga\Expose\android in Android Studio, or from WSL:
 #   JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
-#   cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
+#   cmd.exe /c 'cd /d C:\Users\yuga\Expose\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
 ```
 
 ## Phase 2: Data pipeline (done, 2026-12-03, CHECKPOINT 2)
@@ -203,7 +203,7 @@ training twice gives the same model. Full numbers: `docs/EVALUATION_NOTES.md` §
   sha256). Llama 3.2 1B runs after the verdict for HIGH_RISK/SUSPICIOUS only; the template is shown at once.
 - **Permissions**: merged manifest has no INTERNET / SMS / notification / network-state permission (removed with
   `tools:node="remove"`), `allowBackup=false`, backup + device-transfer rules exclude everything.
-- **Bug 2**: application id `in.yuga.threatassistant`, name "YUGA Scam Check", release signing from a gitignored
+- **Bug 2**: application id `in.yuga.threatassistant`, name "Expose Scam Check", release signing from a gitignored
   keystore (`scripts/make_release_key.sh`, you run it). Whether ColorOS stops warning can only be checked on the phone.
 - v1 app + v1 Kotlin detectors moved to `archive/android/v1_app/` (not deleted). App assets folder now holds only the
   v2 files (copy script removes stale v1 copies; sources stay in `artifacts/`).
@@ -348,7 +348,7 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   owner).
 - **Phone test (2026-12-24, OPPO CPH2553, Android 15, MT6833).** Installed the debug build over the old one.
   OnDeviceTest 7/7 and GuardVpnTest pass on Wi-Fi. Measured: added DNS latency +53 ms median (target < 10 ms missed;
-  cause: plain DNS replaces Android's validated DNS-over-TLS while the Guard is on; YUGA's own work ≈ 3 ms), 130 MB PSS,
+  cause: plain DNS replaces Android's validated DNS-over-TLS while the Guard is on; Expose's own work ≈ 3 ms), 130 MB PSS,
   idle CPU 0%. Bug found and fixed: the Guard did not come back on when Android restored the app from Recents (after an
   update or a kill); it now restarts whenever the app opens while "Guard on" is saved, and a revoked VPN clears that
   setting. Still TODO: battery and alerts per day (need a day off USB power).

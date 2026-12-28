@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copies the Llama 3.2 1B program (.pte, 0.8 GB) and its tokenizer to the phone, into YUGA's own app folder.
-# They are not in the APK (too large). Install and open YUGA once first, then (phone on USB debugging):
+# Copies the Llama 3.2 1B program (.pte, 0.8 GB) and its tokenizer to the phone, into Expose's own app folder.
+# They are not in the APK (too large). Install and open Expose once first, then (phone on USB debugging):
 #     bash scripts/push_llama.sh [path/to/llama.pte]
 # Uses `adb` from PATH, or set ADB=/mnt/c/Users/<you>/AppData/Local/Android/Sdk/platform-tools/adb.exe from WSL.
 # The app also looks in /data/local/tmp/llama/ (the ExecuTorch demo location) if your phone refuses the first folder.
@@ -17,4 +17,4 @@ win() { if [[ $ADB == *.exe ]]; then wslpath -w "$1"; else echo "$1"; fi; }   # 
 "$ADB" push "$(win "$PTE")" "$DEST/$(basename "$PTE")"
 "$ADB" push "$(win "$TOK")" "$DEST/tokenizer.model"
 "$ADB" shell ls -l "$DEST"
-echo "Done. Open YUGA > Settings > On-device AI model to see it."
+echo "Done. Open Expose > Settings > On-device AI model to see it."

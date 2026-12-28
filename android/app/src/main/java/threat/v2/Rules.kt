@@ -364,7 +364,7 @@ class PolicyV2(val version: String, private val groupOf: Map<String, String>) {
         if (units.size == 1 || flagOnly) return Decision("SUSPICIOUS", 5, "combined_signals",
             if (units.isNotEmpty()) "One warning sign." else "The wording or link resembles known scams (ML only).", counted, bands, ctx)
         if (failed.isNotEmpty()) return Decision("INCONCLUSIVE", 6, "detector_failure",
-            "A check could not finish (" + failed.toSortedSet().joinToString(", ") + "), so YUGA cannot say nothing was found.", mlBands = bands, benignContext = ctx)
+            "A check could not finish (" + failed.toSortedSet().joinToString(", ") + "), so Expose cannot say nothing was found.", mlBands = bands, benignContext = ctx)
         return Decision("SAFE_UNVERIFIED", 7, "nothing_found", "No threats found (not verified safe).", mlBands = bands, benignContext = ctx)
     }
 }

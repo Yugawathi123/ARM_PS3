@@ -126,7 +126,7 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
 
     /**
      * Unusual data use (after 7 days of learning): one medium signal, so SUSPICIOUS at most, by the same policy row as a
-     * single DNS signal. One alert per app per day. Apps only, not the system or YUGA itself.
+     * single DNS signal. One alert per app per day. Apps only, not the system or Expose itself.
      */
     private fun checkUsage() {
         val day = java.text.SimpleDateFormat("d MMM", java.util.Locale.US).format(java.util.Date())

@@ -17,7 +17,7 @@ import yuga.app.guard.DnsVpnService
  * The DNS Guard end to end on a phone or emulator: the VPN comes up, other apps' internet still works through it,
  * the debug test name raises a HIGH_RISK alert attributed to the app that looked it up, blocking a domain answers
  * NXDOMAIN, and the Guard stops cleanly. Lookups are made by the shell user (uid 2000), which goes through the tunnel
- * (YUGA itself is excluded from it).
+ * (Expose itself is excluded from it).
  * Needs the VPN consent once; without a person to tap it: adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow
  * Run: gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=yuga.app.GuardVpnTest
  */

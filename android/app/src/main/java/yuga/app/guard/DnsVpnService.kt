@@ -121,17 +121,17 @@ class DnsVpnService : VpnService() {
         val stop = PendingIntent.getService(this, 1, Intent(this, DnsVpnService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE)
         val n = rt.notifier.status(stop)
-        // specialUse (Android 14+): "systemExempted" would also require exact-alarm permissions, which YUGA does not need
+        // specialUse (Android 14+): "systemExempted" would also require exact-alarm permissions, which Expose does not need
         if (Build.VERSION.SDK_INT >= 34) startForeground(GuardNotifier.ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(GuardNotifier.ID_STATUS, n)
     }
 
     private fun startTunnel() {
         cm = getSystemService(ConnectivityManager::class.java)
-        val b = Builder().setSession("YUGA DNS Guard").setMtu(1500).setBlocking(false)
+        val b = Builder().setSession("Expose DNS Guard").setMtu(1500).setBlocking(false)
             .addAddress(V4_ADDR, 32).addDnsServer(V4_DNS).addRoute(V4_DNS, 32)
             .addAddress(V6_ADDR, 128).addDnsServer(V6_DNS).addRoute(V6_DNS, 128)
-            .addDisallowedApplication(packageName)                    // YUGA's own traffic never enters the tunnel
+            .addDisallowedApplication(packageName)                    // Expose's own traffic never enters the tunnel
         if (Build.VERSION.SDK_INT >= 22) b.setUnderlyingNetworks(null)  // follow the default network (metered etc.)
         val fd = b.establish() ?: error("VPN not allowed")
         tun = fd

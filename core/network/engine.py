@@ -1,4 +1,4 @@
-"""YUGA network engine: capture -> flows -> behaviour rules + flow classifier -> policy per device -> explanation.
+"""Expose network engine: capture -> flows -> behaviour rules + flow classifier -> policy per device -> explanation.
 
     from core.network.engine import NetEngine
     report = NetEngine().analyze_pcap("capture.pcap")          # or analyze_packets(iterable of Pkt)

@@ -1,4 +1,4 @@
-# YUGA — Phase 0 Audit (SMS + URL scope)
+# Expose — Phase 0 Audit (SMS + URL scope)
 
 Date: 2026-12-03 · Scope: message text and links only · Status: **CHECKPOINT 0, waiting for approval**
 
@@ -20,7 +20,7 @@ Re-run it with:
 | | Finding |
 |---|---|
 | **Bug 1: over-flagging** | **Reproduced: 10 of 30 everyday messages are flagged.** One of them ("Get 20% cashback… Reply STOP to opt out") is HIGH_RISK. The phone is **not** at fault: the app's code gives exactly the same probabilities and verdicts as Python on all 70 inputs. The cause is upstream, in three layers that add up: (1) the SMS model learned *spam* style from the 2011 UCI corpus, so common words like "your", "to" and "for" push the score up; (2) the threshold was chosen by F1 on that same corpus and is low (0.28); (3) the policy turns **one** ML signal on its own into SUSPICIOUS, and into HIGH_RISK at ≥ 0.80. The URL model has a matching problem: in its training data, legitimate URLs never have a path. |
-| **Bug 2: "Risky app found" popup** | **Not caused by YUGA's code.** The Android project has no app-scan component, no worker, no notification code and no permissions in its manifest. The popup almost certainly comes from the phone itself, either Google Play Protect or the phone maker's security app. These scan any newly sideloaded APK. Ours is debug-signed, named "My Application" / `com.example.myapplication`, installed by adb (no installer) and carries native libraries. **I need you to confirm this from the phone** (see §3.2). |
+| **Bug 2: "Risky app found" popup** | **Not caused by Expose's code.** The Android project has no app-scan component, no worker, no notification code and no permissions in its manifest. The popup almost certainly comes from the phone itself, either Google Play Protect or the phone maker's security app. These scan any newly sideloaded APK. Ours is debug-signed, named "My Application" / `com.example.myapplication`, installed by adb (no installer) and carries native libraries. **I need you to confirm this from the phone** (see §3.2). |
 | Train/serve skew | **None found.** Python and the APK's compiled engine agree on all 70 inputs: same verdict, score and signals, and SMS probabilities within 1e-6. The assets in the app are byte-identical to `android-assets/` in the repo. |
 | Biggest gaps vs. Architecture v2 | No ExecuTorch `.pte` for the detectors (they are sklearn models exported as a custom binary or JSON). Rules carry no severity. The policy does not follow the §4.3 precedence. The whitelist **bypasses** URL rules. A detector failure is silently ignored instead of giving INCONCLUSIVE. Llama writes free text, not the JSON with signal_ids that §4.4 asks for. There are only 13 golden cases, none of them an ordinary bank, OTP or delivery SMS. |
 
@@ -123,7 +123,7 @@ scam is only SUSPICIOUS, because no rule covers Hinglish.
 
 ### 3.2 Bug 2: "Risky app found" popup after install
 
-**Finding: YUGA contains no app-risk code, so there is nothing in it to remove.**
+**Finding: Expose contains no app-risk code, so there is nothing in it to remove.**
 
 Evidence:
 - `grep` over all of `app/src` (Kotlin + XML) for `getInstalled`, `PackageManager`, `installer`,
@@ -132,7 +132,7 @@ Evidence:
 - The source manifest has no `<uses-permission>`. The merged manifest adds only androidx's internal
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` and the ProfileInstaller receiver (guarded by `DUMP`).
 - There is no service, worker or receiver of our own, and the project has only one module (`:app`).
-- The Python repo has no app-scan code either. The brief's guess ("an app-scan component flags YUGA itself")
+- The Python repo has no app-scan code either. The brief's guess ("an app-scan component flags Expose itself")
   does not match this code.
 
 **Most likely cause** (inferred, needs your confirmation): the phone's own scanner checks every newly installed
@@ -146,7 +146,7 @@ sideload:
 - not seen by Google before
 - bundles native `.so` libraries
 
-**Update 2026-12-03:** the phone is an OPPO A79 5G (CPH2553, ColorOS). The user describes the popup as a phone security message, not a YUGA screen, and has no screenshot. This fits the phone's own scanner, which checks apps installed from outside an app store. Treated as resolved-by-explanation; the Phase 6 fix below still applies.
+**Update 2026-12-03:** the phone is an OPPO A79 5G (CPH2553, ColorOS). The user describes the popup as a phone security message, not a Expose screen, and has no screenshot. This fits the phone's own scanner, which checks apps installed from outside an app store. Treated as resolved-by-explanation; the Phase 6 fix below still applies.
 
 **What I need from you:**
 1. A screenshot of the popup, or its exact text, and your phone model and Android version.
@@ -154,13 +154,13 @@ sideload:
 3. Play Store → profile → Play Protect: does the warning appear there?
 
 **Proposed fix (Phase 6):**
-- a real `applicationId`, for example `in.yuga.threatassistant`, and the label "YUGA"
+- a real `applicationId`, for example `in.yuga.threatassistant`, and the label "Expose"
 - a release build signed with your own key
 - keep zero dangerous permissions, as now
 - a short note in the README and report explaining Play Protect's "unknown app" warning for sideloaded
   builds, and that the Play Protect **"Send app for scanning"** option clears it
 
-If the popup comes from another app on the phone, the screenshot will tell us. Nothing in YUGA can or should
+If the popup comes from another app on the phone, the screenshot will tell us. Nothing in Expose can or should
 switch off the phone's scanner.
 
 ### 3.3 Other problems found (not the two bugs, but they block "done")

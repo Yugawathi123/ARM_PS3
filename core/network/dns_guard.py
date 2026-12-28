@@ -1,6 +1,6 @@
 """DNS Guard: the reference detector for the phone's own DNS lookups (the app's threat/dns/DnsGuard.kt must match it).
 
-One event = one DNS lookup seen by YUGA's DNS-only VPN:
+One event = one DNS lookup seen by Expose's DNS-only VPN:
     {"t_ms": int, "uid": int | None, "app": str, "qname": str, "qtype": "A", "rcode": "NOERROR",
      "answers": ["1.2.3.4", ...], "resolver": "192.168.1.1", "network": "<opaque id>", "network_open": bool | None}
 Only domain names (and, for the hijack check, the answer addresses) are used; no traffic content is ever seen.
@@ -181,7 +181,7 @@ class DnsGuard:
             hit = run("feed", known_bad)
             if hit:
                 signals.append({"id": "dns.known_bad", "detector": "feed", "severity": "critical",
-                                "fact": (f"{app} looked up {q}, a test name on YUGA's debug blocklist" if hit == "test"
+                                "fact": (f"{app} looked up {q}, a test name on Expose's debug blocklist" if hit == "test"
                                          else f"{app} looked up {q}, which is on a list of known phishing sites")})
 
             def dga():

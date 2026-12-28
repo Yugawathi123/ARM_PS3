@@ -1,4 +1,4 @@
-# YUGA: Evaluation notes (data card and Phases 3–5 write-ups; the generated report is docs/EVALUATION.md)
+# Expose: Evaluation notes (data card and Phases 3–5 write-ups; the generated report is docs/EVALUATION.md)
 
 All numbers on this page are produced by scripts:
 - Messages: `ml/data/build_messages.py` → `ml/data/processed/messages_report.json`

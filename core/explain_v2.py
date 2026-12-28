@@ -101,7 +101,7 @@ EXAMPLE_DNS_USER = """VERDICT: HIGH_RISK (an app on this phone very likely conta
 SIGNALS:
 - example.feed: Example Browser looked up login-example.test, which is on a blocked list
 ACTIONS:
-- block_domain: block this domain in YUGA
+- block_domain: block this domain in Expose
 - dont_enter_details: do not enter passwords or card details
 - app_settings: uninstall or restrict the app"""
 EXAMPLE_DNS_ASSISTANT = ('{"headline": "This is very likely dangerous: Example Browser looked up a blocked site.", '

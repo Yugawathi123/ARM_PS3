@@ -98,7 +98,7 @@ def decide(bundle):
 
     if failed:
         return _result(6, "detector_failure", "INCONCLUSIVE",
-                       "A check could not finish (" + ", ".join(sorted(set(failed))) + "), so YUGA cannot say "
+                       "A check could not finish (" + ", ".join(sorted(set(failed))) + "), so Expose cannot say "
                        "nothing was found.", ml_bands=bands, policy_version=version, benign_context=ctx)
     return _result(7, "nothing_found", "SAFE_UNVERIFIED", "No threats found (not verified safe).",
                    ml_bands=bands, policy_version=version, benign_context=ctx)

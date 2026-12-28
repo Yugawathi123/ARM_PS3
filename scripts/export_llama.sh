@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds the Llama 3.2 1B Instruct ExecuTorch program used by YUGA (Phase 5) in ~/et-env.
+# Rebuilds the Llama 3.2 1B Instruct ExecuTorch program used by Expose (Phase 5) in ~/et-env.
 #
 # Recorded build (the one evaluated in docs/EVALUATION_NOTES.md 6):
 #   file    ~/executorch/llama3_2_1b_8da4w_emb.pte  (0.8 GB)

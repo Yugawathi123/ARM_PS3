@@ -57,7 +57,7 @@ class Bloom:
     @classmethod
     def load(cls, path):
         data = open(path, "rb").read()
-        assert data[:4] == MAGIC, "not a YUGA bloom file"
+        assert data[:4] == MAGIC, "not a Expose bloom file"
         k, m, n = struct.unpack(">IQQ", data[4:24])
         return cls(m, k, data[24:], n)
 

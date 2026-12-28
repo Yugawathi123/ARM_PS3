@@ -1,4 +1,4 @@
-# DNS Guard (the phone's own DNS lookups, seen by YUGA's DNS-only VPN). One copy for the Python reference
+# DNS Guard (the phone's own DNS lookups, seen by Expose's DNS-only VPN). One copy for the Python reference
 # (core/network/dns_guard.py) and the app (exported into dns_guard.json by ml/network_model/export_dns_guard.py).
 version: 1.0.0
 

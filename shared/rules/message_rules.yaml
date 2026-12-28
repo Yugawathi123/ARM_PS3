@@ -1,4 +1,4 @@
-# YUGA message rules (arch 4.2). Loaded by core/rule_engine.py (Python) and the Android rule engine.
+# Expose message rules (arch 4.2). Loaded by core/rule_engine.py (Python) and the Android rule engine.
 #
 # Severity (rules never carry a probability; arch principle 3):
 #   critical  a strong combination that is a scam on its own: asks for an OTP/PIN/password, asks for a PIN to

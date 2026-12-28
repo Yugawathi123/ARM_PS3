@@ -1,6 +1,6 @@
-# YUGA — Build Brief for Claude Code (SMS + Links scope)
+# Expose — Build Brief for Claude Code (SMS + Links scope)
 
-You are working on **YUGA**, an on-device cybersecurity assistant for the **Arm on-device AI challenge**.
+You are working on **Expose**, an on-device cybersecurity assistant for the **Arm on-device AI challenge**.
 Work in phases, stop at every CHECKPOINT, and never claim a metric you did not measure.
 
 ---
@@ -20,7 +20,7 @@ are OUT of scope for now. Design the code so they can be added later, but do not
 
 ### Where things are
 - Main repo (WSL): `~/ARM-Cybersecurity-Assistant` (= `\\wsl.localhost\Ubuntu-22.04\home\yuga\ARM-Cybersecurity-Assistant`)
-- Architecture spec (Word): `/mnt/c/Users/yuga/Documents/YUGA Threat Assistant — Architecture v2.docx`
+- Architecture spec (Word): `/mnt/c/Users/yuga/Documents/Expose Threat Assistant — Architecture v2.docx`
   Read it first (e.g. `pandoc` or `python-docx`). Follow it, limited to the SMS + URL parts:
   sections 2 (principles), 4.1 (ingestion tier 0), 4.2 (rule engine, message classifier, URL detector),
   4.3 (policy engine), 4.4 (Llama jobs A + B, Action Catalog), 4.5 (validator), 4.6 (storage/UI), 5 (schema v2),
@@ -43,7 +43,7 @@ Likely causes to check (verify each with evidence; do not assume):
 - Rule engine keywords too broad (e.g. "account", "click", "bank", "OTP" alone trigger risk).
 - Policy defaults to a risky verdict when a detector fails, times out or returns empty, or treats missing signals as risk.
 - Model file loaded on the phone is not the one evaluated in Python (stale `.pte` in assets).
-- The App Risk popup: an app-scan component is probably flagging YUGA itself or apps installed via Android Studio/adb
+- The App Risk popup: an app-scan component is probably flagging Expose itself or apps installed via Android Studio/adb
   (installer = null → "sideloaded"). Since App Risk is out of scope, **remove/disable it completely**, including its
   permissions, background workers and notifications.
 

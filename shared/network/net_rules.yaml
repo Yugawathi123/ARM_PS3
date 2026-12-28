@@ -1,4 +1,4 @@
-# YUGA network behaviour rules (arch 4.2 "Network flow detector"). Loaded by core/network/rules.py (Pi Sentinel, PC)
+# Expose network behaviour rules (arch 4.2 "Network flow detector"). Loaded by core/network/rules.py (Pi Sentinel, PC)
 # and the Android network checker (threat/net/NetRules.kt, via artifacts/android/net_v1.json).
 #
 # Same severity contract as the message rules: critical -> HIGH_RISK on its own; two independent medium signals ->

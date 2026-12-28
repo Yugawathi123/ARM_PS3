@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# YUGA must never open a network connection of its own (YUGA_NETWORK_ON_PHONE_PROMPT.md). INTERNET is declared only
+# Expose must never open a network connection of its own (YUGA_NETWORK_ON_PHONE_PROMPT.md). INTERNET is declared only
 # so the DNS Guard can pass other apps' DNS lookups on. This fails if:
 #  - any app source outside guard/DnsVpnService.kt and guard/DnsOverTls.kt uses a socket, URL connection, HTTP client or WebView;
 #  - DnsVpnService.kt creates a socket that is not protect()-ed (i.e. not one of the forwarded lookups);
@@ -20,4 +20,4 @@ if [ "$(grep -c '= Socket()' "$t")" != 1 ] || ! grep -q 'check(protect(sock))' "
   echo "FAIL: DnsOverTls must open only one protected, certificate-checked socket"; exit 1; fi
 if grep -nE 'okhttp|retrofit|ktor|firebase|analytics|crashlytics|sentry|volley' android/app/build.gradle* android/gradle/libs.versions.toml; then
   echo "FAIL: networking/analytics dependency"; exit 1; fi
-echo "OK: no connections of YUGA's own (only protected DNS forwarding: UDP in DnsVpnService.kt, TLS in DnsOverTls.kt)"
+echo "OK: no connections of Expose's own (only protected DNS forwarding: UDP in DnsVpnService.kt, TLS in DnsOverTls.kt)"

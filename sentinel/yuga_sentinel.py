@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YUGA Pi 5 Sentinel: on-device network intrusion detection for a home / small-office network. No cloud.
+"""Expose Pi 5 Sentinel: on-device network intrusion detection for a home / small-office network. No cloud.
 
     # check a capture file (any Linux/Windows/macOS PC or the Pi)
     python3 sentinel/yuga_sentinel.py --pcap capture.pcap [--json report.json] [--llama]
@@ -188,7 +188,7 @@ def live(iface, s):
     except OSError as e:
         print(f"warning: promiscuous mode not set ({e}); only this device's traffic is visible", file=sys.stderr)
     sock.settimeout(1.0)
-    print(f"YUGA Sentinel listening on {iface} (Ctrl+C to stop)", flush=True)
+    print(f"Expose Sentinel listening on {iface} (Ctrl+C to stop)", flush=True)
     nxt = time.time() + s.interval
     while True:
         try:
@@ -222,7 +222,7 @@ def replay(path, s, speed=0.0):
 
 # ------------------------------------------------------------------------------------------------- dashboard
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YUGA Sentinel</title><style>
+<title>Expose Sentinel</title><style>
 :root{--bg:#0f1226;--card:#1a1f3d;--txt:#eef0ff;--mut:#a9b0d6;--hi:#ff6b6b;--su:#ffb547;--ok:#3ddc97;--in:#8aa4ff}
 body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--txt)}
 header{padding:16px 20px;border-bottom:1px solid #2a3060}h1{margin:0;font-size:20px}main{padding:16px 20px;max-width:960px}
@@ -232,7 +232,7 @@ header{padding:16px 20px;border-bottom:1px solid #2a3060}h1{margin:0;font-size:2
 .badge{font-weight:700;letter-spacing:.03em}.HIGH_RISK .badge{color:var(--hi)}.SUSPICIOUS .badge{color:var(--su)}.SAFE_UNVERIFIED .badge{color:var(--ok)}
 .mut{color:var(--mut);font-size:14px}ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}.act{margin-top:8px}
 .empty{color:var(--mut);padding:24px;text-align:center;background:var(--card);border-radius:12px}
-</style></head><body><header><h1>&#128737; YUGA Sentinel &middot; network monitor</h1>
+</style></head><body><header><h1>&#128737; Expose Sentinel &middot; network monitor</h1>
 <div class="mut">Runs on this device only. Nothing is sent to the internet.</div></header><main>
 <div class="stats" id="stats"></div><div id="alerts"></div></main><script>
 const W={HIGH_RISK:"&#9888; HIGH RISK",SUSPICIOUS:"&#9888; SUSPICIOUS",SAFE_UNVERIFIED:"&#10003; NOTE",INCONCLUSIVE:"? INCONCLUSIVE"};

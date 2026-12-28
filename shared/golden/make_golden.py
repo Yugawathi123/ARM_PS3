@@ -1,6 +1,6 @@
 """Source of shared/golden/golden_cases.jsonl (run this file to regenerate it).
 
-These are HAND-WRITTEN TEST SPECIFICATIONS, not data: realistic examples of what YUGA must get right, written by
+These are HAND-WRITTEN TEST SPECIFICATIONS, not data: realistic examples of what Expose must get right, written by
 the project (with Claude) from public scam advisories and the shape of everyday Indian SMS. They are never used
 for training or threshold choice, and never reported as accuracy on real messages.
 

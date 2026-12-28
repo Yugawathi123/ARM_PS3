@@ -31,9 +31,9 @@ measurements: battery, latency, memory, alerts per day) needs a real phone: see 
 ```
 
 - **Only DNS enters the tunnel.** The VPN routes only its own virtual DNS address, so all other traffic goes
-  straight to the network as before. YUGA never sees page content, and there is no TLS interception and no
+  straight to the network as before. Expose never sees page content, and there is no TLS interception and no
   certificate.
-- **The app opens no connection of its own.** YUGA is excluded from its own tunnel. The only sockets are the
+- **The app opens no connection of its own.** Expose is excluded from its own tunnel. The only sockets are the
   protected UDP sockets that carry other apps' lookups to the network's DNS server. `scripts/check_no_own_connections.sh`
   and `NoOwnConnectionsTest` fail the build if any other networking code appears.
 - **The Guard is off by default.** The Network tab switch starts it (Android asks for VPN consent the first time). If it
@@ -54,7 +54,7 @@ measurements: battery, latency, memory, alerts per day) needs a real phone: see 
 |---|---|---|
 | known_bad | name on the bundled phishing list (Phishing.Database, host keys only) | HIGH_RISK |
 | dga_high_new_or_beacon | DGA score ≥ high threshold AND (first time for this app OR beaconing) | HIGH_RISK |
-| one_medium | brand look-alike, beaconing, hijack, resolver change, open Wi-Fi, or DGA high; a DGA *flag* only together with one of these | SUSPICIOUS |
+| one_medium | brand look-alike, hijack, open Wi-Fi or DGA high; a DGA *flag* only with one of these or with beaconing. Beaconing and a resolver change never count alone | SUSPICIOUS |
 | detector_error | a detector failed and nothing else fired | INCONCLUSIVE (not shown) |
 | nothing_found | | SAFE_UNVERIFIED (never shown) |
 
@@ -70,7 +70,8 @@ network.
   `shared/llm/action_catalog.yaml`: block the domain, open the app's settings, don't enter details, leave the Wi-Fi,
   report to 1930.
 - "Explain in plain words" runs the same on-device Llama with the DNS prompt (`llm_config_dns.json`) and the same
-  validator. Llama sees only the verdict and the facts, and the template stays if validation fails.
+  validator. Llama sees only the verdict and the facts, and the template stays if validation fails. It is not offered for
+  data-use warnings or the demo. The Pi 5 Sentinel is paused and **not tested on a real Pi**.
 - "Block" makes the Guard answer NXDOMAIN for that domain and its subdomains.
 
 ### What is stored (SQLCipher `dnsguard.db`, Keystore-wrapped key, deleted after 30 days)
@@ -95,7 +96,7 @@ alerts.
 - Main page: status card, today's warnings (3, High risk first), the 3 busiest apps, and "How Guard works and its limits".
   Quiet hours, data use, blocked sites, clearing the log, the demo and the capture check are under Settings.
 - Tap an app under "App activity" to see the sites it looked up, each marked Normal, Suspicious or High risk.
-- An app Android does not let YUGA name is shown as "Unknown app 1", "Unknown app 2" (one stable number per uid; rows with
+- An app Android does not let Expose name is shown as "Unknown app 1", "Unknown app 2" (one stable number per uid; rows with
   the same name are merged; a lookup with no uid stays "Unknown app"). Launcher apps are visible through `<queries>`; no
   QUERY_ALL_PACKAGES).
 
@@ -115,7 +116,7 @@ alerts.
 | `DnsPacketTest` (JVM) | DNS/IP/UDP parsing, IPv4/IPv6 checksums, NXDOMAIN replies, compression loops | 5/5 |
 | `NoOwnConnectionsTest` (JVM) | no networking code outside the forwarder; every socket protected; only allowed permissions | 2/2 |
 | `GuardVpnTest` (emulator) | VPN up; internet works through it; test name → HIGH_RISK attributed to uid 2000; blocked name gets no address; only the shell and "This network" have alerts; clean stop, tunnel removed, internet still works | passed (API 37 emulator, 2026-12-24) |
-| `OnDeviceTest` (emulator) | `dga_v1.pte` = PyTorch (max logit diff 9.5e-6); Guard verdicts with the real model; simulation finds 6; plus the existing engine parity 4842/4842 | 7/7 (x86_64 emulator) |
+| `OnDeviceTest` (emulator) | `dga_v1.pte` = PyTorch (max logit diff 9.5e-6); Guard verdicts with the real model; simulation finds 6 (5 since the two-sign rule of 2026-12-25); plus the existing engine parity 4842/4842 | 7/7 (x86_64 emulator) |
 
 Found and fixed while testing on the emulator:
 - The default-network callback reported the VPN itself, so lookups were forwarded to the Guard's own address and
@@ -135,7 +136,7 @@ Found and fixed while testing on the emulator:
 7. Turn the Guard off: the key icon disappears and internet works.
 8. Airplane mode with the Guard off: checking a pasted SMS and a link still works exactly as before (all offline).
    With the Guard on and airplane mode on, lookups simply fail like without the Guard, and checks still work.
-9. Force-stop YUGA in Settings with the Guard on: Android removes the VPN and internet keeps working (no lock-out).
+9. Force-stop Expose in Settings with the Guard on: Android removes the VPN and internet keeps working (no lock-out).
 10. Run `adb shell am instrument -w -e class yuga.app.GuardVpnTest in.yuga.threatassistant.test/androidx.test.runner.AndroidJUnitRunner`
    (first `adb shell appops set in.yuga.threatassistant ACTIVATE_VPN allow`; on ColorOS/OPPO phones adb may not
    set app-ops, so instead turn the Guard on once in the app and accept the VPN request, then run the test).
@@ -144,7 +145,7 @@ Found and fixed while testing on the emulator:
 
 - Guard switch off and on: VPN removed and restored, internet works both ways.
 - Forced crash (`am crash`) with the Guard on: VPN removed, internet keeps working. The Guard does **not** restart by
-  itself; it comes back when YUGA is next opened.
+  itself; it comes back when Expose is next opened.
 - Test-domain alert explained by Llama, validator passed: 41 to 82 s per explanation.
   The first run failed: the model copied the prompt's example app and words. Fixed by writing the app's name into the
   start of the headline and rewording the example. The sentence stays close to the example's wording.
@@ -193,8 +194,8 @@ could not be measured in this session.
 The first version forwarded lookups as plain UDP, replacing Android's encrypted DNS (Private DNS "Automatic"): that
 was 53 ms slower on this Wi-Fi and left lookups unencrypted. The Guard now forwards over DNS-over-TLS (port 853) to the
 same server whenever Android was encrypting lookups on that network, checks the certificate, and falls back to plain
-UDP if that fails (retried after 60 s). Code: `guard/DnsOverTls.kt`, the second and last place YUGA opens a socket. On
-the phone, YUGA held established port-853 connections while lookups ran. One run with the screen locked showed much
+UDP if that fails (retried after 60 s). Code: `guard/DnsOverTls.kt`, the second and last place Expose opens a socket. On
+the phone, Expose held established port-853 connections while lookups ran. One run with the screen locked showed much
 slower lookups (median about 280 ms) that did not repeat with the screen awake; Wi-Fi power saving is the likely cause,
 not confirmed.
 

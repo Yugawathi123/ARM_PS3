@@ -1,4 +1,4 @@
-# Generic link shorteners: the destination is hidden, and YUGA never follows a redirect to find it.
+# Generic link shorteners: the destination is hidden, and Expose never follows a redirect to find it.
 # Brand-owned short domains whose destination is always the brand (youtu.be, amzn.to) are not listed.
 bit.ly
 bitly.com

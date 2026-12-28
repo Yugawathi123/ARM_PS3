@@ -167,7 +167,7 @@ class GuardScreensTest {
         rule.onNodeWithText("Analyse a capture file").performScrollTo().assertIsDisplayed()
     }
 
-    private val words = mapOf("block_domain" to "Block this domain in YUGA's Network Guard, so no app on this phone can reach it.",
+    private val words = mapOf("block_domain" to "Block this domain in Expose's Network Guard, so no app on this phone can reach it.",
         "app_settings" to "Open the app's settings: uninstall it if you do not know it, or remove its permissions and background data.")
 
     private fun details(status: String, test: Boolean, adb: Boolean) = show {

@@ -1,4 +1,4 @@
-# YUGA URL checks (arch 4.2). Each check is a fixed function of the normalised URL (core/url/normalize.py),
+# Expose URL checks (arch 4.2). Each check is a fixed function of the normalised URL (core/url/normalize.py),
 # the brand matcher (core/url/brands.py) or the offline feed (core/url/bloom.py). This file owns their ids,
 # severities and one-line facts, plus examples that tests/test_rules.py runs.
 # The lexical ML model is NOT here: it reports a calibrated score, not a severity (arch principle 3).
@@ -96,7 +96,7 @@ checks:
 
   - id: url.shortener
     severity: low
-    fact: "The link is shortened, so its real destination is hidden (YUGA does not open links to check)"
+    fact: "The link is shortened, so its real destination is hidden (Expose does not open links to check)"
     tests:
       positive: ["https://bit.ly/3kycupd", "tinyurl.com/abc123"]
       negative: ["https://youtu.be/dQw4w9WgXcQ"]
@@ -124,7 +124,7 @@ checks:
 
   - id: url.redirect_wrapper
     severity: low
-    fact: "The link wraps another link ({host}); YUGA checked the inner link"
+    fact: "The link wraps another link ({host}); Expose checked the inner link"
     tests:
       positive: ["https://www.google.com/url?q=https%3A%2F%2Fevil.top%2Flogin"]
       negative: ["https://www.google.com/search?q=weather"]

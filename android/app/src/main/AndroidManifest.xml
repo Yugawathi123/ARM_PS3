@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- YUGA never opens a connection of its own: no analytics, no list or model downloads, no online Llama.
+    <!-- Expose never opens a connection of its own: no analytics, no list or model downloads, no online Llama.
          INTERNET is here only so the DNS Guard (a DNS-only VpnService, off by default) can pass other apps' DNS
          lookups on to the network's own resolver (scripts/check_no_own_connections.sh enforces this in the build).
          Still none of: SMS, notification listener, accessibility, QUERY_ALL_PACKAGES, CA certificates. -->
@@ -47,14 +47,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Share a message or link to YUGA -->
+            <!-- Share a message or link to Expose -->
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
-            <!-- Select text in any app -> "Check with YUGA" -->
+            <!-- Select text in any app -> "Check with Expose" -->
             <intent-filter android:label="@string/process_text_label">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />

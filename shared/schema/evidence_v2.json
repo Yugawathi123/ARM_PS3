@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://yuga.local/schema/evidence/v2.json",
-  "title": "YUGA evidence v2 (arch 5); 2.1.0 adds phone network events",
+  "title": "Expose evidence v2 (arch 5); 2.1.0 adds phone network events",
   "description": "One analysis. No aggregate risk score: rules carry a severity, ML signals a calibrated score with its measured ECE. The raw input is never stored here; input_hmac_sha256 is keyed with a per-install key so short inputs such as OTP messages cannot be brute-forced from it.",
   "type": "object",
   "required": [

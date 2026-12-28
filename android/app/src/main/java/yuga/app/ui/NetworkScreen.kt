@@ -96,7 +96,7 @@ private fun NetHome(onPick: () -> Unit, onDemo: () -> Unit, onBack: () -> Unit) 
             ExposeCard {
                 SectionTitle("Where captures come from")
                 Text("A .pcap or .pcapng file from your router, Wireshark or tcpdump, or the alert clips saved by the " +
-                    "YUGA Sentinel on a Raspberry Pi (which watches the whole network live).", style = MaterialTheme.typography.bodyMedium)
+                    "Expose Sentinel on a Raspberry Pi (which watches the whole network live).", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 Pill("Checked on this phone. Nothing is uploaded or kept.", ExposeIcons.Lock)
                 Spacer(Modifier.height(8.dp))

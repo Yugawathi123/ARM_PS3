@@ -1,4 +1,4 @@
-# YUGA policy v2 (arch 4.3). The ONLY place a verdict is decided. Loaded by core/policy_v2.py (and the Android
+# Expose policy v2 (arch 4.3). The ONLY place a verdict is decided. Loaded by core/policy_v2.py (and the Android
 # policy in Phase 6). Same input + same bundle versions = same verdict.
 #
 # Inputs: the signals of every detector, plus the list of detectors that failed.

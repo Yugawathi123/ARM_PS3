@@ -1,4 +1,4 @@
-# YUGA automatic tests (brief Phase 4: the golden suite runs in CI).
+# Expose automatic tests (brief Phase 4: the golden suite runs in CI).
 # fast-tests: rules, URL normaliser, policy, network checker - no trained models needed, runs on every push / pull request.
 # golden:     the 301-case golden suite through the full engine. It needs the trained model files
 #             (ml/models/{message,url}_v2/{model.pt,spec.json,calibration.json}, artifacts/android/feed.bloom).

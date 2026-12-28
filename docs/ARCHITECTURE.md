@@ -1,6 +1,6 @@
-# YUGA: Architecture (SMS + URL subset)
+# Expose: Architecture (SMS + URL subset)
 
-Source: *YUGA Threat Assistant — Architecture v2* (Word, 2026-12-02). This file keeps only what the current
+Source: *Expose Threat Assistant — Architecture v2* (Word, 2026-12-02). This file keeps only what the current
 scope needs: message text and links on Android. App Risk is out of scope. **Network intrusion detection and the
 Pi node were added on 2026-12-22** (same principles, same policy table, same validator): see
 [NETWORK.md](NETWORK.md).
@@ -118,7 +118,7 @@ Llama now runs after the verdict with a 120 s budget); peak RAM 1.17 GB with Lla
 - `yuga.app` (namespace) / application id `in.yuga.threatassistant`. Compose + Material 3, one `MainViewModel`.
 - Ingestion tier 0 only: paste, `ACTION_SEND` text/plain, `ACTION_PROCESS_TEXT`. No SMS, notification-listener,
   or app-scan permission (merged manifest checked). INTERNET and one foreground VPN service exist only for the Network Guard,
-  which passes on other apps' DNS lookups; YUGA opens no connection of its own.
+  which passes on other apps' DNS lookups; Expose opens no connection of its own.
 - Startup loads nothing heavy; the engine assets load in the background, the two `.pte` models on first check
   (copied out of the APK once, named by hash), Llama on the first warning that needs an explanation.
 - Evidence → template explanation at once → (HIGH_RISK/SUSPICIOUS, Llama on) `LlmEngineV2.explain` → validator →

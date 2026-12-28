@@ -172,7 +172,7 @@ class DnsGuard(
                 if (testHit) "test" else (feed ?: throw IllegalStateException("no feed")).lookup(i)
             }
             if (hit != null) signals.add(DnsSignal("dns.known_bad", "feed", if (hit == "test")
-                "$app looked up $q, a test name on YUGA's debug blocklist" else
+                "$app looked up $q, a test name on Expose's debug blocklist" else
                 "$app looked up $q, which is on a list of known phishing sites", severity = "critical"))
 
             val p = run("dga_model") {

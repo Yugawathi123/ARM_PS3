@@ -1,4 +1,4 @@
-# YUGA Action Catalog (arch 4.4). Llama job B may only pick action ids from here, and only ids allowed for the
+# Expose Action Catalog (arch 4.4). Llama job B may only pick action ids from here, and only ids allowed for the
 # verdict. The app always shows the FIXED text below, never text written by Llama.
 # link: what the button opens. tel: and https: links are real deep links. A normal Android app cannot delete an SMS
 # or block a sender for the user (only the default SMS app can), so those actions are instructions (link: null).
@@ -112,7 +112,7 @@ network_actions:
     verdicts: [HIGH_RISK]
   - id: keep_monitoring
     prompt: "keep monitoring the network"
-    text: "Keep YUGA monitoring: if the same device keeps showing warning signs, disconnect it."
+    text: "Keep Expose monitoring: if the same device keeps showing warning signs, disconnect it."
     link: null
     verdicts: [SUSPICIOUS, INCONCLUSIVE, SAFE_UNVERIFIED]
   - id: retry_capture
@@ -137,8 +137,8 @@ network_defaults:
 # Actions the user can take on the phone itself. "block_domain" and "app_settings" are buttons in the app.
 dns_actions:
   - id: block_domain
-    prompt: "block this domain in YUGA"
-    text: "Block this domain in YUGA's Network Guard, so no app on this phone can reach it."
+    prompt: "block this domain in Expose"
+    text: "Block this domain in Expose's Network Guard, so no app on this phone can reach it."
     link: null
     verdicts: [HIGH_RISK, SUSPICIOUS]
   - id: app_settings

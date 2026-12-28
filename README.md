@@ -2,7 +2,7 @@
 
 <h1 align="center">Expose</h1>
 <p align="center"><b>On-device scam message, fake-link and network-attack checker for Arm devices</b><br>
-Rules + char-CNNs + flow model + Llama 3.2 1B on ExecuTorch · no cloud · project codename YUGA</p>
+Rules + char-CNNs + flow model + Llama 3.2 1B on ExecuTorch · no cloud</p>
 
 Expose is an Android app that tells you whether an SMS or a link looks like a scam, and shows **why**. All of it
 runs on the phone:
@@ -19,20 +19,24 @@ phone looks up:
 - a known phishing site;
 - a look-alike of a bank or brand;
 - a machine-generated malware name (DGA model on ExecuTorch);
-- the same server on a timer.
 
-It also warns when the network itself redirects sites. It sees only site names (DNS) and which app asked: no content,
+It also warns when the network itself redirects sites. A server contacted on a timer counts only together with
+another sign. It sees only site names (DNS) and which app asked: no content,
 no certificates, no uploads.
 
 **Network intrusion detection** ([docs/NETWORK.md](docs/NETWORK.md)). The same engine design watches network
 traffic:
-- **YUGA Sentinel** on a Raspberry Pi 5 monitors a home or small-office network live and shows a LAN dashboard;
-- the app's **Network** tab checks a capture file (.pcap / .pcapng).
+- the phone's live Network Guard (above) is the main part;
+- **Settings → Advanced tools** in the app checks a capture file (.pcap / .pcapng);
+- **Expose Sentinel** for a Raspberry Pi 5 is optional, paused and **not tested on a real Pi**.
 
 Behaviour rules catch port scans, sweeps, floods, password guessing, DNS tunnelling, malware beaconing, ARP spoofing
-and IoT Telnet attacks. A flow model trained on CIC-IDS2017 adds evidence, and Llama explains alerts on the Pi.
+and IoT Telnet attacks. A flow model trained on CIC-IDS2017 adds evidence; the attack examples used to test this are synthetic.
 
-Built for the Arm AI challenge (problem statement 3). Project codename: YUGA.
+Where Llama explains network alerts: on the phone, for a Network Guard warning when you tap "Explain in plain words" (not for data-use warnings or the demo); on a PC or Pi with `--llama`. The phone's capture-file check shows the fixed template only.
+On the PC, Llama's network explanations **passed the validator 6 of 8 times**, on synthetic attack examples. Hand review found two of the six accepted answers wrong: one **called the victim the attacker** (distributed SYN flood), and one said "open ports" where most were refused.
+
+Built for the Arm AI challenge (problem statement 3).
 
 ## Screenshots
 
@@ -66,7 +70,7 @@ History entry is blurred because it is a real bank SMS.</sub></p>
 | Held-out messages | scam recall **97.5%**, benign false-alarm rate **0.41%**, 0 benign marked High risk (v2.1; was 98.75% / 0.54% before the everyday-message fix) |
 | Golden suite (325 hand-written cases) | **325/325** pass; **0** benign cases marked High risk; everyday OTP, missed-call, bank and delivery messages stay Safe-looking |
 | Disguised scams (look-alike letters, leetspeak) | 74/74 caught |
-| Network: flow model (CIC-IDS2017) | random split: 99.9% attack recall at 1% false positives; **unseen Friday: 50.6%** (misses new port scans and bots, which the rules catch) |
+| Network: flow model (CIC-IDS2017) | random split: 99.9% attack recall at 1% false positives; **unseen Friday: 50.6%**, **unseen port scans: 0.6%** (the rules catch the port scans in the synthetic tests) |
 | Network: test captures | 12/12 expected verdicts (11 attack types + normal traffic); phone (Kotlin) = Pi (Python) on every flow, signal and verdict |
 | Phone and PC agree | **4818/4818** verdicts (OPPO CPH2553, MediaTek MT6833, 2x Cortex-A76 + 6x Cortex-A55) |
 | Phone speed | verdict median **16 ms** after warm-up (0.9 s on the first check); Llama load 4.6 s; first token ~31 s |
@@ -121,7 +125,7 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 ## Privacy
 
 - No SMS, notification-listener, accessibility, contacts, location or app-scanning permission.
-- INTERNET is used only by the Network Guard to pass other apps' DNS lookups on; YUGA itself never connects anywhere
+- INTERNET is used only by the Network Guard to pass other apps' DNS lookups on; Expose itself never connects anywhere
   (no analytics, no downloads; `scripts/check_no_own_connections.sh` enforces this in the build).
 - The Guard is off by default, sees only site names, and keeps an encrypted log of names for 30 days.
 - Checks run only on text you paste, share or select, or a capture file you pick (read once, not kept).

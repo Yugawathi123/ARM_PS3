@@ -1,16 +1,16 @@
-# YUGA: Handoff (read this first in a new session)
+# Expose: Handoff (read this first in a new session)
 
 Last updated: 2026-12-05, after **Phase 7 (complete)**.
 
 ## Where things are
 | What | Where |
 |---|---|
-| Repo (the only working copy) | `C:\Users\yuga\YUGA` = `/mnt/c/Users/yuga/YUGA` in WSL. Branch **`restructure-v2`** (pushed to GitHub, not merged) |
+| Repo (the only working copy) | `C:\Users\yuga\Expose` = `/mnt/c/Users/yuga/Expose` in WSL. Branch **`restructure-v2`** (pushed to GitHub, not merged) |
 | Python env (training, tests) | `.venv` in the repo → symlink to `~/.venvs/yuga` in WSL (torch CUDA, sklearn) |
 | ExecuTorch export env (Phase 3/5) | `~/et-env` in WSL (ExecuTorch 1.4.0, torch 2.13 CPU) |
 | ExecuTorch checkout + Llama `.pte` | `~/executorch/llama3_2_1b_8da4w.pte` (1.7 GB), `..._emb.pte` (0.8 GB) |
 | Meta Llama weights (HF cache) | `~/.cache/huggingface` (needs your HF licence to re-download; keep) |
-| Android project | `C:\Users\yuga\YUGA\android`. Open this folder in Android Studio |
+| Android project | `C:\Users\yuga\Expose\android`. Open this folder in Android Studio |
 | Brief / architecture | `docs/BUILD_BRIEF.md`, `docs/ARCHITECTURE.md`; original Word doc in `Documents\` |
 | Audit, data card, log | `docs/AUDIT.md`, `docs/EVALUATION.md` (generated), `docs/EVALUATION_NOTES.md`, `docs/PROGRESS.md` |
 | Phone | OPPO A79 5G (CPH2553), **8 GB RAM**, ColorOS, MediaTek |
@@ -22,7 +22,7 @@ Stale copies, safe for you to delete once you're happy:
 ## Phase status
 | Phase | Status | Key result |
 |---|---|---|
-| 0 Audit | ✅ | **Bug 1** (over-flagging): Python and the app are identical, so there is no train/serve skew. Causes: a spam-trained model, a low threshold (0.28), a policy where one ML signal decides, rules that are too broad ("today", "PIN code"), and a URL model trained only on homepages. **Bug 2** ("risky app" popup): YUGA has no app-scan code; it is the OPPO/ColorOS (or Play Protect) install scanner, fixed in Phase 6 with a real app ID, name and signing |
+| 0 Audit | ✅ | **Bug 1** (over-flagging): Python and the app are identical, so there is no train/serve skew. Causes: a spam-trained model, a low threshold (0.28), a policy where one ML signal decides, rules that are too broad ("today", "PIN code"), and a URL model trained only on homepages. **Bug 2** ("risky app" popup): Expose has no app-scan code; it is the OPPO/ColorOS (or Play Protect) install scanner, fixed in Phase 6 with a real app ID, name and signing |
 | 1 Restructure | ✅ | `core/` (Python engine), `ml/`, `shared/`, `android/`, `scripts/`, `archive/`. No behaviour change (verified byte-identical) |
 | — Move to C: | ✅ | Windows Gradle can't build from the WSL disk. Android builds and its parity test pass from `C:` |
 | 2 Data | ✅ **CHECKPOINT 2** | Messages: scam vs not_scam, 13,657 rows, test = 80 scam / 736 real benign. URLs: time-based test (phishing reported 2026-10-01 → 12-03), 27k real deep benign URLs from sitemaps |
@@ -60,7 +60,7 @@ User decisions (2026-12-04): commit the model files, repo `Yugawathi123/ARM_PS3`
 
 ## Resume in a new terminal
 ```bash
-cd /mnt/c/Users/yuga/YUGA
+cd /mnt/c/Users/yuga/Expose
 git status && git log --oneline | head -5        # expect a clean tree on restructure-v2
 claude
 ```
@@ -76,9 +76,9 @@ scripts/build_detectors.sh                       # Phase 3: rules tests, feed, t
 .venv/bin/python tests/test_rules.py              # 193 rule checks
 SKIP_TRAIN=1 scripts/build_all.sh                # rebuild datasets, export current models, copy into android/, test
 scripts/fetch_raw_data.sh                        # re-download raw data (hash-checked); REFRESH_FEEDS=1 for new feed snapshots
-# Android build + unit tests from WSL (or just use Android Studio on C:\Users\yuga\YUGA\android):
+# Android build + unit tests from WSL (or just use Android Studio on C:\Users\yuga\Expose\android):
 JAVA_HOME='C:\Program Files\Android\Android Studio\jbr' WSLENV=JAVA_HOME \
-  cmd.exe /c 'cd /d C:\Users\yuga\YUGA\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
+  cmd.exe /c 'cd /d C:\Users\yuga\Expose\android && gradlew.bat :app:testDebugUnitTest :app:assembleDebug'
 ```
 
 ## Phase 6: on your phone (OPPO A79, USB debugging on)
@@ -87,12 +87,12 @@ From WSL, with `ADB=/mnt/c/Users/yuga/AppData/Local/Android/Sdk/platform-tools/a
 .venv/bin/python ml/eval/export_engine_v2_assets.py && bash scripts/copy_assets_to_android.sh   # if rules/models changed
 cd android && cmd.exe /c "set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr&& gradlew.bat :app:testDebugUnitTest :app:assembleDebug"
 $ADB uninstall com.example.myapplication            # the old app (different id, so both could coexist)
-$ADB install -r app/build/outputs/apk/debug/app-debug.apk   # then open YUGA once
+$ADB install -r app/build/outputs/apk/debug/app-debug.apk   # then open Expose once
 cd .. && ADB=$ADB bash scripts/push_llama.sh           # 0.8 GB Llama + tokenizer into the app's folder
 cd android && cmd.exe /c "set JAVA_HOME=C:\Program Files\Android\Android Studio\jbr&& gradlew.bat :app:connectedDebugAndroidTest"
 $ADB logcat -d -s YUGA_TEST                          # .pte diffs, engine verdicts, Llama times
 ```
-Or in Android Studio: open `C:\Users\yuga\YUGA\android`, Run 'app', then right-click `OnDeviceTest` → Run.
+Or in Android Studio: open `C:\Users\yuga\Expose\android`, Run 'app', then right-click `OnDeviceTest` → Run.
 Signed release build (for the ColorOS check): `bash scripts/make_release_key.sh` once (you choose the password; back
 up `android/yuga-release.jks`), then `gradlew.bat :app:assembleRelease`.
 
