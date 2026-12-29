@@ -1,5 +1,6 @@
 package yuga.app.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -34,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -159,7 +159,12 @@ private fun ScamTypeCard(t: ScamType) {
 @Composable
 fun Quiz(items: List<QuizItem>, best: Int, onScore: (Int) -> Unit) {
     if (items.isEmpty()) return
-    val order = remember(items) { items.shuffled() }
+    // Hindi and Tamil ask only the questions that are translated, plus the bare links (no words to translate).
+    val ctx = LocalContext.current
+    val english = Tr.english(ctx)
+    val order = remember(items, english) {
+        items.filter { english || it.text.startsWith("http") && ' ' !in it.text || Tr.of(ctx, it.text) != it.text }.shuffled()
+    }
     var i by rememberSaveable { mutableIntStateOf(0) }
     var score by rememberSaveable { mutableIntStateOf(0) }
     var streak by rememberSaveable { mutableIntStateOf(0) }
@@ -174,9 +179,9 @@ fun Quiz(items: List<QuizItem>, best: Int, onScore: (Int) -> Unit) {
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pill("Score $score", ExposeIcons.Check)
-        Pill("Streak $streak", ExposeIcons.Flame, container = x.suspicious.container, content = x.suspicious.fg)
-        Pill("Best $best", ExposeIcons.Sparkle, container = MaterialTheme.colorScheme.primaryContainer,
+        Pill(trf("Score {0}", score), ExposeIcons.Check)
+        Pill(trf("Streak {0}", streak), ExposeIcons.Flame, container = x.suspicious.container, content = x.suspicious.fg)
+        Pill(trf("Best {0}", best), ExposeIcons.Sparkle, container = MaterialTheme.colorScheme.primaryContainer,
             content = MaterialTheme.colorScheme.onPrimaryContainer)
     }
     Spacer(Modifier.height(12.dp))

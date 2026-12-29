@@ -58,7 +58,7 @@ class UiAccessibilityTest {
     @get:Rule(order = 1) val rule = createComposeRule()
 
     private fun show(content: @Composable () -> Unit) = rule.setContent {
-        YugaTheme(false, ThemeMode.Dark, reduceMotion = true) { Surface(color = MaterialTheme.colorScheme.background) { content() } }
+        YugaTheme(false, ThemeMode.Dark, reduceMotion = true) { Surface(color = MaterialTheme.colorScheme.background) { InEnglish(content) } }
     }
 
     /** Clickable nodes smaller than 48 dp, or with nothing for TalkBack to read. */

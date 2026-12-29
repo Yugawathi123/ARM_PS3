@@ -9,7 +9,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import yuga.app.Lang
 import yuga.app.MainActivity
+import yuga.app.ui.Tr
 import yuga.app.R
 import java.util.Calendar
 
@@ -31,13 +33,16 @@ class GuardNotifier(private val ctx: Context) {
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val lastByApp = HashMap<String, Long>()
 
+    /** Notification text in the app's language. */
+    private fun t(s: String) = Tr.of(Lang.wrap(ctx), s)
+
     init {
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel(CH_STATUS, "Guard status", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while the DNS Guard is on"; setShowBadge(false)
+            nm.createNotificationChannel(NotificationChannel(CH_STATUS, t("Guard status"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = t("Shown while the DNS Guard is on"); setShowBadge(false)
             })
-            nm.createNotificationChannel(NotificationChannel(CH_ALERTS, "Guard alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "An app looked up a dangerous or suspicious site"
+            nm.createNotificationChannel(NotificationChannel(CH_ALERTS, t("Guard alerts"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = t("An app looked up a dangerous or suspicious site")
             })
         }
     }
@@ -49,10 +54,10 @@ class GuardNotifier(private val ctx: Context) {
     }
 
     fun status(stop: PendingIntent): Notification = NotificationCompat.Builder(ctx, CH_STATUS)
-        .setSmallIcon(R.drawable.ic_stat_guard).setContentTitle("DNS Guard is on")
-        .setContentText("Checking the sites your apps look up, on this phone. Nothing is uploaded.")
+        .setSmallIcon(R.drawable.ic_stat_guard).setContentTitle(t("DNS Guard is on"))
+        .setContentText(t("Checking the sites your apps look up, on this phone. Nothing is uploaded."))
         .setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW)
-        .setContentIntent(open(null)).addAction(0, "Turn off", stop).build()
+        .setContentIntent(open(null)).addAction(0, t("Turn off"), stop).build()
 
     fun quietNow(now: Long = System.currentTimeMillis()): Boolean {
         if (!prefs.getBoolean("guard_quiet_hours", true)) return false
@@ -70,11 +75,11 @@ class GuardNotifier(private val ctx: Context) {
         val last = lastByApp[app.pkg]
         if (last != null && now - last < PER_APP_GAP_MS) return
         lastByApp[app.pkg] = now
-        val title = (if (verdict == "HIGH_RISK") "High risk: " else "Suspicious: ") + app.label
+        val title = t(if (verdict == "HIGH_RISK") "High risk" else "Suspicious") + ": " + t(app.label)
         val n = NotificationCompat.Builder(ctx, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_guard).setContentTitle(title)
-            .setContentText(headline)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(headline + "\n" + detail))
+            .setContentText(t(headline))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(t(headline) + "\n" + t(detail)))
             .setCategory(NotificationCompat.CATEGORY_STATUS).setAutoCancel(true)
             .setSilent(quietNow(now)).setContentIntent(open(id)).build()
         runCatching { nm.notify(("alert" + app.pkg).hashCode(), n) }

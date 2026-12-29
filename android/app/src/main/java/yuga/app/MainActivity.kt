@@ -56,7 +56,8 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
+import yuga.app.ui.Text
+import yuga.app.ui.Tr
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +98,8 @@ class MainActivity : ComponentActivity() {
     private companion object { const val ADB_SHELL_UID = 2000 }        // android.os.Process.SHELL_UID
     private val vm: MainViewModel by viewModels()
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -119,7 +122,7 @@ class MainActivity : ComponentActivity() {
     private fun App(info: BuildConfigInfo) {
         val snack = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
-        LaunchedEffect(vm.message) { vm.message?.let { snack.showSnackbar(it); vm.message = null } }
+        LaunchedEffect(vm.message) { vm.message?.let { snack.showSnackbar(Tr.of(this@MainActivity, it)); vm.message = null } }
         val clipHasText = clipboardHasText()
         val entries = vm.history.map { it.toEntry() }
 
@@ -153,7 +156,7 @@ class MainActivity : ComponentActivity() {
                         Tab.History -> HistoryScreen(entries, vm.saveHistory, onDelete = { h ->
                             vm.hideHistory(h.id)
                             scope.launch {
-                                val r = snack.showSnackbar("Check deleted", "Undo", duration = SnackbarDuration.Short)
+                                val r = snack.showSnackbar(Tr.of(this@MainActivity, "Check deleted"), Tr.of(this@MainActivity, "Undo"), duration = SnackbarDuration.Short)
                                 if (r == SnackbarResult.ActionPerformed) vm.loadHistory() else vm.deleteHistory(h.id)
                             }
                         }, onClearAll = { vm.clearHistory() })

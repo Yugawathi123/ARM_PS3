@@ -49,6 +49,8 @@ data class UiResult(
     val phase: ExplainPhase,
     val provenance: String,
     val details: List<String>,
+    /** The fixed headline; shown in Hindi and Tamil when the headline above is Llama's English. */
+    val templateHeadline: String? = null,
 )
 
 data class HistoryEntry(val id: Long, val atMs: Long, val verdict: Verdict, val headline: String, val text: String,
@@ -132,7 +134,7 @@ fun ResultState.toUi(c: AppContainer): UiResult {
     runCatching { ev.bundleVersions.keys().forEach { k -> details += "$k: ${ev.bundleVersions.get(k)}" } }
 
     return UiResult(ev.eventId, v, shown.headline, shown.reasons.map { it.text }.ifEmpty { ev.signals.map { it.fact } },
-        if (ev.inputType == "message") t else null, marks, links, actions, phase, provenance, details)
+        if (ev.inputType == "message") t else null, marks, links, actions, phase, provenance, details, ev.template.headline)
 }
 
 /** The brand's first official domain, from the shipped brand list (e.g. "paypal.com"). */

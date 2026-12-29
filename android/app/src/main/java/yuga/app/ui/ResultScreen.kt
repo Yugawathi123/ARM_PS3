@@ -35,7 +35,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+// Text is the translating one of this package; RawText shows the person's own message and the link unchanged.
+import androidx.compose.material3.Text as RawText
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -105,7 +107,7 @@ fun ResultScreen(r: UiResult, onAction: (UiAction) -> Unit, onNew: () -> Unit) {
         }
         if (r.actions.isNotEmpty()) ActionsRow(r.actions, onAction)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DetailsCard(r.details)
+            if (englishUi()) DetailsCard(r.details)      // technical details are English
             Button(onClick = onNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text("Check another", fontWeight = FontWeight.Bold)
             }
@@ -119,7 +121,7 @@ fun ResultScreen(r: UiResult, onAction: (UiAction) -> Unit, onNew: () -> Unit) {
 private fun WhyCard(r: UiResult) {
     ExposeCard {
         SectionTitle("Why this verdict")
-        TypingHeadline(r.headline)
+        TypingHeadline(headlineText(r.headline, r.templateHeadline ?: r.verdict.sub))
         AnimatedVisibility(r.phase == ExplainPhase.Validated, enter = fadeIn(motion(400))) {
             Row(Modifier.padding(top = 8.dp)) { Pill("Explained on-device by Llama 3.2", ExposeIcons.Sparkle) }
         }
@@ -187,7 +189,7 @@ private fun MessageCard(text: String, marks: List<Mark>, v: Verdict) {
     ExposeCard {
         SectionTitle("The message")
         Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp)) {
-            Text(s, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
+            RawText(s, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         }
         AnimatedVisibility(selected != null, enter = fadeIn(motion(200)) + expandVertically(motion(200)),
             exit = fadeOut(motion(150)) + shrinkVertically(motion(150))) {
@@ -198,7 +200,7 @@ private fun MessageCard(text: String, marks: List<Mark>, v: Verdict) {
                     Icon(v.icon, null, tint = c.fg, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("\"${text.substring(m.start, m.end)}\"", fontWeight = FontWeight.Bold, color = c.fg,
+                        RawText("\"${text.substring(m.start, m.end)}\"", fontWeight = FontWeight.Bold, color = c.fg,
                             style = MaterialTheme.typography.labelLarge)
                         Text(m.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
@@ -207,8 +209,8 @@ private fun MessageCard(text: String, marks: List<Mark>, v: Verdict) {
             }
         }
         if (kept.isNotEmpty()) Text(
-            "Tap a marked part to see why. Shaded: a warning rule matched. " +
-                    (if (kept.any { !it.fromRule }) "Underlined: words the scam-wording model reacted to." else ""),
+            if (kept.any { !it.fromRule }) "Tap a marked part to see why. Shaded: a warning rule matched. Underlined: words the scam-wording model reacted to."
+            else "Tap a marked part to see why. Shaded: a warning rule matched.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
@@ -244,7 +246,7 @@ private fun UrlCard(u: UrlParts) {
             Pill(u.tag, if (u.tag.startsWith("Official")) ExposeIcons.Check else ExposeIcons.Warning,
                 container = cs.surfaceVariant, content = cs.onSurface)
         }
-        Text(s, style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), onTextLayout = { layout = it },
+        RawText(s, style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), onTextLayout = { layout = it },
             modifier = Modifier.drawBehind {
                 val l = layout ?: return@drawBehind
                 u.swapped.forEach { i ->
@@ -266,10 +268,11 @@ private fun UrlCard(u: UrlParts) {
         if (u.swapped.isNotEmpty() || u.looksLike != null) {
             Spacer(Modifier.height(10.dp))
             Surface(color = x.high.container, shape = RoundedCornerShape(12.dp)) {
-                Text(buildString {
+                val ctx = LocalContext.current
+                RawText(buildString {
                     if (u.swapped.isNotEmpty()) append("Circled: ${u.swapped.sorted().joinToString { "\"${u.domain[it]}\"" }} " +
                             "${if (u.swapped.size == 1) "is a swapped look-alike letter" else "are swapped look-alike letters"}. ")
-                    u.looksLike?.let { append("The real site is $it.") }
+                    u.looksLike?.let { append(Tr.f(ctx, "The real site is {0}.", it)) }
                 }, color = x.high.fg, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(10.dp))
             }
         }
@@ -319,7 +322,7 @@ private fun ActionsRow(actions: List<UiAction>, onAction: (UiAction) -> Unit) {
                     Text(a.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(a.text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     hint?.let {
-                        Text("$it →", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                        Text(tr(it) + " →", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(top = 8.dp))
                     }
                 }

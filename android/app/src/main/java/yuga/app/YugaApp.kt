@@ -102,6 +102,8 @@ class AppContainer(private val ctx: Context) {
 
     @Volatile private var llm: LlmEngineV2? = null
     fun llm(): LlmEngineV2? {
+        // Llama writes English only: in Hindi or Tamil the translated fixed wording is used instead.
+        if (!yuga.app.ui.Tr.english(Lang.wrap(ctx))) return null
         llm?.let { return it }
         val m = llamaModel ?: return null
         val t = llamaTokenizer ?: return null

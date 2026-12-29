@@ -33,7 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
+import androidx.compose.material3.Text as RawText
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -156,17 +156,17 @@ private fun HistoryCard(h: HistoryEntry, onDelete: (HistoryEntry) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(h.verdict.label, color = c.fg, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                Text(h.headline, style = MaterialTheme.typography.bodyLarge, maxLines = if (open) 10 else 2, overflow = TextOverflow.Ellipsis)
+                Text(headlineText(h.headline, h.verdict.sub), style = MaterialTheme.typography.bodyLarge, maxLines = if (open) 10 else 2, overflow = TextOverflow.Ellipsis)
             }
             Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(h.atMs)), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(h.text, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
+        RawText(h.text, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         AnimatedVisibility(open) {
             Column {
                 if (h.facts.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                h.facts.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium) }
+                h.facts.forEach { Text("•  " + tr(it), style = MaterialTheme.typography.bodyMedium) }
                 TextButton(onClick = { onDelete(h) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(ExposeIcons.Trash, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Delete this check")
                 }

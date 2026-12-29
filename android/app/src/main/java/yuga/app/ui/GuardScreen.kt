@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import threat.dns.DnsResult
 import yuga.app.guard.AppDay
@@ -90,8 +92,9 @@ fun GuardHome(
                         paused || today.isNotEmpty() -> ExposeIcons.Warning
                         else -> ExposeIcons.ShieldCheck
                     }, null, tint = Color.White, modifier = Modifier.size(40.dp))
-                    Spacer(Modifier.weight(1f))
-                    Text(if (s.running || wanted) "On" else "Off", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    // the word takes the room left over, so a long word wraps and never squeezes the switch
+                    Text(if (s.running || wanted) "On" else "Off", color = Color.White, style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(start = 8.dp))
                     Spacer(Modifier.width(8.dp))
                     Switch(checked = s.running || wanted, onCheckedChange = a.toggle,
                         modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Network Guard" })
@@ -199,12 +202,15 @@ private fun SubPage(title: String, onBack: () -> Unit, content: @Composable Colu
     }
 }
 
+/** Heading with "See all" beside it, or under it when large text or a long language leaves no room. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heading(title: String, onSeeAll: (() -> Unit)?, seeAllLabel: String) = Row(verticalAlignment = Alignment.CenterVertically) {
-    SectionTitle(title, Modifier.weight(1f))
-    if (onSeeAll != null) TextButton(onClick = onSeeAll,
-        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = seeAllLabel }) { Text("See all") }
-}
+private fun Heading(title: String, onSeeAll: (() -> Unit)?, seeAllLabel: String) =
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        SectionTitle(title, Modifier.align(Alignment.CenterVertically))
+        if (onSeeAll != null) TextButton(onClick = onSeeAll,
+            modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = seeAllLabel }) { Text("See all") }
+    }
 
 @Composable
 private fun WarningRow(al: GuardAlert, whenText: String, onClick: () -> Unit) {
@@ -217,7 +223,7 @@ private fun WarningRow(al: GuardAlert, whenText: String, onClick: () -> Unit) {
                 Text(al.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(GuardText.reason(al.signals.map { it.first }, al.domain.startsWith(GuardRuntime.USAGE_KEY)),
                     style = MaterialTheme.typography.bodyMedium)
-                Text("${v.label} - $whenText", style = MaterialTheme.typography.bodySmall, color = v.colors().fg)
+                Text(tr(v.label) + " - " + whenText, style = MaterialTheme.typography.bodySmall, color = v.colors().fg)
             }
             Icon(ExposeIcons.Arrow, null)
         }
@@ -257,8 +263,8 @@ private fun DomainLine(d: DomainRow) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(v?.icon ?: ExposeIcons.Check, null, tint = color, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(4.dp))
-            Text((v?.label ?: "Normal") + " - checked " + (if (d.lookups == 1) "once" else "${d.lookups} times") + ", last " +
-                clock(d.lastMs), style = MaterialTheme.typography.bodySmall, color = color)
+            Text(tr(v?.label ?: "Normal") + " - " + (if (d.lookups == 1) trf("checked once") else trf("checked {0} times", d.lookups)) +
+                ", " + trf("last {0}", clock(d.lastMs)), style = MaterialTheme.typography.bodySmall, color = color)
         }
     }
 }
@@ -295,10 +301,10 @@ fun GuardAlertScreen(
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ExposeCard {
-                Text(headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(headlineText(headline, v.sub), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
                 Text(qname, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                when {
+                if (englishUi()) when {
                     status == "validated" -> Pill(GuardText.author(status), ExposeIcons.Lock)
                     GuardText.llamaFailed(status) -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(ExposeIcons.Warning, null)
@@ -312,7 +318,7 @@ fun GuardAlertScreen(
             ExposeCard {
                 SectionTitle("Why this alert")
                 facts.forEach { Line(it.replaceFirstChar { ch -> ch.uppercase() } + ".") }
-                if (onExplain != null) {
+                if (onExplain != null && englishUi()) {
                     Spacer(Modifier.height(6.dp))
                     if (explaining) Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
@@ -327,7 +333,7 @@ fun GuardAlertScreen(
                 }
             }
             if (onBlock != null) Button(onClick = onBlock, enabled = !isBlocked, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(if (isBlocked) "$domain is blocked" else "Block $domain", fontWeight = FontWeight.Bold)
+                Text(if (isBlocked) trf("{0} is blocked", domain) else trf("Block {0}", domain), fontWeight = FontWeight.Bold)
             }
             if (onAppSettings != null) OutlinedButton(onClick = onAppSettings, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Open the app's settings")
@@ -357,7 +363,7 @@ fun GuardSimulationScreen(items: List<Pair<String, DnsResult>>, onOpen: (Int) ->
                     VerdictDot(v, 32.dp); Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(app, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("${v.label}: ${r.qname}", style = MaterialTheme.typography.bodySmall, color = v.colors().fg)
+                        Text(tr(v.label) + ": " + r.qname, style = MaterialTheme.typography.bodySmall, color = v.colors().fg)
                     }
                     Icon(ExposeIcons.Arrow, null)
                 }

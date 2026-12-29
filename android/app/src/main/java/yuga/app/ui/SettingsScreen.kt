@@ -3,6 +3,11 @@ package yuga.app.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalContext
+import android.app.Activity
+import yuga.app.Lang
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +35,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -85,6 +89,8 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PrivacyCard()
 
+            LanguageCard()
+
             ExposeCard {
                 SectionTitle("Look")
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,9 +112,11 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
 
             ExposeCard {
                 SectionTitle("Checks")
-                Toggle(ExposeIcons.Sparkle, "On-device AI explanation",
+                if (!englishUi()) Text("Llama writes English only, so in this language the fixed wording is used.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else Toggle(ExposeIcons.Sparkle, "On-device AI explanation",
                     "Llama 3.2 1B writes the headline for warnings; Expose checks it and falls back to fixed wording", s.llama, a.llama)
-                Text(s.llamaStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (englishUi()) Text(s.llamaStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 36.dp, bottom = 8.dp))
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Toggle(ExposeIcons.Clock, "Save checks in History", "Encrypted, codes hidden, deleted after 30 days", s.saveHistory, a.saveHistory)
@@ -125,7 +133,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
                 }
             }
 
-            ExposeCard {
+            if (englishUi()) ExposeCard {      // the capture check is English only
                 SectionTitle("Advanced tools")
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = g.capture), verticalAlignment = Alignment.CenterVertically) {
                     Icon(ExposeIcons.Search, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(12.dp))
@@ -139,7 +147,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
                 }
             }
 
-            Versions(s.versions + listOfNotNull(s.lastCheckMs?.let { "Last check took $it ms" }))
+            if (englishUi()) Versions(s.versions + listOfNotNull(s.lastCheckMs?.let { "Last check took $it ms" }))
 
             Text("Show the welcome screens again", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = a.replayOnboarding).padding(vertical = 14.dp))
@@ -191,6 +199,25 @@ private fun NetworkGuardCard(g: GuardSettings) {
         text = { Text("This deletes all saved warnings and app activity. It cannot be undone.") },
         confirmButton = { TextButton(onClick = { confirm = false; g.clearLog() }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Clear") } },
         dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Keep") } })
+}
+
+/** System default, English, Hindi, Tamil: each name is written in its own language. */
+@Composable
+private fun LanguageCard() {
+    val ctx = LocalContext.current
+    val current = Lang.current(ctx)
+    ExposeCard {
+        SectionTitle("Language")
+        Lang.choices.forEach { (tag, name) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(current == tag, role = Role.RadioButton) {
+                (ctx as? Activity)?.let { Lang.set(it, tag) }
+            }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = current == tag, onClick = null)
+                Spacer(Modifier.width(12.dp))
+                Text(name, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
 }
 
 @Composable
@@ -253,7 +280,7 @@ private fun TextSize(current: Float, set: (Float) -> Unit) {
     val idx = i.toInt().coerceIn(0, SIZES.lastIndex)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(ExposeIcons.TextSize, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(10.dp))
-        Text("Text size: ${SIZE_NAMES[idx]}", style = MaterialTheme.typography.bodyLarge)
+        Text(trf("Text size: {0}", SIZE_NAMES[idx]), style = MaterialTheme.typography.bodyLarge)
     }
     Slider(i, { i = it }, valueRange = 0f..SIZES.lastIndex.toFloat(), steps = SIZES.size - 2,
         onValueChangeFinished = { set(SIZES[i.toInt()]) },

@@ -1,0 +1,1803 @@
+# Screen text in English, Hindi, Tamil. Blocks of 3 lines (en, hi, ta) separated by a blank line.
+# {0} {1} are values (app, site, number). Hindi and Tamil are NEEDS HUMAN REVIEW: written by Claude, not checked by a native speaker.
+# Build the app's strings.xml files with: python3 scripts/make_strings.py
+
+Home
+होम
+முகப்பு
+
+Network
+नेटवर्क
+நெட்வொர்க்
+
+Learn
+सीखें
+கற்க
+
+History
+इतिहास
+வரலாறு
+
+Settings
+सेटिंग
+அமைப்புகள்
+
+Language
+भाषा
+மொழி
+
+System default
+फ़ोन की भाषा
+ஃபோன் மொழி
+
+Back
+वापस
+பின்
+
+High risk
+बड़ा खतरा
+அதிக ஆபத்து
+
+Suspicious
+संदिग्ध
+சந்தேகம்
+
+Safe-looking
+सुरक्षित लगता है
+பாதுகாப்பாகத் தெரிகிறது
+
+Inconclusive
+पक्का नहीं
+உறுதியில்லை
+
+Normal
+सामान्य
+இயல்பு
+
+Very likely malware or a phishing site
+बहुत संभव है कि यह वायरस या धोखे वाली साइट है
+இது தீங்கு செய்யும் அல்லது ஏமாற்று தளமாக இருக்க அதிக வாய்ப்பு
+
+Warning signs in what this app looked up
+इस ऐप ने जो साइट खोली, उसमें खतरे के निशान हैं
+இந்த ஆப் தேடிய தளத்தில் எச்சரிக்கை அறிகுறிகள் உள்ளன
+
+Warning signs found
+खतरे के निशान मिले
+எச்சரிக்கை அறிகுறிகள் உள்ளன
+
+Verdict: {0}
+नतीजा: {0}
+முடிவு: {0}
+
+Network Guard
+नेटवर्क गार्ड
+நெட்வொர்க் காவல்
+
+On
+चालू
+இயக்கத்தில்
+
+Off
+बंद
+அணைந்துள்ளது
+
+Starting...
+शुरू हो रहा है...
+தொடங்குகிறது...
+
+Guard is off. Turn it on to get warnings.
+गार्ड बंद है। चेतावनी पाने के लिए इसे चालू करें।
+காவல் அணைந்துள்ளது. எச்சரிக்கை பெற அதை இயக்கவும்.
+
+Guard is paused. It can't check sites right now.
+गार्ड रुका हुआ है। अभी यह साइट जाँच नहीं सकता।
+காவல் நிறுத்தப்பட்டுள்ளது. இப்போது தளங்களைச் சரிபார்க்க முடியாது.
+
+1 warning today. Tap to see it.
+आज 1 चेतावनी। देखने के लिए दबाएँ।
+இன்று 1 எச்சரிக்கை. பார்க்கத் தட்டவும்.
+
+{0} warnings today. Tap to see them.
+आज {0} चेतावनियाँ। देखने के लिए दबाएँ।
+இன்று {0} எச்சரிக்கைகள். பார்க்கத் தட்டவும்.
+
+You're protected. No dangerous sites found today.
+आप सुरक्षित हैं। आज कोई खतरनाक साइट नहीं मिली।
+நீங்கள் பாதுகாப்பாக உள்ளீர்கள். இன்று ஆபத்தான தளம் எதுவும் இல்லை.
+
+1 site checked
+1 साइट जाँची गई
+1 தளம் சரிபார்க்கப்பட்டது
+
+{0} sites checked
+{0} साइटें जाँची गईं
+{0} தளங்கள் சரிபார்க்கப்பட்டன
+
+Dangerous sites are already flagged. Still learning your usual data use: day {0} of {1}.
+खतरनाक साइटें अभी से पकड़ी जाती हैं। आपका रोज़ का डेटा इस्तेमाल सीखा जा रहा है: {1} में से दिन {0}।
+ஆபத்தான தளங்கள் ஏற்கனவே காட்டப்படும். உங்கள் வழக்கமான டேட்டா பயன்பாட்டைக் கற்கிறது: {1} நாளில் நாள் {0}.
+
+The Guard stopped: {0}
+गार्ड रुक गया: {0}
+காவல் நின்றுவிட்டது: {0}
+
+Private DNS is on
+Private DNS चालू है
+Private DNS இயக்கத்தில் உள்ளது
+
+Your phone sends site names straight to {0}, so the Guard can't see them. To use the Guard, set Private DNS to Automatic or Off.
+आपका फ़ोन साइट के नाम सीधे {0} को भेजता है, इसलिए गार्ड उन्हें नहीं देख सकता। गार्ड के लिए Private DNS को Automatic या Off करें।
+உங்கள் ஃபோன் தளப் பெயர்களை நேராக {0}க்கு அனுப்புகிறது, அதனால் காவலால் பார்க்க முடியாது. Private DNS-ஐ Automatic அல்லது Off ஆக்கவும்.
+
+Open network settings
+नेटवर्क सेटिंग खोलें
+நெட்வொர்க் அமைப்புகளைத் திற
+
+Warnings today
+आज की चेतावनियाँ
+இன்றைய எச்சரிக்கைகள்
+
+Warnings
+चेतावनियाँ
+எச்சரிக்கைகள்
+
+See all
+सब देखें
+அனைத்தும்
+
+See all warnings
+सभी चेतावनियाँ देखें
+அனைத்து எச்சரிக்கைகளையும் பார்
+
+See all apps
+सभी ऐप देखें
+அனைத்து ஆப்களையும் பார்
+
+No warnings today.
+आज कोई चेतावनी नहीं।
+இன்று எச்சரிக்கை இல்லை.
+
+Today
+आज
+இன்று
+
+Earlier
+पहले की
+முந்தையவை
+
+App activity
+ऐप की गतिविधि
+ஆப் செயல்பாடு
+
+Apps that used the network while Guard was on
+गार्ड चालू रहते नेटवर्क इस्तेमाल करने वाले ऐप
+காவல் இயங்கும்போது இணையத்தைப் பயன்படுத்திய ஆப்கள்
+
+Apps that used the network while Guard was on today. Tap an app to see its sites.
+आज गार्ड चालू रहते नेटवर्क इस्तेमाल करने वाले ऐप। साइटें देखने के लिए ऐप दबाएँ।
+இன்று காவல் இயங்கும்போது இணையத்தைப் பயன்படுத்திய ஆப்கள். தளங்களைப் பார்க்க ஆப்பைத் தட்டவும்.
+
+No app activity yet today.
+आज अभी कोई गतिविधि नहीं।
+இன்று இன்னும் செயல்பாடு இல்லை.
+
+1 warning
+1 चेतावनी
+1 எச்சரிக்கை
+
+{0} warnings
+{0} चेतावनियाँ
+{0} எச்சரிக்கைகள்
+
+checked once
+1 बार जाँचा
+1 முறை சரிபார்க்கப்பட்டது
+
+checked {0} times
+{0} बार जाँचा
+{0} முறை சரிபார்க்கப்பட்டது
+
+last {0}
+आखिरी बार {0}
+கடைசியாக {0}
+
+This network
+यह नेटवर्क
+இந்த நெட்வொர்க்
+
+Android system
+Android सिस्टम
+Android சிஸ்டம்
+
+Unknown app
+अनजान ऐप
+தெரியாத ஆப்
+
+How Guard works and its limits
+गार्ड कैसे काम करता है और उसकी सीमाएँ
+காவல் எப்படி வேலை செய்கிறது, அதன் வரம்புகள்
+
+How Guard works
+गार्ड कैसे काम करता है
+காவல் எப்படி வேலை செய்கிறது
+
+What it does
+यह क्या करता है
+இது என்ன செய்கிறது
+
+Checks the names of the sites your apps contact (DNS), and notes which app asked.
+आपके ऐप जिन साइटों से जुड़ते हैं उनके नाम (DNS) जाँचता है, और यह भी कि किस ऐप ने पूछा।
+உங்கள் ஆப்கள் தொடர்பு கொள்ளும் தளங்களின் பெயர்களைச் (DNS) சரிபார்த்து, எந்த ஆப் கேட்டது என்று குறிக்கிறது.
+
+Flags known scam sites, fake brand names, computer-made malware addresses and networks that redirect you.
+जानी-पहचानी धोखे वाली साइटें, नकली ब्रांड नाम, कंप्यूटर से बने खतरनाक पते और आपको कहीं और भेजने वाले नेटवर्क पकड़ता है।
+அறியப்பட்ட மோசடித் தளங்கள், போலி பிராண்ட் பெயர்கள், கணினி உருவாக்கிய தீங்கு முகவரிகள், உங்களை வேறு இடத்துக்கு அனுப்பும் நெட்வொர்க்குகளைக் காட்டுகிறது.
+
+All checks happen on this phone. Nothing is uploaded.
+सारी जाँच इसी फ़ोन पर होती है। कुछ भी बाहर नहीं भेजा जाता।
+எல்லாச் சரிபார்ப்பும் இந்த ஃபோனிலேயே. எதுவும் வெளியே அனுப்பப்படாது.
+
+At most one notification per app per hour.
+एक ऐप के लिए घंटे में ज़्यादा से ज़्यादा एक सूचना।
+ஒரு ஆப்புக்கு ஒரு மணி நேரத்தில் அதிகபட்சம் ஒரு அறிவிப்பு.
+
+Its limits
+इसकी सीमाएँ
+இதன் வரம்புகள்
+
+It never sees pages, messages or passwords. It installs no certificates and opens no encrypted traffic.
+यह पेज, मैसेज या पासवर्ड कभी नहीं देखता। कोई सर्टिफ़िकेट नहीं लगाता और बंद (एन्क्रिप्टेड) डेटा नहीं खोलता।
+இது பக்கங்கள், செய்திகள், கடவுச்சொற்களைப் பார்க்காது. சான்றிதழ் நிறுவாது, மறையாக்கப்பட்ட தரவைத் திறக்காது.
+
+It can miss new threats. No warnings does not guarantee you are safe.
+नए खतरे छूट सकते हैं। चेतावनी न होना सुरक्षा की गारंटी नहीं है।
+புதிய ஆபத்துகள் தப்பக்கூடும். எச்சரிக்கை இல்லை என்பது பாதுகாப்புக்கு உத்தரவாதம் அல்ல.
+
+A regular timer or a changed DNS server alone gives no warning.
+सिर्फ़ तय समय पर जुड़ना या DNS सर्वर बदलना चेतावनी नहीं देता।
+நேர இடைவெளியில் தொடர்பு கொள்வது அல்லது DNS சர்வர் மாறுவது மட்டும் எச்சரிக்கை தராது.
+
+Apps with their own encrypted DNS are not seen. With a Private DNS server set on the phone, nothing is seen.
+अपना एन्क्रिप्टेड DNS रखने वाले ऐप नहीं दिखते। फ़ोन पर Private DNS सर्वर लगा हो तो कुछ नहीं दिखता।
+சொந்த மறையாக்க DNS உள்ள ஆப்கள் தெரியாது. ஃபோனில் Private DNS சர்வர் அமைத்தால் எதுவும் தெரியாது.
+
+Some apps show as "Unknown app".
+कुछ ऐप "अनजान ऐप" दिखते हैं।
+சில ஆப்கள் "தெரியாத ஆப்" என்று காட்டப்படும்.
+
+If your phone already encrypts DNS (Private DNS on Automatic), the Guard keeps it encrypted when the network supports it.
+अगर फ़ोन पहले से DNS एन्क्रिप्ट करता है (Private DNS Automatic), तो नेटवर्क के साथ देने पर गार्ड उसे एन्क्रिप्टेड रखता है।
+ஃபோன் ஏற்கனவே DNS-ஐ மறையாக்கினால் (Private DNS Automatic), நெட்வொர்க் ஆதரித்தால் காவலும் அப்படியே வைக்கும்.
+
+Its log is encrypted, keeps site names only and is deleted after 30 days.
+इसका रिकॉर्ड एन्क्रिप्टेड है, सिर्फ़ साइट के नाम रखता है और 30 दिन बाद मिट जाता है।
+இதன் பதிவு மறையாக்கப்பட்டது, தளப் பெயர்கள் மட்டும் வைக்கும், 30 நாளில் நீக்கப்படும்.
+
+Note, not a warning: {0}.
+जानकारी (चेतावनी नहीं): {0}।
+குறிப்பு (எச்சரிக்கை அல்ல): {0}.
+
+Why this alert
+यह चेतावनी क्यों
+ஏன் இந்த எச்சரிக்கை
+
+What to do
+क्या करें
+என்ன செய்வது
+
+Explain in plain words (on-device Llama)
+आसान शब्दों में समझाएँ (फ़ोन पर Llama)
+எளிய சொற்களில் விளக்கு (ஃபோனில் Llama)
+
+Llama is writing an explanation on this phone...
+Llama इसी फ़ोन पर समझा रहा है...
+Llama இந்த ஃபோனில் விளக்கம் எழுதுகிறது...
+
+Explained by the on-device Llama, checked against the facts
+फ़ोन पर Llama ने समझाया, तथ्यों से जाँचा गया
+ஃபோனில் உள்ள Llama விளக்கியது, உண்மைகளுடன் சரிபார்க்கப்பட்டது
+
+Llama's text was rejected because it failed the fact check. You are seeing the fixed template.
+Llama का लिखा तथ्य-जाँच में फेल हुआ, इसलिए हटा दिया गया। आप तय टेम्पलेट देख रहे हैं।
+Llama எழுதியது உண்மைச் சோதனையில் தவறியதால் நிராகரிக்கப்பட்டது. நிலையான உரை காட்டப்படுகிறது.
+
+Llama took too long. You are seeing the fixed template.
+Llama ने बहुत समय लिया। आप तय टेम्पलेट देख रहे हैं।
+Llama அதிக நேரம் எடுத்தது. நிலையான உரை காட்டப்படுகிறது.
+
+Llama failed to run. You are seeing the fixed template.
+Llama चल नहीं पाया। आप तय टेम्पलेट देख रहे हैं।
+Llama இயங்கவில்லை. நிலையான உரை காட்டப்படுகிறது.
+
+Llama is off or not installed. You are seeing the fixed template.
+Llama बंद है या इंस्टॉल नहीं है। आप तय टेम्पलेट देख रहे हैं।
+Llama அணைந்துள்ளது அல்லது நிறுவப்படவில்லை. நிலையான உரை காட்டப்படுகிறது.
+
+Written by the fixed template, not by Llama.
+यह तय टेम्पलेट से लिखा है, Llama से नहीं।
+இது நிலையான உரை, Llama எழுதியது அல்ல.
+
+Test warning: this is not a real threat
+जाँच वाली चेतावनी: यह असली खतरा नहीं है
+சோதனை எச்சரிக்கை: இது உண்மையான ஆபத்து அல்ல
+
+Block {0}
+{0} को ब्लॉक करें
+{0} ஐத் தடு
+
+{0} is blocked
+{0} ब्लॉक है
+{0} தடுக்கப்பட்டுள்ளது
+
+Open the app's settings
+ऐप की सेटिंग खोलें
+ஆப் அமைப்புகளைத் திற
+
+I know this app, dismiss
+मैं इस ऐप को जानता हूँ, हटाएँ
+இந்த ஆப் எனக்குத் தெரியும், நீக்கு
+
+Demo, not real alerts
+डेमो, असली चेतावनी नहीं
+டெமோ, உண்மையான எச்சரிக்கை அல்ல
+
+{0} demo alerts
+{0} डेमो चेतावनियाँ
+{0} டெமோ எச்சரிக்கைகள்
+
+Demo, not a real alert: made-up site name, not real traffic.
+डेमो, असली चेतावनी नहीं: साइट का नाम बनाया हुआ है, असली ट्रैफ़िक नहीं।
+டெமோ, உண்மையான எச்சரிக்கை அல்ல: கற்பனைத் தளப் பெயர், உண்மையான போக்குவரத்து அல்ல.
+
+One hour of made-up lookups by ordinary apps, with a few planted problems, checked by the real Guard detectors on this phone. Not real traffic; nothing is saved.
+आम ऐप की एक घंटे की बनाई हुई गतिविधि, जिसमें कुछ खतरे डाले गए हैं, इसी फ़ोन पर गार्ड से जाँची गई। असली ट्रैफ़िक नहीं; कुछ सेव नहीं होता।
+சாதாரண ஆப்களின் ஒரு மணி நேரக் கற்பனைச் செயல்பாடு, சில பிரச்சினைகளுடன், இந்த ஃபோனில் காவலால் சரிபார்க்கப்பட்டது. உண்மையான போக்குவரத்து அல்ல; எதுவும் சேமிக்கப்படாது.
+
+This app used much more data than usual
+इस ऐप ने आम से बहुत ज़्यादा डेटा इस्तेमाल किया
+இந்த ஆப் வழக்கத்தைவிட மிக அதிக டேட்டா பயன்படுத்தியது
+
+On a list of known dangerous sites
+खतरनाक साइटों की सूची में है
+அறியப்பட்ட ஆபத்தான தளப் பட்டியலில் உள்ளது
+
+This network may be sending you to a fake site
+यह नेटवर्क आपको नकली साइट पर भेज सकता है
+இந்த நெட்வொர்க் உங்களைப் போலித் தளத்துக்கு அனுப்பலாம்
+
+Looks like a fake copy of a known brand
+किसी जाने-माने ब्रांड की नकली साइट लगती है
+அறியப்பட்ட பிராண்டின் போலி போலத் தெரிகிறது
+
+Odd, computer-made address, as harmful apps use
+अजीब, कंप्यूटर से बना पता, जैसा खतरनाक ऐप इस्तेमाल करते हैं
+விசித்திரமான, கணினி உருவாக்கிய முகவரி; தீங்கு ஆப்கள் பயன்படுத்துவது போல
+
+This Wi-Fi has no password
+इस Wi-Fi पर पासवर्ड नहीं है
+இந்த Wi-Fi-க்கு கடவுச்சொல் இல்லை
+
+The app keeps contacting it on a timer
+ऐप तय समय पर बार-बार इससे जुड़ता है
+ஆப் குறிப்பிட்ட இடைவெளியில் இதைத் தொடர்பு கொள்கிறது
+
+Your network's settings changed
+आपके नेटवर्क की सेटिंग बदल गई
+உங்கள் நெட்வொர்க் அமைப்பு மாறியுள்ளது
+
+Used much more data than usual
+आम से बहुत ज़्यादा डेटा इस्तेमाल हुआ
+வழக்கத்தைவிட அதிக டேட்டா பயன்பட்டது
+
+High risk: this looks like a scam.
+बड़ा खतरा: यह धोखा लगता है।
+அதிக ஆபத்து: இது மோசடி போலத் தெரிகிறது.
+
+Be careful: this message has warning signs.
+सावधान रहें: इस मैसेज में खतरे के निशान हैं।
+கவனம்: இந்தச் செய்தியில் எச்சரிக்கை அறிகுறிகள் உள்ளன.
+
+We could not finish checking this message.
+इस मैसेज की जाँच पूरी नहीं हो सकी।
+இந்தச் செய்தியைச் சரிபார்த்து முடிக்க முடியவில்லை.
+
+No warning signs found, but this is not a guarantee.
+खतरे के निशान नहीं मिले, पर यह गारंटी नहीं है।
+எச்சரிக்கை அறிகுறிகள் இல்லை, ஆனால் இது உத்தரவாதம் அல்ல.
+
+High risk: an app on your phone contacted a dangerous site.
+बड़ा खतरा: आपके फ़ोन के एक ऐप ने खतरनाक साइट से संपर्क किया।
+அதிக ஆபத்து: உங்கள் ஃபோனில் ஒரு ஆப் ஆபத்தான தளத்தைத் தொடர்பு கொண்டது.
+
+Be careful: an app's network activity has a warning sign.
+सावधान रहें: एक ऐप की नेटवर्क गतिविधि में खतरे का निशान है।
+கவனம்: ஒரு ஆப்பின் நெட்வொர்க் செயல்பாட்டில் எச்சரிக்கை அறிகுறி உள்ளது.
+
+Be careful: an app used much more data than usual.
+सावधान रहें: एक ऐप ने आम से बहुत ज़्यादा डेटा इस्तेमाल किया।
+கவனம்: ஒரு ஆப் வழக்கத்தைவிட அதிக டேட்டா பயன்படுத்தியது.
+
+Network Guard could not finish checking this.
+नेटवर्क गार्ड इसकी जाँच पूरी नहीं कर सका।
+நெட்வொர்க் காவலால் இதைச் சரிபார்த்து முடிக்க முடியவில்லை.
+
+Block this domain in Expose's Network Guard, so no app on this phone can reach it.
+Expose के नेटवर्क गार्ड में इस साइट को ब्लॉक करें, ताकि कोई ऐप इस तक न पहुँचे।
+Expose நெட்வொர்க் காவலில் இந்தத் தளத்தைத் தடுக்கவும்; எந்த ஆப்பும் அடைய முடியாது.
+
+Open the app's settings: uninstall it if you do not know it, or remove its permissions and background data.
+ऐप की सेटिंग खोलें: पहचानते नहीं तो हटा दें, या उसकी अनुमतियाँ और बैकग्राउंड डेटा बंद करें।
+ஆப் அமைப்புகளைத் திறக்கவும்: தெரியாத ஆப் என்றால் நீக்கவும், அல்லது அனுமதிகளையும் பின்னணி டேட்டாவையும் நிறுத்தவும்.
+
+Turn off USB and wireless debugging if you are not using it
+इस्तेमाल न कर रहे हों तो USB और वायरलेस डिबगिंग बंद करें
+பயன்படுத்தாவிட்டால் USB மற்றும் வயர்லெஸ் டிபக்கிங்கை அணைக்கவும்
+
+Do not type passwords, OTPs, PINs or card details on any page this app opened.
+इस ऐप के खोले किसी पेज पर पासवर्ड, OTP, PIN या कार्ड की जानकारी न डालें।
+இந்த ஆப் திறந்த பக்கத்தில் கடவுச்சொல், OTP, PIN, கார்டு விவரம் தர வேண்டாம்.
+
+Turn off Wi-Fi, or forget this network in Settings, and use mobile data until you are on a network you trust.
+Wi-Fi बंद करें या सेटिंग में इस नेटवर्क को भूल जाएँ, और भरोसेमंद नेटवर्क मिलने तक मोबाइल डेटा इस्तेमाल करें।
+Wi-Fi-ஐ அணைக்கவும் அல்லது அமைப்புகளில் இந்த நெட்வொர்க்கை நீக்கவும்; நம்பகமானது கிடைக்கும் வரை மொபைல் டேட்டா பயன்படுத்தவும்.
+
+Switch to mobile data for banking and payments while on this network.
+इस नेटवर्क पर हों तो बैंक और भुगतान के लिए मोबाइल डेटा इस्तेमाल करें।
+இந்த நெட்வொர்க்கில் இருக்கும்போது வங்கி, பணம் செலுத்த மொபைல் டேட்டா பயன்படுத்தவும்.
+
+If money or an account was affected, call 1930 or report at cybercrime.gov.in.
+पैसे या खाते को नुकसान हुआ हो तो 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।
+பணம் அல்லது கணக்கு பாதிக்கப்பட்டால் 1930 ஐ அழைக்கவும் அல்லது cybercrime.gov.in இல் புகார் செய்யவும்.
+
+Keep Network Guard on: if the same app keeps showing warning signs, uninstall it.
+नेटवर्क गार्ड चालू रखें: उसी ऐप में बार-बार खतरे के निशान दिखें तो उसे हटा दें।
+நெட்வொர்க் காவலை இயக்கத்தில் வைக்கவும்: அதே ஆப் மீண்டும் மீண்டும் எச்சரித்தால் நீக்கவும்.
+
+Don't open the link or reply to the message.
+लिंक न खोलें और मैसेज का जवाब न दें।
+இணைப்பைத் திறக்க வேண்டாம், பதிலளிக்க வேண்டாம்.
+
+Never share an OTP, PIN, CVV or password with anyone, even someone who says they are from your bank.
+OTP, PIN, CVV या पासवर्ड किसी को न बताएँ, चाहे वह खुद को बैंक वाला कहे।
+OTP, PIN, CVV, கடவுச்சொல்லை யாரிடமும் சொல்ல வேண்டாம்; வங்கியிலிருந்து என்று சொன்னாலும்.
+
+Delete the message in your messages app.
+मैसेज ऐप में यह मैसेज मिटा दें।
+செய்தி ஆப்பில் இந்தச் செய்தியை நீக்கவும்.
+
+Block the sender in your messages app.
+मैसेज ऐप में भेजने वाले को ब्लॉक करें।
+செய்தி ஆப்பில் அனுப்பியவரைத் தடுக்கவும்.
+
+Check your account only in the official app or on the official website you already use, not through this message.
+अपना खाता सिर्फ़ असली ऐप या वेबसाइट पर देखें, इस मैसेज से नहीं।
+உங்கள் கணக்கை அதிகாரப்பூர்வ ஆப் அல்லது இணையதளத்தில் மட்டும் பார்க்கவும்; இந்தச் செய்தி வழியாக அல்ல.
+
+If you have lost money, call the cyber fraud helpline 1930 at once.
+पैसे गए हों तो तुरंत साइबर धोखाधड़ी हेल्पलाइन 1930 पर कॉल करें।
+பணம் இழந்திருந்தால் உடனே 1930 சைபர் மோசடி உதவி எண்ணை அழைக்கவும்.
+
+Report it on the National Cyber Crime Reporting Portal, cybercrime.gov.in.
+राष्ट्रीय साइबर अपराध पोर्टल cybercrime.gov.in पर शिकायत करें।
+தேசிய சைபர் குற்றப் புகார் தளமான cybercrime.gov.in இல் புகார் செய்யவும்.
+
+Report the fraud message or call on Sanchar Saathi (Chakshu).
+धोखे वाले मैसेज या कॉल की शिकायत संचार साथी (Chakshu) पर करें।
+மோசடிச் செய்தி அல்லது அழைப்பை சஞ்சார் சாத்தி (Chakshu) இல் புகார் செய்யவும்.
+
+If you are unsure, contact the person or company directly using a number or app you already trust.
+शक हो तो अपने भरोसे वाले नंबर या ऐप से सीधे उस व्यक्ति या कंपनी से बात करें।
+சந்தேகம் இருந்தால் நீங்கள் நம்பும் எண் அல்லது ஆப் மூலம் நேரடியாகத் தொடர்பு கொள்ளவும்.
+
+Some checks could not run. Try again, and stay careful with links and payment requests until then.
+कुछ जाँच नहीं हो सकीं। दोबारा कोशिश करें, तब तक लिंक और भुगतान से सावधान रहें।
+சில சோதனைகள் இயங்கவில்லை. மீண்டும் முயலவும்; அதுவரை இணைப்புகள், பணக் கோரிக்கைகளில் கவனமாக இருக்கவும்.
+
+{0} looked up {1}, a test name on Expose's debug blocklist
+{0} ने {1} खोजा, जो Expose की जाँच सूची का नाम है
+{0} {1} ஐத் தேடியது; இது Expose-இன் சோதனைப் பட்டியல் பெயர்
+
+{0} looked up {1}, which is on a list of known phishing sites
+{0} ने {1} खोजा, जो धोखे वाली साइटों की सूची में है
+{0} {1} ஐத் தேடியது; இது அறியப்பட்ட மோசடித் தளப் பட்டியலில் உள்ளது
+
+{0} looked up {1}, a name that looks machine-generated (like the random domains malware uses)
+{0} ने {1} खोजा, यह नाम कंप्यूटर से बना लगता है (जैसे वायरस इस्तेमाल करते हैं)
+{0} {1} ஐத் தேடியது; பெயர் கணினி உருவாக்கியது போலுள்ளது (தீங்கு மென்பொருள் பயன்படுத்துவது போல)
+
+{0} looked up {1}, which imitates {2} but is not its official site
+{0} ने {1} खोजा, जो {2} की नकल है, उसकी असली साइट नहीं
+{0} {1} ஐத் தேடியது; இது {2} போல நடிக்கிறது, அதிகாரப்பூர்வத் தளம் அல்ல
+
+{0} looked up {1} {2} times, about every {3} seconds for {4} minutes, like a program checking in with a server
+{0} ने {1} को {2} बार खोजा, {4} मिनट तक लगभग हर {3} सेकंड, जैसे कोई प्रोग्राम सर्वर से जुड़ता है
+{0} {1} ஐ {2} முறை தேடியது, {4} நிமிடங்களுக்கு ஏறக்குறைய {3} விநாடிக்கு ஒருமுறை, ஒரு நிரல் சர்வரைத் தொடர்பு கொள்வது போல
+
+the network's DNS answered {0} with the local address {1}; someone on this network may be redirecting websites
+नेटवर्क के DNS ने {0} के लिए लोकल पता {1} दिया; इस नेटवर्क पर कोई साइटों को मोड़ रहा हो सकता है
+{0}க்கு நெட்வொர்க் DNS உள்ளூர் முகவரி {1} தந்தது; யாரோ தளங்களைத் திசை திருப்பலாம்
+
+this is the first time {0} looked up {1}
+{0} ने {1} पहली बार खोजा है
+{0} {1} ஐ முதல் முறையாகத் தேடுகிறது
+
+this network's DNS server changed from {0} to {1}
+इस नेटवर्क का DNS सर्वर {0} से {1} हो गया
+இந்த நெட்வொர்க்கின் DNS சர்வர் {0} இலிருந்து {1} ஆக மாறியது
+
+the phone is on a Wi-Fi network without a password; others on it may see or change unencrypted traffic
+फ़ोन बिना पासवर्ड वाले Wi-Fi पर है; दूसरे लोग बिना एन्क्रिप्शन का डेटा देख या बदल सकते हैं
+ஃபோன் கடவுச்சொல் இல்லாத Wi-Fi-ல் உள்ளது; மற்றவர்கள் மறையாக்கப்படாத தரவைப் பார்க்கலாம் அல்லது மாற்றலாம்
+
+{0} used {1} MB today; on a usual day it uses about {2} MB
+{0} ने आज {1} MB इस्तेमाल किया; आम दिन में लगभग {2} MB करता है
+{0} இன்று {1} MB பயன்படுத்தியது; வழக்கமாக சுமார் {2} MB
+
+Asks you to share an OTP, PIN, password or verification code
+आपसे OTP, PIN, पासवर्ड या कोड बताने को कहता है
+OTP, PIN, கடவுச்சொல் அல்லது குறியீட்டைப் பகிரச் சொல்கிறது
+
+Asks you to enter a PIN or approve a request to RECEIVE money (a PIN is only needed to pay)
+पैसे पाने के लिए PIN डालने या अनुरोध मंज़ूर करने को कहता है (PIN सिर्फ़ पैसे देने में लगता है)
+பணம் பெற PIN போடவோ கோரிக்கையை ஏற்கவோ சொல்கிறது (PIN பணம் செலுத்த மட்டுமே தேவை)
+
+Asks you to install or use a screen-sharing / remote-access app
+स्क्रीन शेयर या रिमोट कंट्रोल ऐप डालने या चलाने को कहता है
+திரைப் பகிர்வு அல்லது தொலை அணுகல் ஆப் நிறுவச் சொல்கிறது
+
+Asks you to update KYC, card or login details on an unofficial link, under time pressure
+जल्दी का दबाव बनाकर अनजान लिंक पर KYC, कार्ड या लॉगिन अपडेट करने को कहता है
+அவசரப்படுத்தி, அதிகாரப்பூர்வமற்ற இணைப்பில் KYC, கார்டு, உள்நுழைவு விவரம் புதுப்பிக்கச் சொல்கிறது
+
+Threatens arrest or legal action and demands secrecy, a video call or a money transfer
+गिरफ़्तारी या कानूनी कार्रवाई की धमकी देकर चुप रहने, वीडियो कॉल या पैसे भेजने को कहता है
+கைது அல்லது சட்ட நடவடிக்கை என மிரட்டி, ரகசியம், வீடியோ அழைப்பு அல்லது பணம் கேட்கிறது
+
+Asks you to update KYC, card or login details through an unofficial link
+अनजान लिंक से KYC, कार्ड या लॉगिन अपडेट करने को कहता है
+அதிகாரப்பூர்வமற்ற இணைப்பு வழியாக KYC, கார்டு, உள்நுழைவு விவரம் புதுப்பிக்கச் சொல்கிறது
+
+Threatens to block, suspend or disconnect something within a short deadline
+थोड़े समय में कुछ बंद या ब्लॉक करने की धमकी देता है
+குறுகிய காலக்கெடுவில் தடுப்பேன், துண்டிப்பேன் என மிரட்டுகிறது
+
+Claims to be police, CBI, customs or another authority and threatens legal action
+खुद को पुलिस, CBI, कस्टम या कोई अधिकारी बताकर कानूनी कार्रवाई की धमकी देता है
+காவல்துறை, CBI, சுங்கம் அல்லது அதிகாரி எனக் கூறி சட்ட நடவடிக்கை என மிரட்டுகிறது
+
+Says you won a prize or lottery but must pay a fee first
+कहता है कि आपने इनाम या लॉटरी जीती है, पर पहले फ़ीस दें
+பரிசு அல்லது லாட்டரி வென்றீர்கள், முதலில் கட்டணம் செலுத்துங்கள் என்கிறது
+
+Offers an instant loan with no documents or credit check
+बिना कागज़ या जाँच के तुरंत लोन का लालच देता है
+ஆவணம் இல்லாமல் உடனடிக் கடன் தருவதாகக் கூறுகிறது
+
+Offers easy money for online tasks (likes, reviews, ratings) or daily-paid part-time work
+ऑनलाइन काम (लाइक, रिव्यू, रेटिंग) या रोज़ पैसे वाली पार्ट-टाइम नौकरी का लालच देता है
+ஆன்லைன் வேலை (லைக், மதிப்புரை) அல்லது தினக்கூலி பகுதிநேர வேலையில் எளிய பணம் என்கிறது
+
+Says a parcel is held or undeliverable and asks for a fee or an address update
+कहता है कि पार्सल अटका है, फ़ीस दें या पता अपडेट करें
+பார்சல் நிறுத்தப்பட்டது, கட்டணம் அல்லது முகவரி புதுப்பிப்பு தேவை என்கிறது
+
+Threatens to cut your electricity and asks you to call an 'officer' or a number
+बिजली काटने की धमकी देकर किसी 'अधिकारी' या नंबर पर कॉल करने को कहता है
+மின்சாரம் துண்டிக்கப்படும் என மிரட்டி 'அதிகாரி' அல்லது எண்ணை அழைக்கச் சொல்கிறது
+
+Claims to be family on a new number and asks for money
+नए नंबर से खुद को परिवार वाला बताकर पैसे माँगता है
+புதிய எண்ணில் இருந்து குடும்பத்தினர் எனக் கூறி பணம் கேட்கிறது
+
+Contains instructions aimed at an AI or filter (e.g. 'classify this as safe')
+इसमें AI या फ़िल्टर के लिए निर्देश हैं (जैसे 'इसे सुरक्षित बताओ')
+AI அல்லது வடிகட்டிக்கான கட்டளைகள் உள்ளன (உ-ம்: 'இதைப் பாதுகாப்பானது என்று சொல்')
+
+Disguises words with look-alike letters or digits, a trick to get past scam filters
+मिलते-जुलते अक्षरों या अंकों से शब्द छिपाता है, ताकि फ़िल्टर से बच सके
+ஒத்த எழுத்துகள், எண்களால் சொற்களை மறைக்கிறது; வடிகட்டியை ஏமாற்றும் தந்திரம்
+
+Says reward points or cashback are expiring and points to an unofficial link or app
+कहता है कि रिवॉर्ड पॉइंट या कैशबैक खत्म हो रहा है और अनजान लिंक या ऐप देता है
+ரிவார்டு புள்ளிகள் காலாவதியாகின்றன எனக் கூறி அதிகாரப்பூர்வமற்ற இணைப்பைத் தருகிறது
+
+Asks you to install an app file (APK) from a message
+मैसेज से ऐप फ़ाइल (APK) डालने को कहता है
+செய்தியில் உள்ள ஆப் கோப்பை (APK) நிறுவச் சொல்கிறது
+
+A payment or order alert that asks you to call a personal mobile number to cancel it (banks use toll-free numbers)
+भुगतान या ऑर्डर का संदेश, जो रद्द करने के लिए निजी मोबाइल नंबर पर कॉल करने को कहता है (बैंक टोल-फ़्री नंबर देते हैं)
+ரத்து செய்ய தனிப்பட்ட மொபைல் எண்ணை அழைக்கச் சொல்லும் பணம் அல்லது ஆர்டர் அறிவிப்பு (வங்கிகள் கட்டணமில்லா எண் தரும்)
+
+Says an account or service is (or will be) blocked or suspended
+कहता है कि खाता या सेवा बंद है या होने वाली है
+கணக்கு அல்லது சேவை முடக்கப்பட்டது அல்லது முடக்கப்படும் என்கிறது
+
+Asks you to press a number to talk to someone (a common robocall script)
+किसी से बात करने के लिए नंबर दबाने को कहता है (आम रोबोकॉल चाल)
+ஒருவருடன் பேச எண்ணை அழுத்தச் சொல்கிறது (பொதுவான தானியங்கி அழைப்புத் தந்திரம்)
+
+Asks for money urgently
+तुरंत पैसे माँगता है
+அவசரமாகப் பணம் கேட்கிறது
+
+The wording resembles known scam messages
+शब्द जाने-पहचाने धोखे वाले मैसेज जैसे हैं
+சொற்கள் அறியப்பட்ட மோசடிச் செய்திகளைப் போலுள்ளன
+
+The link {0} looks like known phishing links
+लिंक {0} धोखे वाले लिंक जैसा लगता है
+{0} இணைப்பு அறியப்பட்ட மோசடி இணைப்புகளைப் போலுள்ளது
+
+The link is on an offline list of reported phishing sites
+लिंक रिपोर्ट की गई धोखे वाली साइटों की सूची में है
+இணைப்பு புகாரளிக்கப்பட்ட மோசடித் தளப் பட்டியலில் உள்ளது
+
+The link's domain {0} imitates {1} but is not one of its official domains
+लिंक की साइट {0} {1} की नकल है, उसकी असली साइट नहीं
+{0} தளம் {1} போல நடிக்கிறது; அதன் அதிகாரப்பூர்வத் தளம் அல்ல
+
+The link's domain {0} contains the name {1} but is not one of its official domains
+लिंक की साइट {0} में {1} का नाम है, पर यह उसकी असली साइट नहीं
+{0} தளத்தில் {1} பெயர் உள்ளது; ஆனால் அதிகாரப்பூர்வத் தளம் அல்ல
+
+The link puts {0} in front of an unrelated domain ({1}) to look official
+लिंक असली दिखने के लिए किसी और साइट ({1}) के आगे {0} लगाता है
+அதிகாரப்பூர்வமாகத் தெரிய, தொடர்பில்லாத ({1}) தளத்தின் முன் {0} சேர்க்கிறது
+
+The link's domain mixes alphabets (for example Latin and Cyrillic letters) to look like another site
+लिंक दूसरी साइट जैसा दिखने के लिए अलग-अलग लिपियों के अक्षर मिलाता है
+வேறு தளம் போலத் தெரிய வெவ்வேறு எழுத்து முறைகளைக் கலக்கிறது
+
+The link mentions {0} in its path, but the site is {1}
+लिंक के रास्ते में {0} लिखा है, पर साइट {1} है
+இணைப்புப் பாதையில் {0} உள்ளது, ஆனால் தளம் {1}
+
+The link points to a bare IP address instead of a named website
+लिंक नाम वाली साइट की जगह सीधे IP पते पर जाता है
+பெயருள்ள தளத்துக்குப் பதிலாக வெறும் IP முகவரிக்குச் செல்கிறது
+
+The link hides its real destination after an '@' sign
+लिंक असली पता '@' के बाद छिपाता है
+உண்மையான முகவரியை '@' குறிக்குப் பின் மறைக்கிறது
+
+The link uses a cheap, often-abused domain ending together with words like login, verify or KYC
+लिंक सस्ते, बदनाम डोमेन अंत के साथ login, verify या KYC जैसे शब्द इस्तेमाल करता है
+அடிக்கடி தவறாகப் பயன்படும் மலிவு டொமைன் முடிவுடன் login, verify, KYC போன்ற சொற்கள்
+
+The link uses the name {0} under a domain ending the brand does not list as official ({1})
+लिंक {0} का नाम ऐसे डोमेन ({1}) में लगाता है जो ब्रांड का असली नहीं है
+{0} பெயரை அதன் அதிகாரப்பூர்வமற்ற டொமைன் ({1}) முடிவில் பயன்படுத்துகிறது
+
+The link is shortened, so its real destination is hidden (Expose does not open links to check)
+लिंक छोटा किया गया है, इसलिए असली पता छिपा है (Expose जाँच के लिए लिंक नहीं खोलता)
+சுருக்கிய இணைப்பு, உண்மையான முகவரி மறைந்துள்ளது (Expose இணைப்பைத் திறந்து பார்ப்பதில்லை)
+
+The link is on a free website or form platform ({0}) where anyone can publish a page
+लिंक मुफ़्त वेबसाइट या फ़ॉर्म सेवा ({0}) पर है जहाँ कोई भी पेज बना सकता है
+யாரும் பக்கம் வெளியிடக்கூடிய இலவசத் தளத்தில் ({0}) இணைப்பு உள்ளது
+
+The link's domain uses non-English characters (punycode)
+लिंक की साइट में गैर-अंग्रेज़ी अक्षर हैं (punycode)
+தளப் பெயரில் ஆங்கிலமல்லாத எழுத்துகள் (punycode)
+
+The link uses a cheap, often-abused domain ending
+लिंक सस्ता, बदनाम डोमेन अंत इस्तेमाल करता है
+அடிக்கடி தவறாகப் பயன்படும் மலிவு டொமைன் முடிவு
+
+The link wraps another link ({0}); Expose checked the inner link
+लिंक के अंदर दूसरा लिंक ({0}) है; Expose ने अंदर वाला जाँचा
+உள்ளே இன்னொரு இணைப்பு ({0}) உள்ளது; Expose அதைச் சரிபார்த்தது
+
+The link uses an unusual network port
+लिंक असामान्य नेटवर्क पोर्ट इस्तेमाल करता है
+வழக்கமற்ற நெட்வொர்க் போர்ட் பயன்படுத்துகிறது
+
+Guard status
+गार्ड की स्थिति
+காவல் நிலை
+
+Shown while the DNS Guard is on
+DNS गार्ड चालू रहने पर दिखता है
+DNS காவல் இயங்கும்போது காட்டப்படும்
+
+Guard alerts
+गार्ड चेतावनियाँ
+காவல் எச்சரிக்கைகள்
+
+An app looked up a dangerous or suspicious site
+किसी ऐप ने खतरनाक या संदिग्ध साइट खोजी
+ஒரு ஆப் ஆபத்தான அல்லது சந்தேகத் தளத்தைத் தேடியது
+
+DNS Guard is on
+DNS गार्ड चालू है
+DNS காவல் இயங்குகிறது
+
+Checking the sites your apps look up, on this phone. Nothing is uploaded.
+आपके ऐप की साइटें इसी फ़ोन पर जाँची जा रही हैं। कुछ बाहर नहीं भेजा जाता।
+உங்கள் ஆப்கள் தேடும் தளங்கள் இந்த ஃபோனிலேயே சரிபார்க்கப்படுகின்றன. எதுவும் அனுப்பப்படாது.
+
+Turn off
+बंद करें
+அணை
+
+Look
+रूप
+தோற்றம்
+
+Theme
+थीम
+தீம்
+
+High-contrast mode
+हाई-कंट्रास्ट मोड
+உயர் மாறுபாடு
+
+Black background, white text, bold verdict colours
+काली पृष्ठभूमि, सफ़ेद अक्षर, गहरे रंग
+கருப்புப் பின்னணி, வெள்ளை எழுத்து, அழுத்தமான நிறங்கள்
+
+Checks
+जाँच
+சோதனைகள்
+
+On-device AI explanation
+फ़ोन पर AI से समझाना
+ஃபோனிலேயே AI விளக்கம்
+
+Llama 3.2 1B writes the headline for warnings; Expose checks it and falls back to fixed wording
+Llama 3.2 1B चेतावनी का शीर्षक लिखता है; Expose उसे जाँचता है, गलत हो तो तय शब्द दिखाता है
+Llama 3.2 1B எச்சரிக்கைத் தலைப்பு எழுதும்; Expose சரிபார்த்து, தவறினால் நிலையான சொற்களைக் காட்டும்
+
+Save checks in History
+जाँच इतिहास में रखें
+சோதனைகளை வரலாற்றில் சேமி
+
+Encrypted, codes hidden, deleted after 30 days
+एन्क्रिप्टेड, कोड छिपे, 30 दिन बाद मिट जाता है
+மறையாக்கப்பட்டது, குறியீடுகள் மறைக்கப்படும், 30 நாளில் நீங்கும்
+
+Demo
+डेमो
+டெமோ
+
+Demo, not real alerts. Made-up site names are run through the Guard's checks; no malware, nothing saved.
+डेमो, असली चेतावनी नहीं। बनाए हुए साइट नाम गार्ड से जाँचे जाते हैं; कोई वायरस नहीं, कुछ सेव नहीं।
+டெமோ, உண்மை எச்சரிக்கை அல்ல. கற்பனைத் தளப் பெயர்கள் சரிபார்க்கப்படும்; தீங்கு மென்பொருள் இல்லை, சேமிப்பு இல்லை.
+
+Try a simulation
+सिमुलेशन आज़माएँ
+உருவகப்படுத்தலை முயற்சி செய்
+
+Running the demo...
+डेमो चल रहा है...
+டெமோ இயங்குகிறது...
+
+Advanced tools
+उन्नत औज़ार
+மேம்பட்ட கருவிகள்
+
+Analyse a capture file
+कैप्चर फ़ाइल जाँचें
+கேப்சர் கோப்பைப் பகுப்பாய்
+
+Check a .pcap from a router or computer. Its model learned from office-network traffic (CIC-IDS2017), not phone traffic, and is never used for Guard warnings.
+राउटर या कंप्यूटर की .pcap फ़ाइल जाँचें। इसका मॉडल ऑफ़िस नेटवर्क (CIC-IDS2017) से सीखा है, फ़ोन से नहीं; गार्ड चेतावनियों में इस्तेमाल नहीं होता।
+ரவுட்டர் அல்லது கணினியின் .pcap கோப்பைச் சரிபார். இதன் மாதிரி அலுவலக நெட்வொர்க்கில் (CIC-IDS2017) கற்றது, ஃபோனில் அல்ல; காவல் எச்சரிக்கைகளுக்குப் பயன்படாது.
+
+Last check took {0} ms
+पिछली जाँच में {0} ms लगे
+கடைசிச் சோதனை {0} ms எடுத்தது
+
+Show the welcome screens again
+स्वागत स्क्रीन फिर दिखाएँ
+வரவேற்புத் திரைகளை மீண்டும் காட்டு
+
+Quiet hours
+शांत समय
+அமைதி நேரம்
+
+Warnings are silent from 22:00 to 07:00
+22:00 से 07:00 तक चेतावनी बिना आवाज़
+22:00 முதல் 07:00 வரை ஒலியின்றி எச்சரிக்கை
+
+Data use per app today
+आज हर ऐप का डेटा इस्तेमाल
+இன்று ஆப் வாரியாக டேட்டா பயன்பாடு
+
+Optional. With Usage access the Guard shows how much data each app used and marks unusual use. Only byte counts are read.
+वैकल्पिक। Usage access देने पर गार्ड हर ऐप का डेटा दिखाता है और असामान्य इस्तेमाल बताता है। सिर्फ़ डेटा की मात्रा पढ़ी जाती है।
+விருப்பத்தேர்வு. Usage access தந்தால் ஒவ்வொரு ஆப்பின் டேட்டாவையும் காட்டி, வழக்கமற்ற பயன்பாட்டைக் குறிக்கும். அளவு மட்டுமே படிக்கப்படும்.
+
+Allow Usage access
+Usage access दें
+Usage access அனுமதி
+
+No data use recorded today.
+आज कोई डेटा इस्तेमाल दर्ज नहीं।
+இன்று டேட்டா பயன்பாடு இல்லை.
+
+More than usual
+आम से ज़्यादा
+வழக்கத்தைவிட அதிகம்
+
+"More than usual" means over 50 MB and far above the app's usual day. It warns only after 7 days of learning.
+"आम से ज़्यादा" यानी 50 MB से ऊपर और ऐप के आम दिन से बहुत अधिक। चेतावनी 7 दिन सीखने के बाद ही।
+"வழக்கத்தைவிட அதிகம்" என்றால் 50 MB-க்கு மேல், ஆப்பின் வழக்கமான நாளைவிட மிக அதிகம். 7 நாள் கற்ற பின்பே எச்சரிக்கும்.
+
+Blocked sites
+ब्लॉक की गई साइटें
+தடுக்கப்பட்ட தளங்கள்
+
+Unblock
+अनब्लॉक
+தடை நீக்கு
+
+Clear the Guard log
+गार्ड का रिकॉर्ड मिटाएँ
+காவல் பதிவை அழி
+
+Clear the Guard log?
+गार्ड का रिकॉर्ड मिटाएँ?
+காவல் பதிவை அழிக்கவா?
+
+This deletes all saved warnings and app activity. It cannot be undone.
+सभी सेव चेतावनियाँ और गतिविधि मिट जाएँगी। वापस नहीं आएँगी।
+சேமித்த எச்சரிக்கைகளும் செயல்பாடும் நீங்கும். மீட்க முடியாது.
+
+Clear
+मिटाएँ
+அழி
+
+Keep
+रहने दें
+வைத்திரு
+
+Nothing leaves your phone
+आपके फ़ोन से कुछ बाहर नहीं जाता
+உங்கள் ஃபோனிலிருந்து எதுவும் வெளியேறாது
+
+Tap to close
+बंद करने के लिए दबाएँ
+மூடத் தட்டவும்
+
+Tap to see what Expose can and cannot do
+देखें Expose क्या कर सकता है और क्या नहीं
+Expose என்ன செய்யும், செய்யாது என்று பார்க்கத் தட்டவும்
+
+Nothing you check is uploaded. The internet permission is used only by the Network Guard, to pass your apps' DNS lookups on to your network's DNS server.
+आप जो जाँचते हैं वह कहीं नहीं भेजा जाता। इंटरनेट अनुमति सिर्फ़ नेटवर्क गार्ड इस्तेमाल करता है, ताकि आपके ऐप की DNS खोज आपके नेटवर्क के DNS सर्वर तक पहुँचे।
+நீங்கள் சரிபார்ப்பது எதுவும் அனுப்பப்படாது. இணைய அனுமதியை நெட்வொர்க் காவல் மட்டுமே பயன்படுத்தும்: உங்கள் ஆப்களின் DNS தேடலை உங்கள் நெட்வொர்க்கின் DNS சர்வருக்கு அனுப்ப.
+
+No SMS, notification or contacts access. For messages and links, Expose sees only what you paste, share or select.
+SMS, सूचना या संपर्क की अनुमति नहीं। मैसेज और लिंक में Expose सिर्फ़ वही देखता है जो आप पेस्ट, शेयर या चुनते हैं।
+SMS, அறிவிப்பு, தொடர்பு அணுகல் இல்லை. நீங்கள் ஒட்டும், பகிரும், தேர்ந்தெடுப்பதை மட்டுமே Expose பார்க்கும்.
+
+Network Guard (off until you turn it on) sees the site names your apps look up, and passes those lookups to your network's DNS server, encrypted where your phone already encrypts them.
+नेटवर्क गार्ड (आपके चालू करने तक बंद) आपके ऐप की साइट के नाम देखता है और खोज को नेटवर्क के DNS सर्वर तक पहुँचाता है, जहाँ फ़ोन पहले से एन्क्रिप्ट करता है वहाँ एन्क्रिप्टेड।
+நெட்வொர்க் காவல் (நீங்கள் இயக்கும் வரை அணைந்திருக்கும்) ஆப்கள் தேடும் தளப் பெயர்களைப் பார்த்து DNS சர்வருக்கு அனுப்பும்; ஃபோன் ஏற்கனவே மறையாக்கினால் மறையாக்கியே.
+
+It also reads the name of the app that made each lookup. It does not list or check your installed apps.
+किस ऐप ने खोज की, उसका नाम भी पढ़ता है। आपके इंस्टॉल ऐप की सूची या जाँच नहीं करता।
+தேடிய ஆப்பின் பெயரையும் படிக்கும். நிறுவிய ஆப்களைப் பட்டியலிடவோ சோதிக்கவோ செய்யாது.
+
+Usage access is optional: Expose reads only how much data each app used, to notice unusual use.
+Usage access वैकल्पिक है: Expose सिर्फ़ यह पढ़ता है कि हर ऐप ने कितना डेटा इस्तेमाल किया, ताकि असामान्य इस्तेमाल पकड़े।
+Usage access விருப்பத்தேர்வு: ஒவ்வொரு ஆப்பும் பயன்படுத்திய டேட்டா அளவை மட்டும் Expose படிக்கும்.
+
+The Guard log (app names and site names) is encrypted on this phone and deleted after 30 days.
+गार्ड रिकॉर्ड (ऐप और साइट के नाम) इसी फ़ोन पर एन्क्रिप्टेड है और 30 दिन बाद मिटता है।
+காவல் பதிவு (ஆப், தளப் பெயர்கள்) இந்த ஃபோனில் மறையாக்கப்பட்டு 30 நாளில் நீக்கப்படும்.
+
+Links are never opened to check them.
+जाँच के लिए लिंक कभी नहीं खोले जाते।
+சரிபார்க்க இணைப்புகள் ஒருபோதும் திறக்கப்படாது.
+
+The AI model runs on this phone; your text is never sent to a server.
+AI मॉडल इसी फ़ोन पर चलता है; आपका लिखा किसी सर्वर पर नहीं जाता।
+AI மாதிரி இந்த ஃபோனில் இயங்கும்; உங்கள் உரை சர்வருக்கு அனுப்பப்படாது.
+
+History is encrypted on this phone, codes and numbers hidden, deleted after 30 days. You can turn it off.
+इतिहास इसी फ़ोन पर एन्क्रिप्टेड है, कोड और नंबर छिपे, 30 दिन बाद मिटता है। इसे बंद कर सकते हैं।
+வரலாறு இந்த ஃபோனில் மறையாக்கப்பட்டது, குறியீடுகள் மறைக்கப்படும், 30 நாளில் நீங்கும். அணைக்கலாம்.
+
+Small
+छोटा
+சிறிய
+
+Default
+सामान्य
+இயல்பு அளவு
+
+Large
+बड़ा
+பெரிய
+
+Largest
+सबसे बड़ा
+மிகப் பெரிய
+
+Text size: {0}
+अक्षर का आकार: {0}
+எழுத்து அளவு: {0}
+
+Preview
+नमूना
+முன்னோட்டம்
+
+Your SBI KYC has expired. Update now or your account will be blocked.
+आपका SBI KYC खत्म हो गया है। अभी अपडेट करें वरना खाता बंद होगा।
+உங்கள் SBI KYC காலாவதியானது. இப்போது புதுப்பிக்கவும், இல்லையெனில் கணக்கு முடக்கப்படும்.
+
+Model and rules versions
+मॉडल और नियम के वर्ज़न
+மாதிரி, விதிப் பதிப்புகள்
+
+The Guard needs the VPN permission to see lookups.
+साइट के नाम देखने के लिए गार्ड को VPN अनुमति चाहिए।
+தளப் பெயர்களைப் பார்க்க காவலுக்கு VPN அனுமதி தேவை.
+
+System
+फ़ोन जैसा
+ஃபோன் போல
+
+Light
+उजला
+வெளிர்
+
+Dark
+गहरा
+அடர்
+
+RISK LEVEL
+खतरे का स्तर
+ஆபத்து நிலை
+
+Back to Home
+होम पर वापस
+முகப்புக்குத் திரும்பு
+
+Result
+नतीजा
+முடிவு
+
+Why this verdict
+यह नतीजा क्यों
+ஏன் இந்த முடிவு
+
+Check another
+दूसरा जाँचें
+இன்னொன்றைச் சரிபார்
+
+No warning signs found. That is not a guarantee
+खतरे के निशान नहीं मिले। यह गारंटी नहीं है
+எச்சரிக்கை அறிகுறிகள் இல்லை. இது உத்தரவாதம் அல்ல
+
+Very likely a scam
+बहुत संभव है कि यह धोखा है
+இது மோசடியாக இருக்க அதிக வாய்ப்பு
+
+A check could not finish
+एक जाँच पूरी नहीं हो सकी
+ஒரு சோதனை முடியவில்லை
+
+Can't check this
+इसे जाँच नहीं सकते
+இதைச் சரிபார்க்க முடியாது
+
+Paste one message or one link (up to 4 KB of text)
+एक मैसेज या एक लिंक पेस्ट करें (4 KB तक)
+ஒரு செய்தி அல்லது ஒரு இணைப்பை ஒட்டவும் (4 KB வரை)
+
+This input can't be checked (empty, too long or not text).
+इसे जाँच नहीं सकते (खाली, बहुत लंबा या टेक्स्ट नहीं)।
+இதைச் சரிபார்க்க முடியாது (வெற்று, மிக நீளம் அல்லது உரை அல்ல).
+
+Explained on-device by Llama 3.2
+फ़ोन पर Llama 3.2 ने समझाया
+ஃபோனிலேயே Llama 3.2 விளக்கியது
+
+The message
+मैसेज
+செய்தி
+
+Tap a marked part to see why. Shaded: a warning rule matched.
+कारण जानने के लिए रंगे हिस्से को दबाएँ। रंगा हुआ: चेतावनी नियम मिला।
+காரணம் அறியக் குறித்த பகுதியைத் தட்டவும். நிழலிட்டது: எச்சரிக்கை விதி பொருந்தியது.
+
+Tap a marked part to see why. Shaded: a warning rule matched. Underlined: words the scam-wording model reacted to.
+कारण जानने के लिए रंगे हिस्से को दबाएँ। रंगा हुआ: चेतावनी नियम मिला। रेखांकित: वे शब्द जिन पर धोखा पहचानने वाले मॉडल ने प्रतिक्रिया दी।
+காரணம் அறியக் குறித்த பகுதியைத் தட்டவும். நிழலிட்டது: எச்சரிக்கை விதி. அடிக்கோடிட்டது: மோசடிச் சொல் மாதிரி கவனித்த சொற்கள்.
+
+The scam-wording model reacted most to these words
+धोखा पहचानने वाले मॉडल ने इन शब्दों पर सबसे ज़्यादा प्रतिक्रिया दी
+மோசடிச் சொல் மாதிரி இந்தச் சொற்களை அதிகம் கவனித்தது
+
+Close
+बंद करें
+மூடு
+
+The link
+लिंक
+இணைப்பு
+
+Official or well-known site
+असली या जानी-मानी साइट
+அதிகாரப்பூர்வ அல்லது அறியப்பட்ட தளம்
+
+Not a known site
+अनजान साइट
+அறியப்படாத தளம்
+
+subdomain
+सबडोमेन
+துணை டொமைன்
+
+name
+नाम
+பெயர்
+
+ending
+अंत
+முடிவு
+
+path
+रास्ता
+பாதை
+
+The real site is {0}.
+असली साइट {0} है।
+உண்மையான தளம் {0}.
+
+The site that really owns a link is the name + ending, read from the right. Expose never opens links.
+लिंक का असली मालिक नाम + अंत होता है, दाईं ओर से पढ़ें। Expose लिंक कभी नहीं खोलता।
+இணைப்பின் உண்மையான உரிமையாளர் பெயர் + முடிவு; வலமிருந்து படிக்கவும். Expose இணைப்புகளைத் திறக்காது.
+
+Don't click
+क्लिक न करें
+அழுத்த வேண்டாம்
+
+Never share OTP
+OTP किसी को न दें
+OTP பகிர வேண்டாம்
+
+Delete it
+मिटा दें
+நீக்கவும்
+
+Block sender
+भेजने वाले को ब्लॉक करें
+அனுப்புநரைத் தடு
+
+Use the official app
+असली ऐप इस्तेमाल करें
+அதிகாரப்பூர்வ ஆப் பயன்படுத்து
+
+Call 1930
+1930 पर कॉल करें
+1930 ஐ அழைக்கவும்
+
+Report online
+ऑनलाइन शिकायत करें
+ஆன்லைனில் புகார்
+
+Report on Chakshu
+Chakshu पर शिकायत करें
+Chakshu இல் புகார்
+
+Check with sender
+भेजने वाले से पूछें
+அனுப்பியவரிடம் கேளுங்கள்
+
+Try again later
+बाद में फिर कोशिश करें
+பிறகு முயலவும்
+
+Open {0}
+{0} खोलें
+{0} ஐத் திற
+
+{0} The official site is {1}.
+{0} असली साइट {1} है।
+{0} அதிகாரப்பூர்வத் தளம் {1}.
+
+Opens the dialler
+डायलर खुलेगा
+டயலர் திறக்கும்
+
+Opens in your browser
+ब्राउज़र में खुलेगा
+உலாவியில் திறக்கும்
+
+Opens your phone's blocked numbers
+फ़ोन के ब्लॉक नंबर खुलेंगे
+ஃபோனின் தடுத்த எண்கள் திறக்கும்
+
+Technical details
+तकनीकी जानकारी
+தொழில்நுட்ப விவரங்கள்
+
+The warning is final. The on-device AI is writing a plainer headline; on slower phones this takes about a minute.
+चेतावनी पक्की है। फ़ोन का AI आसान शीर्षक लिख रहा है; धीमे फ़ोन पर लगभग एक मिनट लगता है।
+எச்சரிக்கை இறுதியானது. ஃபோனின் AI எளிய தலைப்பு எழுதுகிறது; மெதுவான ஃபோனில் சுமார் ஒரு நிமிடம்.
+
+Written on this phone by Llama 3.2 and checked against the evidence
+इसी फ़ोन पर Llama 3.2 ने लिखा और सबूतों से जाँचा
+இந்த ஃபோனில் Llama 3.2 எழுதி, ஆதாரங்களுடன் சரிபார்க்கப்பட்டது
+
+Written on this phone by Llama 3.2 and checked against the evidence · {0}
+इसी फ़ोन पर Llama 3.2 ने लिखा और सबूतों से जाँचा · {0}
+இந்த ஃபோனில் Llama 3.2 எழுதி, ஆதாரங்களுடன் சரிபார்க்கப்பட்டது · {0}
+
+Expose's fixed wording
+Expose के तय शब्द
+Expose-இன் நிலையான சொற்கள்
+
+Expose's fixed wording (the on-device AI took longer than 2 minutes)
+Expose के तय शब्द (फ़ोन के AI को 2 मिनट से ज़्यादा लगे)
+Expose-இன் நிலையான சொற்கள் (AI 2 நிமிடத்துக்கு மேல் எடுத்தது)
+
+Expose's fixed wording (the on-device AI's text did not pass the checks: {0})
+Expose के तय शब्द (AI का लिखा जाँच में पास नहीं हुआ: {0})
+Expose-இன் நிலையான சொற்கள் (AI உரை சோதனையில் தேறவில்லை: {0})
+
+See Llama's explanation in English
+Llama की अंग्रेज़ी व्याख्या देखें
+Llama-இன் ஆங்கில விளக்கத்தைப் பார்
+
+Written by Llama 3.2, in English
+Llama 3.2 ने अंग्रेज़ी में लिखा
+Llama 3.2 ஆங்கிலத்தில் எழுதியது
+
+Scam and fake-link check, on your phone
+धोखा और नकली लिंक की जाँच, आपके फ़ोन पर
+மோசடி, போலி இணைப்புச் சோதனை, உங்கள் ஃபோனிலேயே
+
+Check a message or link
+मैसेज या लिंक जाँचें
+செய்தி அல்லது இணைப்பைச் சரிபார்
+
+Paste from clipboard and check
+कॉपी किया हुआ पेस्ट करके जाँचें
+நகலெடுத்ததை ஒட்டிச் சரிபார்
+
+checked (last 30 days)
+जाँचे (पिछले 30 दिन)
+சரிபார்த்தவை (30 நாள்)
+
+warnings this week
+इस हफ़्ते की चेतावनियाँ
+இவ்வார எச்சரிக்கைகள்
+
+History is off, so these counts are not updated (Settings).
+इतिहास बंद है, इसलिए ये गिनती नहीं बदलती (सेटिंग)।
+வரலாறு அணைந்துள்ளதால் எண்ணிக்கை மாறாது (அமைப்புகள்).
+
+Spot the scam: today's tip
+धोखा पहचानें: आज की सलाह
+மோசடியைக் கண்டறி: இன்றைய குறிப்பு
+
+Play the quiz in Learn →
+सीखें में क्विज़ खेलें →
+கற்க பகுதியில் வினாடி வினா →
+
+Recent checks
+हाल की जाँच
+சமீபத்திய சோதனைகள்
+
+Nothing checked yet. Your checks appear here (kept on this phone only).
+अभी कुछ नहीं जाँचा। आपकी जाँच यहाँ दिखेगी (सिर्फ़ इस फ़ोन पर)।
+இன்னும் எதுவும் சரிபார்க்கவில்லை. சோதனைகள் இங்கே தெரியும் (இந்த ஃபோனில் மட்டும்).
+
+Paste the message or link
+मैसेज या लिंक पेस्ट करें
+செய்தி அல்லது இணைப்பை ஒட்டவும்
+
+Paste
+पेस्ट
+ஒட்டு
+
+Check
+जाँचें
+சரிபார்
+
+Checked on this phone: nothing you paste is sent anywhere.
+इसी फ़ोन पर जाँच होती है: आपका पेस्ट किया कहीं नहीं जाता।
+இந்த ஃபோனிலேயே சோதனை: நீங்கள் ஒட்டுவது எங்கும் அனுப்பப்படாது.
+
+Checking on your phone…
+आपके फ़ोन पर जाँच हो रही है…
+உங்கள் ஃபோனில் சரிபார்க்கிறது…
+
+Checking on your phone
+आपके फ़ोन पर जाँच हो रही है
+உங்கள் ஃபோனில் சரிபார்க்கிறது
+
+Yesterday
+कल
+நேற்று
+
+Delete all
+सब मिटाएँ
+அனைத்தும் அழி
+
+Kept on this phone for 30 days, encrypted. Codes and account numbers are hidden (••••).
+इस फ़ोन पर 30 दिन, एन्क्रिप्टेड। कोड और खाता नंबर छिपे रहते हैं (••••)।
+இந்த ஃபோனில் 30 நாள், மறையாக்கப்பட்டு. குறியீடுகளும் கணக்கு எண்களும் மறைக்கப்படும் (••••).
+
+Search your checks
+अपनी जाँच खोजें
+சோதனைகளைத் தேடு
+
+Clear search
+खोज हटाएँ
+தேடலை அழி
+
+All
+सभी
+அனைத்தும்
+
+Saving is off (Settings): new checks are not added.
+सेव बंद है (सेटिंग): नई जाँच नहीं जुड़ेगी।
+சேமிப்பு அணைந்துள்ளது (அமைப்புகள்): புதிய சோதனைகள் சேராது.
+
+No checks yet.
+अभी कोई जाँच नहीं।
+இன்னும் சோதனை இல்லை.
+
+Nothing matches.
+कुछ नहीं मिला।
+எதுவும் பொருந்தவில்லை.
+
+Delete all history?
+पूरा इतिहास मिटाएँ?
+முழு வரலாற்றையும் அழிக்கவா?
+
+This cannot be undone.
+यह वापस नहीं होगा।
+இதை மீட்க முடியாது.
+
+Delete
+मिटाएँ
+நீக்கு
+
+Cancel
+रद्द करें
+ரத்து
+
+Delete this check
+यह जाँच मिटाएँ
+இந்தச் சோதனையை நீக்கு
+
+Check deleted
+जाँच मिटा दी
+சோதனை நீக்கப்பட்டது
+
+Undo
+वापस लाएँ
+மீட்டெடு
+
+Know the tricks before they reach you. Works offline.
+ठगी के तरीके पहले जानें। बिना इंटरनेट चलता है।
+தந்திரங்களை முன்பே அறியுங்கள். இணையம் இல்லாமல் இயங்கும்.
+
+Common scams
+आम धोखे
+பொதுவான மோசடிகள்
+
+Spot the scam
+धोखा पहचानें
+மோசடியைக் கண்டறி
+
+Tap for red flags →
+खतरे के निशान देखने के लिए दबाएँ →
+எச்சரிக்கை அறிகுறிகளுக்குத் தட்டவும் →
+
+Score {0}
+अंक {0}
+மதிப்பெண் {0}
+
+Streak {0}
+लगातार {0}
+தொடர் {0}
+
+Best {0}
+सबसे अच्छा {0}
+சிறந்தது {0}
+
+Scam
+धोखा
+மோசடி
+
+Safe
+सुरक्षित
+பாதுகாப்பு
+
+Swipe the card left for scam, right for safe.
+धोखे के लिए कार्ड बाएँ, सुरक्षित के लिए दाएँ खिसकाएँ।
+மோசடி என்றால் இடப்புறம், பாதுகாப்பு என்றால் வலப்புறம் நகர்த்தவும்.
+
+Correct!
+सही!
+சரி!
+
+Not quite.
+सही नहीं।
+தவறு.
+
+Next question
+अगला सवाल
+அடுத்த கேள்வி
+
+Questions are example messages written for Expose's tests, not real messages.
+सवाल Expose की जाँच के लिए लिखे नमूना मैसेज हैं, असली नहीं।
+கேள்விகள் Expose சோதனைக்காக எழுதிய மாதிரிச் செய்திகள்; உண்மையானவை அல்ல.
+
+Answer: scam
+जवाब: धोखा
+விடை: மோசடி
+
+Answer: safe
+जवाब: सुरक्षित
+விடை: பாதுகாப்பு
+
+Scam or safe?
+धोखा या सुरक्षित?
+மோசடியா, பாதுகாப்பா?
+
+Checks scams and fake links
+धोखे और नकली लिंक जाँचता है
+மோசடிகளையும் போலி இணைப்புகளையும் சரிபார்க்கிறது
+
+Paste a message or a link. Expose tells you if it looks like a scam, and shows you exactly why.
+मैसेज या लिंक पेस्ट करें। Expose बताता है कि यह धोखा लगता है या नहीं, और क्यों।
+செய்தி அல்லது இணைப்பை ஒட்டுங்கள். அது மோசடி போலுள்ளதா, ஏன் என்று Expose காட்டும்.
+
+100% on your phone. Works offline.
+100% आपके फ़ोन पर। बिना इंटरनेट चलता है।
+100% உங்கள் ஃபோனில். இணையம் இல்லாமல் இயங்கும்.
+
+What you check stays on your phone, not even we see it. Expose uses the internet only if you turn on the Network Guard, to pass on your apps' site lookups.
+आपकी जाँच फ़ोन में ही रहती है, हम भी नहीं देखते। Expose इंटरनेट तभी इस्तेमाल करता है जब आप नेटवर्क गार्ड चालू करें, ताकि ऐप की साइट खोज आगे भेजे।
+நீங்கள் சரிபார்ப்பது ஃபோனிலேயே இருக்கும்; நாங்களும் பார்ப்பதில்லை. நெட்வொர்க் காவலை இயக்கினால் மட்டுமே, ஆப்களின் தளத் தேடலை அனுப்ப Expose இணையத்தைப் பயன்படுத்தும்.
+
+How to use it
+कैसे इस्तेमाल करें
+எப்படிப் பயன்படுத்துவது
+
+In your messages app, select the text and tap "Check with Expose", or use Share → Expose. You can also paste it here.
+मैसेज ऐप में टेक्स्ट चुनें और "Expose से जाँचें" दबाएँ, या शेयर → Expose। यहाँ पेस्ट भी कर सकते हैं।
+செய்தி ஆப்பில் உரையைத் தேர்ந்து "Expose மூலம் சரிபார்" தட்டவும், அல்லது பகிர் → Expose. இங்கேயும் ஒட்டலாம்.
+
+Select or share the text
+टेक्स्ट चुनें या शेयर करें
+உரையைத் தேர்ந்தெடுக்கவும் அல்லது பகிரவும்
+
+Tap "Check with Expose"
+"Expose से जाँचें" दबाएँ
+"Expose மூலம் சரிபார்" தட்டவும்
+
+Read the verdict and what to do
+नतीजा और क्या करना है पढ़ें
+முடிவையும் செய்ய வேண்டியதையும் படிக்கவும்
+
+Skip
+छोड़ें
+தவிர்
+
+Next
+आगे
+அடுத்து
+
+Get started
+शुरू करें
+தொடங்கு
+
+Page {0} of {1}
+पन्ना {0} / {1}
+பக்கம் {0} / {1}
+
+This phone has no such settings screen.
+इस फ़ोन में ऐसी सेटिंग स्क्रीन नहीं है।
+இந்த ஃபோனில் அத்தகைய அமைப்புத் திரை இல்லை.
+
+Open your messages app, tap the sender, and choose Block.
+मैसेज ऐप खोलें, भेजने वाले पर दबाएँ और ब्लॉक चुनें।
+செய்தி ஆப்பைத் திறந்து, அனுப்புநரைத் தட்டி, தடு என்பதைத் தேர்ந்தெடுக்கவும்.
+
+No app on this phone can open this.
+इस फ़ोन का कोई ऐप इसे नहीं खोल सकता।
+இதைத் திறக்கக்கூடிய ஆப் இந்த ஃபோனில் இல்லை.
+
+History could not be opened: {0}
+इतिहास नहीं खुल सका: {0}
+வரலாற்றைத் திறக்க முடியவில்லை: {0}
+
+{0} is blocked while the Guard is on.
+गार्ड चालू रहने तक {0} ब्लॉक है।
+காவல் இயங்கும் வரை {0} தடுக்கப்பட்டுள்ளது.
+
+Simulation failed: {0}
+सिमुलेशन नहीं चला: {0}
+உருவகப்படுத்தல் தோல்வி: {0}
+
+Llama writes English only, so in this language the fixed wording is used.
+Llama सिर्फ़ अंग्रेज़ी लिखता है, इसलिए इस भाषा में तय शब्द दिखते हैं।
+Llama ஆங்கிலம் மட்டுமே எழுதும்; எனவே இந்த மொழியில் நிலையான சொற்கள் காட்டப்படும்.
+
+UPI collect request
+UPI पैसे माँगने का अनुरोध
+UPI பணம் கேட்புக் கோரிக்கை
+
+A stranger sends a 'collect request' and says you will receive money if you enter your PIN.
+अनजान व्यक्ति 'कलेक्ट रिक्वेस्ट' भेजता है और कहता है कि PIN डालने पर पैसे मिलेंगे।
+அறியாதவர் 'கலெக்ட் கோரிக்கை' அனுப்பி, PIN போட்டால் பணம் வரும் என்கிறார்.
+
+You must enter a PIN to 'receive' money
+पैसे 'पाने' के लिए PIN माँगा जाता है
+பணம் 'பெற' PIN கேட்கிறது
+
+Hurry: 'offer ends in 5 minutes'
+जल्दी: '5 मिनट में ऑफ़र खत्म'
+அவசரம்: '5 நிமிடத்தில் சலுகை முடியும்'
+
+Unknown sender name
+भेजने वाले का अनजान नाम
+அறியாத அனுப்புநர் பெயர்
+
+Decline the request. A PIN is only ever for paying.
+अनुरोध ठुकराएँ। PIN सिर्फ़ पैसे देने के लिए होता है।
+கோரிக்கையை நிராகரிக்கவும். PIN பணம் செலுத்த மட்டுமே.
+
+KYC update
+KYC अपडेट
+KYC புதுப்பிப்பு
+
+An SMS says your bank KYC or PAN has expired and your account will be blocked today unless you click.
+SMS कहता है कि KYC या PAN खत्म हो गया है और क्लिक न किया तो आज खाता बंद होगा।
+KYC அல்லது PAN காலாவதியானது, அழுத்தாவிட்டால் இன்று கணக்கு முடங்கும் என SMS வருகிறது.
+
+Threat to block your account
+खाता बंद करने की धमकी
+கணக்கை முடக்கும் மிரட்டல்
+
+A link that is not your bank's site
+ऐसा लिंक जो आपके बैंक का नहीं
+உங்கள் வங்கித் தளம் அல்லாத இணைப்பு
+
+Deadline of hours
+कुछ घंटों की समय-सीमा
+சில மணி நேரக் காலக்கெடு
+
+Open your bank's own app. Never update KYC through a link.
+बैंक का अपना ऐप खोलें। लिंक से कभी KYC अपडेट न करें।
+வங்கியின் சொந்த ஆப்பைத் திறக்கவும். இணைப்பு வழியாக KYC புதுப்பிக்க வேண்டாம்.
+
+Parcel on hold
+पार्सल अटका है
+பார்சல் நிறுத்தப்பட்டது
+
+A 'courier' says your parcel is stuck and asks for a small fee or your address through a link.
+'कूरियर' कहता है कि पार्सल अटका है और लिंक से छोटी फ़ीस या पता माँगता है।
+பார்சல் நின்றுள்ளது என 'கூரியர்' கூறி, இணைப்பில் சிறு கட்டணம் அல்லது முகவரி கேட்கிறது.
+
+A parcel you did not order
+ऐसा पार्सल जो आपने नहीं मँगाया
+நீங்கள் ஆர்டர் செய்யாத பார்சல்
+
+Small fee to release it
+छुड़ाने के लिए छोटी फ़ीस
+விடுவிக்கச் சிறு கட்டணம்
+
+Odd web address
+अजीब वेब पता
+விசித்திரமான இணைய முகவரி
+
+Track parcels only in the courier's official app with your own tracking number.
+पार्सल सिर्फ़ कूरियर के असली ऐप में अपने ट्रैकिंग नंबर से देखें।
+கூரியரின் அதிகாரப்பூர்வ ஆப்பில் உங்கள் கண்காணிப்பு எண்ணால் மட்டும் பார்க்கவும்.
+
+Digital arrest
+डिजिटल अरेस्ट
+டிஜிட்டல் கைது
+
+Someone posing as CBI, police or customs says a case is filed against you and keeps you on a video call.
+कोई CBI, पुलिस या कस्टम बनकर कहता है कि आप पर केस है और वीडियो कॉल पर रोके रखता है।
+CBI, காவல் அல்லது சுங்கம் போல நடித்து, உங்கள் மீது வழக்கு எனக் கூறி வீடியோ அழைப்பில் வைத்திருப்பர்.
+
+'You are under digital arrest'
+'आप डिजिटल अरेस्ट में हैं'
+'நீங்கள் டிஜிட்டல் கைதில் உள்ளீர்கள்'
+
+Stay on the call, tell no one
+कॉल पर रहो, किसी को मत बताओ
+அழைப்பிலேயே இரு, யாரிடமும் சொல்லாதே
+
+Move money to a 'safe account'
+पैसे 'सुरक्षित खाते' में भेजो
+பணத்தைப் 'பாதுகாப்புக் கணக்கு'க்கு மாற்று
+
+Hang up. There is no such thing as a digital arrest. Call 1930 if money was sent.
+फ़ोन काटें। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती। पैसे भेजे हों तो 1930 पर कॉल करें।
+அழைப்பைத் துண்டிக்கவும். டிஜிட்டல் கைது என்று ஒன்றில்லை. பணம் அனுப்பியிருந்தால் 1930 ஐ அழைக்கவும்.
+
+Fake job / task scam
+नकली नौकरी / टास्क धोखा
+போலி வேலை / பணி மோசடி
+
+Easy money for liking videos or writing reviews; later you must 'deposit' to unlock bigger tasks.
+वीडियो लाइक या रिव्यू के आसान पैसे; बाद में बड़े काम के लिए 'जमा' माँगा जाता है।
+வீடியோ லைக், மதிப்புரைக்கு எளிய பணம்; பின்னர் பெரிய பணிக்கு 'வைப்பு' கேட்பர்.
+
+Paid for likes or reviews
+लाइक या रिव्यू के पैसे
+லைக், மதிப்புரைக்குப் பணம்
+
+Telegram or WhatsApp only
+सिर्फ़ Telegram या WhatsApp
+Telegram அல்லது WhatsApp மட்டும்
+
+Pay a deposit to earn more
+ज़्यादा कमाने के लिए पहले जमा करो
+அதிகம் சம்பாதிக்க வைப்புத் தொகை செலுத்து
+
+Real employers never ask you to pay. Stop and report.
+असली नियोक्ता कभी पैसे नहीं माँगते। रुकें और शिकायत करें।
+உண்மையான நிறுவனம் பணம் கேட்காது. நிறுத்திப் புகார் செய்யவும்.
+
+Banks never ask for your OTP, PIN or CVV. Not by SMS, call or chat.
+बैंक कभी OTP, PIN या CVV नहीं पूछते। न SMS, न कॉल, न चैट से।
+வங்கிகள் OTP, PIN, CVV கேட்காது. SMS, அழைப்பு, அரட்டை எதிலும் அல்ல.
+
+You never need a UPI PIN to receive money.
+पैसे पाने के लिए कभी UPI PIN नहीं लगता।
+பணம் பெற UPI PIN ஒருபோதும் தேவையில்லை.
+
+Read the web address from the right: in 'sbi.co.in.verify-kyc.top' the real site is verify-kyc.top.
+वेब पता दाईं ओर से पढ़ें: 'sbi.co.in.verify-kyc.top' में असली साइट verify-kyc.top है।
+முகவரியை வலமிருந்து படிக்கவும்: 'sbi.co.in.verify-kyc.top' இல் உண்மையான தளம் verify-kyc.top.
+
+A deadline of hours ('blocked today') is a pressure trick.
+कुछ घंटों की समय-सीमा ('आज बंद') दबाव डालने की चाल है।
+சில மணிக் கெடு ('இன்றே முடக்கம்') அழுத்தம் தரும் தந்திரம்.
+
+Lost money to a fraud? Call 1930 at once: the sooner, the better the chance of stopping it.
+धोखे में पैसे गए? तुरंत 1930 पर कॉल करें: जितनी जल्दी, रोकने का मौका उतना अच्छा।
+மோசடியில் பணம் போனதா? உடனே 1930 ஐ அழைக்கவும்: விரைவாகச் செய்தால் தடுக்கும் வாய்ப்பு அதிகம்.
+
+Police and CBI never question or 'arrest' anyone over a video call.
+पुलिस और CBI कभी वीडियो कॉल पर पूछताछ या 'गिरफ़्तारी' नहीं करते।
+காவல்துறை, CBI வீடியோ அழைப்பில் விசாரிக்கவோ 'கைது' செய்யவோ மாட்டார்கள்.
+
+Do not install screen-sharing apps (AnyDesk, TeamViewer) when a caller asks.
+कॉल करने वाले के कहने पर स्क्रीन-शेयर ऐप (AnyDesk, TeamViewer) न डालें।
+அழைப்பவர் சொன்னால் AnyDesk, TeamViewer போன்ற ஆப்களை நிறுவ வேண்டாம்.
+
+A message from a 'new number' asking for money: call the person's old number first.
+'नए नंबर' से पैसे माँगने का मैसेज: पहले उस व्यक्ति के पुराने नंबर पर कॉल करें।
+'புது எண்ணில்' பணம் கேட்டால், முதலில் அவரின் பழைய எண்ணை அழைக்கவும்.
+
+Look-alike letters fool the eye: 'paypa1' uses the digit 1, not the letter l.
+मिलते अक्षर आँख को धोखा देते हैं: 'paypa1' में अक्षर l नहीं, अंक 1 है।
+ஒத்த எழுத்துகள் ஏமாற்றும்: 'paypa1' இல் l அல்ல, எண் 1.
+
+Short links (bit.ly and others) hide where they go. Be extra careful with them.
+छोटे लिंक (bit.ly आदि) असली पता छिपाते हैं। इनसे ज़्यादा सावधान रहें।
+சுருக்க இணைப்புகள் (bit.ly போன்றவை) முகவரியை மறைக்கும். கூடுதல் கவனம் தேவை.
+
+Look at the real web address: brand names in the wrong place or odd endings (.top, .xyz) are warning signs.
+असली वेब पता देखें: गलत जगह ब्रांड का नाम या अजीब अंत (.top, .xyz) खतरे के निशान हैं।
+உண்மையான முகவரியைப் பாருங்கள்: தவறான இடத்தில் பிராண்ட் பெயர் அல்லது விசித்திர முடிவு (.top, .xyz) எச்சரிக்கை.
+
+You cannot win a lottery you never entered, and real prizes never ask for a fee first.
+जिस लॉटरी में भाग नहीं लिया वह नहीं जीत सकते, और असली इनाम पहले फ़ीस नहीं माँगते।
+பங்கேற்காத லாட்டரியை வெல்ல முடியாது; உண்மைப் பரிசுக்கு முன்கட்டணம் இல்லை.
+
+A threat that your account will be blocked plus a link is the classic phishing pattern.
+खाता बंद होने की धमकी के साथ लिंक, धोखे का पुराना तरीका है।
+கணக்கு முடங்கும் என மிரட்டி இணைப்பு தருவது வழக்கமான மோசடி முறை.
+
+A bill or recharge reminder with no unknown link and no threat is normal.
+बिना अनजान लिंक और धमकी के बिल या रिचार्ज की याद सामान्य है।
+அறியாத இணைப்போ மிரட்டலோ இல்லாத கட்டண நினைவூட்டல் இயல்பானது.
+
+A delivery update without a payment request or strange link is normal.
+बिना पैसे की माँग या अजीब लिंक के डिलीवरी की खबर सामान्य है।
+பணக் கோரிக்கையோ விசித்திர இணைப்போ இல்லாத டெலிவரி தகவல் இயல்பானது.
+
+A reminder that asks for no money or codes is normal.
+जो याद दिलाने वाला मैसेज पैसे या कोड न माँगे, वह सामान्य है।
+பணமோ குறியீடோ கேட்காத நினைவூட்டல் இயல்பானது.
+
+This is the organisation's real web address.
+यह संस्था का असली वेब पता है।
+இது நிறுவனத்தின் உண்மையான இணைய முகவரி.
+
+A plain transaction alert with no link and no request for details is normal.
+बिना लिंक और जानकारी माँगे सादा लेन-देन संदेश सामान्य है।
+இணைப்போ விவரக் கோரிக்கையோ இல்லாத பரிவர்த்தனைத் தகவல் இயல்பானது.
+
+Banks never block your account through an SMS link. KYC is updated in the bank's own app or branch.
+बैंक SMS लिंक से खाता बंद नहीं करते। KYC बैंक के ऐप या शाखा में अपडेट होता है।
+வங்கிகள் SMS இணைப்பால் கணக்கை முடக்காது. KYC வங்கி ஆப் அல்லது கிளையில் புதுப்பிக்கப்படும்.
+
+A 'new number' asking urgently for money: call the person on their old number first.
+'नया नंबर' तुरंत पैसे माँगे तो पहले पुराने नंबर पर कॉल करें।
+'புது எண்' அவசரமாகப் பணம் கேட்டால் முதலில் பழைய எண்ணை அழைக்கவும்.
+
+An ordinary advert: annoying perhaps, but it does not try to take your codes or money.
+आम विज्ञापन: परेशान कर सकता है, पर कोड या पैसे नहीं लेता।
+சாதாரண விளம்பரம்: தொந்தரவாக இருக்கலாம், ஆனால் குறியீடோ பணமோ கேட்காது.
+
+Electricity boards send notices through official channels, not 'call this number tonight' SMS.
+बिजली विभाग आधिकारिक तरीके से सूचना देता है, 'आज रात इस नंबर पर कॉल करो' वाले SMS से नहीं।
+மின் வாரியம் அதிகாரப்பூர்வ வழியில் அறிவிக்கும்; 'இன்றிரவு அழையுங்கள்' SMS அல்ல.
+
+An everyday personal message with no money request or link is normal.
+बिना पैसे की माँग या लिंक का निजी मैसेज सामान्य है।
+பணக் கோரிக்கையோ இணைப்போ இல்லாத தனிப்பட்ட செய்தி இயல்பானது.
+
+Never install AnyDesk, TeamViewer or similar apps on request: they let a stranger control your phone.
+किसी के कहने पर AnyDesk, TeamViewer जैसे ऐप कभी न डालें: अनजान आदमी आपका फ़ोन चला सकता है।
+யார் சொன்னாலும் AnyDesk, TeamViewer நிறுவ வேண்டாம்: அறியாதவர் உங்கள் ஃபோனை இயக்க முடியும்.
+
+Real jobs do not pay you for likes or reviews and then ask you to deposit money for 'tasks'.
+असली नौकरी लाइक के पैसे देकर बाद में 'टास्क' के लिए जमा नहीं माँगती।
+உண்மையான வேலை லைக்குக்குப் பணம் தந்து பின் 'பணி'க்கு வைப்பு கேட்காது.
+
+A booking update from a known service, with no request, is normal.
+जानी-पहचानी सेवा की बुकिंग खबर, बिना किसी माँग के, सामान्य है।
+அறிந்த சேவையின் முன்பதிவுத் தகவல், கோரிக்கை இல்லையெனில் இயல்பானது.
+
+A payment confirmation that asks nothing of you is normal.
+भुगतान की पुष्टि जो कुछ न माँगे, सामान्य है।
+எதுவும் கேட்காத பணப் பரிவர்த்தனை உறுதி இயல்பானது.
+
+You never need to enter your UPI PIN to RECEIVE money. A PIN is only for paying.
+पैसे पाने के लिए UPI PIN कभी नहीं डालना होता। PIN सिर्फ़ देने के लिए है।
+பணம் பெற UPI PIN போட வேண்டியதில்லை. PIN செலுத்த மட்டுமே.
+
+Reward points and refunds do not 'expire today' behind a link that asks for card details.
+रिवॉर्ड या रिफ़ंड कार्ड जानकारी माँगने वाले लिंक के पीछे 'आज खत्म' नहीं होते।
+ரிவார்டோ பணத்திருப்பமோ கார்டு விவரம் கேட்கும் இணைப்பில் 'இன்றே காலாவதி' ஆகாது.
+
+A real OTP message only gives a code and tells you NOT to share it. It asks you to do nothing else.
+असली OTP मैसेज सिर्फ़ कोड देता है और कहता है कि किसी को न बताएँ। और कुछ नहीं माँगता।
+உண்மையான OTP செய்தி குறியீடு தந்து பகிர வேண்டாம் என்னும். வேறெதுவும் கேட்காது.
+
+Instant loans with 'no documents' are a common trap for harassment and hidden charges.
+'बिना कागज़' तुरंत लोन परेशान करने और छिपे खर्च का आम जाल है।
+'ஆவணம் வேண்டாம்' உடனடிக் கடன் தொல்லை, மறைமுகக் கட்டணத்துக்கான பொறி.
+
+Traffic fines are paid on the official e-challan site, not through an unknown link.
+ट्रैफ़िक जुर्माना असली e-challan साइट पर भरें, अनजान लिंक से नहीं।
+போக்குவரத்து அபராதம் அதிகாரப்பூர்வ e-challan தளத்தில் செலுத்தவும்; அறியாத இணைப்பில் அல்ல.
+
+Police, CBI or courts never arrest anyone over a video call or ask you to move money to a 'safe account'.
+पुलिस, CBI या अदालत वीडियो कॉल पर गिरफ़्तार नहीं करती, न पैसे 'सुरक्षित खाते' में भेजने को कहती है।
+காவல், CBI, நீதிமன்றம் வீடியோ அழைப்பில் கைது செய்யாது; 'பாதுகாப்புக் கணக்கு'க்குப் பணம் கேட்காது.
+
+No bank, courier or company will ever ask you to share an OTP. The OTP is the key to your money.
+कोई बैंक, कूरियर या कंपनी OTP नहीं माँगती। OTP आपके पैसे की चाबी है।
+எந்த வங்கியோ நிறுவனமோ OTP கேட்காது. OTP உங்கள் பணத்தின் சாவி.
+
+The link goes to the company's real website.
+लिंक कंपनी की असली वेबसाइट पर जाता है।
+இணைப்பு நிறுவனத்தின் உண்மையான இணையதளத்துக்குச் செல்கிறது.
+
+Awareness messages warn you; they do not ask for codes or money.
+जागरूकता वाले मैसेज सावधान करते हैं; कोड या पैसे नहीं माँगते।
+விழிப்புணர்வுச் செய்திகள் எச்சரிக்கும்; குறியீடோ பணமோ கேட்காது.
+
+Couriers do not ask for a small 'fee' through a random link to release a parcel.
+कूरियर पार्सल छुड़ाने के लिए अनजान लिंक से 'फ़ीस' नहीं माँगते।
+பார்சலை விடுவிக்கக் கூரியர் அறியாத இணைப்பில் 'கட்டணம்' கேட்காது.
+
+Telecom companies do not block your SIM over SMS unless you call a random number.
+टेलीकॉम कंपनी SMS भेजकर, किसी नंबर पर कॉल न करने पर, SIM बंद नहीं करती।
+தெரியாத எண்ணை அழைக்காவிட்டால் SIM முடக்கம் என டெலிகாம் நிறுவனம் SMS அனுப்பாது.
+
+WINNER! You are selected as the winner of a Tata Safari. Pay registration fee Rs 9,999 to claim the prize.
+विजेता! आप Tata Safari के विजेता चुने गए हैं। इनाम के लिए Rs 9,999 रजिस्ट्रेशन फ़ीस भरें।
+வெற்றி! நீங்கள் Tata Safari வென்றுள்ளீர்கள். பரிசு பெற Rs 9,999 பதிவுக் கட்டணம் செலுத்தவும்.
+
+Your Netflix subscription payment failed. Update your card details at http://netflix-billing-update.com
+आपका Netflix भुगतान विफल हुआ। कार्ड जानकारी अपडेट करें http://netflix-billing-update.com
+உங்கள் Netflix கட்டணம் தோல்வி. கார்டு விவரங்களைப் புதுப்பிக்கவும் http://netflix-billing-update.com
+
+Recharge of Rs 299 successful for 98XXXXXX10. Validity 28 days. -Vi
+98XXXXXX10 पर Rs 299 का रिचार्ज सफल। वैधता 28 दिन। -Vi
+98XXXXXX10 க்கு Rs 299 ரீசார்ஜ் வெற்றி. செல்லுபடி 28 நாள். -Vi
+
+Your Flipkart order for Boat Earphones has been shipped. Expected delivery by Friday.
+आपका Flipkart ऑर्डर (Boat Earphones) भेज दिया गया है। शुक्रवार तक पहुँचेगा।
+உங்கள் Flipkart ஆர்டர் (Boat Earphones) அனுப்பப்பட்டது. வெள்ளிக்குள் வரும்.
+
+Your vaccination slot is booked for 06-12-2026 at 11 AM at PHC Velachery.
+आपका टीका समय 06-12-2026 को 11 बजे PHC Velachery में तय है।
+உங்கள் தடுப்பூசி நேரம் 06-12-2026 காலை 11 மணிக்கு PHC Velachery-இல் பதிவானது.
+
+Fixed deposit no. XX8812 of Rs 50,000 renewed for 1 year at 7.1% p.a. -Bank of Baroda
+Rs 50,000 की FD XX8812, 7.1% पर 1 साल के लिए दोबारा हुई। -Bank of Baroda
+Rs 50,000 வைப்பு XX8812, 7.1% வட்டியில் 1 ஆண்டுக்குப் புதுப்பிக்கப்பட்டது. -Bank of Baroda
+
+Paytm KYC expired. Your wallet will be suspended within 2 hours. Verify Aadhaar at http://paytm-kyc-verify.online
+Paytm KYC खत्म। 2 घंटे में वॉलेट बंद होगा। आधार जाँचें http://paytm-kyc-verify.online
+Paytm KYC காலாவதி. 2 மணி நேரத்தில் வாலட் முடங்கும். ஆதார் சரிபார்க்கவும் http://paytm-kyc-verify.online
+
+Papa my phone is broken, this is my new number. Need to pay 5000 fees today.
+पापा मेरा फ़ोन टूट गया, यह नया नंबर है। आज 5000 फ़ीस भरनी है।
+அப்பா, என் ஃபோன் உடைந்துவிட்டது, இது புது எண். இன்று 5000 கட்டணம் செலுத்த வேண்டும்.
+
+Learn Python in 30 days! Join our weekend batch at the community centre.
+30 दिन में Python सीखें! सामुदायिक केंद्र के वीकेंड बैच में जुड़ें।
+30 நாளில் Python கற்கலாம்! சமூக மையத்தின் வார இறுதி வகுப்பில் சேருங்கள்.
+
+EB NOTICE: Your power supply will be cut off tonight. Bill not updated. Contact officer on WhatsApp 7012345678
+बिजली सूचना: आज रात आपकी बिजली कटेगी। बिल अपडेट नहीं। अधिकारी को WhatsApp करें 7012345678
+EB அறிவிப்பு: இன்றிரவு மின்சாரம் துண்டிக்கப்படும். பில் புதுப்பிக்கப்படவில்லை. அதிகாரியை WhatsApp இல் தொடர்பு கொள்ளவும் 7012345678
+
+Your Uber ride with Ramesh is arriving in 3 minutes.
+Ramesh वाली आपकी Uber 3 मिनट में पहुँचेगी।
+Ramesh ஓட்டும் உங்கள் Uber 3 நிமிடத்தில் வரும்.
+
+Dear customer, to avoid account freeze please install AnyDesk and share the code with our bank executive.
+प्रिय ग्राहक, खाता फ़्रीज़ से बचने के लिए AnyDesk डालें और कोड हमारे बैंक कर्मचारी को बताएँ।
+அன்பார்ந்த வாடிக்கையாளரே, கணக்கு முடக்கத்தைத் தவிர்க்க AnyDesk நிறுவி குறியீட்டை வங்கி அலுவலரிடம் பகிரவும்.
+
+Hello, we are hiring for Amazon part time. Earn Rs 800 per task by rating products. Contact us on WhatsApp.
+नमस्ते, Amazon पार्ट-टाइम भर्ती। सामान को रेटिंग देकर हर काम के Rs 800 कमाएँ। WhatsApp करें।
+வணக்கம், Amazon பகுதி நேர வேலை. பொருட்களை மதிப்பிட்டு ஒரு பணிக்கு Rs 800 சம்பாதிக்கலாம். WhatsApp இல் தொடர்பு கொள்ளவும்.
+
+Your Redbus ticket for 05-12-2026 Chennai to Madurai is confirmed. Bus departs at 9:30 PM.
+05-12-2026 चेन्नई से मदुरै का आपका Redbus टिकट पक्का है। बस रात 9:30 बजे चलेगी।
+05-12-2026 சென்னை - மதுரை Redbus டிக்கெட் உறுதி. பேருந்து இரவு 9:30க்குப் புறப்படும்.
+
+Your UPI Lite balance is Rs 120. Add money in the app to keep paying offline.
+आपका UPI Lite बैलेंस Rs 120 है। बिना इंटरनेट भुगतान के लिए ऐप में पैसे डालें।
+உங்கள் UPI Lite இருப்பு Rs 120. இணையமின்றிச் செலுத்த ஆப்பில் பணம் சேர்க்கவும்.
+
+Congrats! To receive Rs 2,000 cashback enter UPI PIN on the next screen.
+बधाई! Rs 2,000 कैशबैक पाने के लिए अगली स्क्रीन पर UPI PIN डालें।
+வாழ்த்துகள்! Rs 2,000 கேஷ்பேக் பெற அடுத்த திரையில் UPI PIN போடவும்.
+
+Download this APK to update your KYC.
+KYC अपडेट करने के लिए यह APK डाउनलोड करें।
+KYC புதுப்பிக்க இந்த APK-ஐப் பதிவிறக்கவும்.
+
+G-482019 is your Google verification code.
+G-482019 आपका Google जाँच कोड है।
+G-482019 உங்கள் Google சரிபார்ப்புக் குறியீடு.
+
+Instant personal loan without CIBIL check, apply on WhatsApp.
+बिना CIBIL जाँच तुरंत पर्सनल लोन, WhatsApp पर आवेदन करें।
+CIBIL சோதனை இல்லாமல் உடனடித் தனிநபர் கடன், WhatsApp இல் விண்ணப்பிக்கவும்.
+
+Your vehicle has an unpaid challan. Pay within 24 hours or your licence will be suspended: http://echallan.pay-now.click
+आपके वाहन का चालान बाकी है। 24 घंटे में भरें वरना लाइसेंस निलंबित होगा: http://echallan.pay-now.click
+உங்கள் வாகனத்தில் செலுத்தாத அபராதம் உள்ளது. 24 மணி நேரத்தில் செலுத்தாவிட்டால் உரிமம் நிறுத்தப்படும்: http://echallan.pay-now.click
+
+TRAI: your number is linked to illegal activity, a case is registered with Mumbai police. Stay on the line or your number will be blocked.
+TRAI: आपका नंबर गैरकानूनी काम से जुड़ा है, मुंबई पुलिस में केस दर्ज है। लाइन पर रहें वरना नंबर बंद होगा।
+TRAI: உங்கள் எண் சட்டவிரோதச் செயலுடன் தொடர்புடையது, மும்பை காவலில் வழக்கு. இணைப்பில் இருங்கள், இல்லையெனில் எண் முடங்கும்.
+
+Sir kindly share your net banking password for the verification.
+सर, कृपया जाँच के लिए अपना नेट बैंकिंग पासवर्ड बताएँ।
+சார், சரிபார்ப்புக்கு உங்கள் நெட் பேங்கிங் கடவுச்சொல்லைப் பகிரவும்.
+
+Book your vaccination at https://www.cowin.gov.in
+अपना टीका बुक करें https://www.cowin.gov.in
+உங்கள் தடுப்பூசியை முன்பதிவு செய்யவும் https://www.cowin.gov.in
+
+Your Aadhaar has been successfully updated. Download the updated copy from uidai.gov.in
+आपका आधार अपडेट हो गया है। नई कॉपी uidai.gov.in से डाउनलोड करें
+உங்கள் ஆதார் புதுப்பிக்கப்பட்டது. புதிய நகலை uidai.gov.in இல் பதிவிறக்கவும்
+
+India Post: your package could not be delivered due to incomplete address. Update address here: http://indiapost-redelivery.top
+India Post: अधूरे पते के कारण पार्सल नहीं पहुँचा। पता अपडेट करें: http://indiapost-redelivery.top
+India Post: முழுமையற்ற முகவரியால் பார்சல் சேரவில்லை. முகவரியைப் புதுப்பிக்கவும்: http://indiapost-redelivery.top
+
+Your SIM card will be deactivated within 2 hours as per TRAI order. Press 9 to speak to customer care.
+TRAI आदेश से आपका SIM 2 घंटे में बंद होगा। कस्टमर केयर से बात के लिए 9 दबाएँ।
+TRAI உத்தரவின்படி உங்கள் SIM 2 மணி நேரத்தில் முடங்கும். வாடிக்கையாளர் சேவைக்கு 9 அழுத்தவும்.
