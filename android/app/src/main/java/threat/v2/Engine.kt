@@ -113,7 +113,7 @@ class EngineV2(
     private val explain: ExplainV2,
     private val hmac: () -> Mac,
 ) {
-    private val norm = UrlNorm(a)
+    val norm = UrlNorm(a)
     private val brands = Brands(a, norm)
     val rules = RulesV2(a, norm, brands)
     private val entities = EntitiesV2(a)

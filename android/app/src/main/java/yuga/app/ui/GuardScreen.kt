@@ -275,7 +275,7 @@ fun GuardAlertScreen(
     title: String, domain: String, qname: String, verdict: String, facts: List<String>, headline: String, actionIds: List<String>,
     status: String, explaining: Boolean, isBlocked: Boolean, actionText: (String) -> String,
     onBack: () -> Unit, onExplain: (() -> Unit)?, onBlock: (() -> Unit)?, onAppSettings: (() -> Unit)?, onDismiss: (() -> Unit)?,
-    footnote: String? = null, subtitle: String? = null, testWarning: Boolean = false, fromAdbShell: Boolean = false,
+    footnote: String? = null, subtitle: String? = null, testWarning: Boolean = false, fromAdbShell: Boolean = false, extra: Pair<String, () -> Unit>? = null, note: String? = null,
 ) {
     val v = verdictOf(verdict)
     val c = v.colors()
@@ -339,6 +339,8 @@ fun GuardAlertScreen(
                 Text("Open the app's settings")
             }
             if (onDismiss != null) TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("I know this app, dismiss") }
+            note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            extra?.let { (label, run) -> Button(onClick = run, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(label) } }
             footnote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }

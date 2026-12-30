@@ -81,7 +81,7 @@ class ExplainV2(json: String) {
             .sortedBy { severityOrder[(it.severity?.ifEmpty { null } ?: it.band)] ?: 9 }      // stable, like Python
         val seen = HashSet<String>()
         val out = ArrayList<Pair<String, String>>()
-        for (s in sigs) if (seen.add(s.id!!)) out.add(s.id to oneLine(s.fact!!))
+        for (s in sigs) if (seen.add(s.id!!)) out.add(s.id to oneLine(redact(s.fact!!)))
         return out.take(maxCards)
     }
 
@@ -232,6 +232,12 @@ class ExplainV2(json: String) {
             if (b.isNotEmpty()) words.add(b.toString())
             return safeForPrompt(words.joinToString(" "))
         }
+
+        private val phoneRun = Regex("(?<![\\w./-])\\+?[0-9](?:[ -]?[0-9]){9,}(?![\\w./-])")
+        private val otpRun = Regex("\\b(otp|code|pin)([^0-9a-z]{0,6})[0-9]{4,8}\\b", RegexOption.IGNORE_CASE)
+
+        /** Phone numbers and one-time codes never reach Llama (same rule as core/explain_v2.py). */
+        fun redact(s: String) = otpRun.replace(phoneRun.replace(s, "[NUMBER]")) { "${it.groupValues[1]}${it.groupValues[2]}[OTP]" }
 
         fun safeForPrompt(s: String) = s.replace("<|", "< |").replace("|>", "| >")
 

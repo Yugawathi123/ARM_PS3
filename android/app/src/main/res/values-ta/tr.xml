@@ -219,7 +219,7 @@
   <string name="tr_tap_to_close_775cc3">மூடத் தட்டவும்</string>
   <string name="tr_tap_to_see_what_expose_can_and_cannot_do_28d8db">Expose என்ன செய்யும், செய்யாது என்று பார்க்கத் தட்டவும்</string>
   <string name="tr_nothing_you_check_is_uploaded_the_intern_d947e7">நீங்கள் சரிபார்ப்பது எதுவும் அனுப்பப்படாது. இணைய அனுமதியை நெட்வொர்க் காவல் மட்டுமே பயன்படுத்தும்: உங்கள் ஆப்களின் DNS தேடலை உங்கள் நெட்வொர்க்கின் DNS சர்வருக்கு அனுப்ப.</string>
-  <string name="tr_no_sms_notification_or_contacts_access_f_d32516">SMS, அறிவிப்பு, தொடர்பு அணுகல் இல்லை. நீங்கள் ஒட்டும், பகிரும், தேர்ந்தெடுப்பதை மட்டுமே Expose பார்க்கும்.</string>
+  <string name="tr_no_notification_or_contacts_access_expos_baa916">அறிவிப்பு, தொடர்பு அணுகல் இல்லை. \"புதிய SMS-ஐத் தானாகச் சரிபார்\" இயக்கினால் மட்டுமே Expose SMS படிக்கும்: புதிய செய்திகள் மட்டும், இந்த ஃபோனிலேயே. பழைய செய்திகளைப் படிக்க முடியாது.</string>
   <string name="tr_network_guard_off_until_you_turn_it_on_s_f28f5b">நெட்வொர்க் காவல் (நீங்கள் இயக்கும் வரை அணைந்திருக்கும்) ஆப்கள் தேடும் தளப் பெயர்களைப் பார்த்து DNS சர்வருக்கு அனுப்பும்; ஃபோன் ஏற்கனவே மறையாக்கினால் மறையாக்கியே.</string>
   <string name="tr_it_also_reads_the_name_of_the_app_that_m_d3f3b1">தேடிய ஆப்பின் பெயரையும் படிக்கும். நிறுவிய ஆப்களைப் பட்டியலிடவோ சோதிக்கவோ செய்யாது.</string>
   <string name="tr_usage_access_is_optional_expose_reads_on_34d6d7">Usage access விருப்பத்தேர்வு: ஒவ்வொரு ஆப்பும் பயன்படுத்திய டேட்டா அளவை மட்டும் Expose படிக்கும்.</string>
@@ -452,4 +452,26 @@
   <string name="tr_your_aadhaar_has_been_successfully_updat_56f92b">உங்கள் ஆதார் புதுப்பிக்கப்பட்டது. புதிய நகலை uidai.gov.in இல் பதிவிறக்கவும்</string>
   <string name="tr_india_post_your_package_could_not_be_del_4f30b4">India Post: முழுமையற்ற முகவரியால் பார்சல் சேரவில்லை. முகவரியைப் புதுப்பிக்கவும்: http://indiapost-redelivery.top</string>
   <string name="tr_your_sim_card_will_be_deactivated_within_2cc13e">TRAI உத்தரவின்படி உங்கள் SIM 2 மணி நேரத்தில் முடங்கும். வாடிக்கையாளர் சேவைக்கு 9 அழுத்தவும்.</string>
+  <string name="tr_sms_9e10d4">SMS</string>
+  <string name="tr_check_new_sms_automatically_1e58dc">புதிய SMS-ஐத் தானாகச் சரிபார்</string>
+  <string name="tr_warns_you_about_scam_messages_as_they_ar_937894">மோசடிச் செய்திகள் வரும்போதே எச்சரிக்கும்</string>
+  <string name="tr_check_new_sms_automatically_e05e24">புதிய SMS-ஐத் தானாகச் சரிபார்க்கவா?</string>
+  <string name="tr_android_will_ask_to_let_expose_receive_n_9ad29e">Expose புதிய SMS பெற Android அனுமதி கேட்கும். ஒவ்வொரு புதிய செய்தியும் இந்த ஃபோனிலேயே சரிபார்க்கப்படும்; சேமிக்கப்படாது. Expose பழைய செய்திகளைப் படிக்க முடியாது; எதுவும் எங்கும் அனுப்பப்படாது. செய்தி ஆபத்தானால் தளப் பெயரும் காரணமும் மட்டும் 30 நாள் வைக்கப்படும்.</string>
+  <string name="tr_continue_2e0262">தொடர்</string>
+  <string name="tr_not_now_e45714">இப்போது வேண்டாம்</string>
+  <string name="tr_delete_all_my_data_1af3ad">என் எல்லாத் தரவையும் அழி</string>
+  <string name="tr_delete_all_my_data_1af319">எல்லாத் தரவையும் அழிக்கவா?</string>
+  <string name="tr_history_warnings_the_guard_log_blocked_s_d0507b">வரலாறு, எச்சரிக்கைகள், காவல் பதிவு, தடுத்த தளங்கள், அமைப்புகள் நீங்கும். மீட்க முடியாது.</string>
+  <string name="tr_sms_warnings_110602">SMS எச்சரிக்கைகள்</string>
+  <string name="tr_sms_warning_a9f75a">SMS எச்சரிக்கை</string>
+  <string name="tr_expose_warning_123c65">Expose எச்சரிக்கை</string>
+  <string name="tr_do_not_open_this_link_114f49">இந்த இணைப்பைத் திறக்க வேண்டாம்</string>
+  <string name="tr_do_not_reply_or_share_your_otp_b7abcc">பதிலளிக்க வேண்டாம், OTP பகிர வேண்டாம்</string>
+  <string name="tr_network_guard_is_off_turn_it_on_to_be_wa_4d92e5">நெட்வொர்க் காவல் அணைந்துள்ளது. ஒரு ஆப் இந்தத் தளத்தைத் தொடர்பு கொண்டால் எச்சரிக்கை பெற இயக்கவும்.</string>
+  <string name="tr_turn_on_network_guard_bfda67">நெட்வொர்க் காவலை இயக்கு</string>
+  <string name="tr_without_the_sms_permission_new_messages__26cdf5">SMS அனுமதி இல்லாமல் புதிய செய்திகள் சரிபார்க்கப்படாது. ஒட்டியோ பகிர்ந்தோ சரிபார்க்கலாம்.</string>
+  <string name="tr_all_saved_data_was_deleted_b49836">சேமித்த எல்லாத் தரவும் நீக்கப்பட்டது.</string>
+  <string name="tr_contacted_a_site_from_a_warned_message_eda832">எச்சரித்த செய்தியின் தளத்தைத் தொடர்பு கொண்டது</string>
+  <string name="tr_be_careful_an_app_contacted_a_site_from__a7afa0">கவனம்: உங்களுக்கு எச்சரித்த செய்தியின் தளத்தை ஒரு ஆப் தொடர்பு கொண்டது.</string>
+  <string name="tr_0_contacted_1_which_a_message_warned_abo_566bc1">%1$s %2$s-ஐத் தொடர்பு கொண்டது; இது எச்சரித்த செய்தியில் இருந்த தளம்: %3$s</string>
 </resources>

@@ -124,7 +124,7 @@ GitHub Actions runs the Python tests and the golden suite on every push.
 
 ## Privacy
 
-- No SMS, notification-listener, accessibility, contacts, location or app-scanning permission.
+- SMS: only if you turn on "Check new SMS automatically" (`RECEIVE_SMS`, new messages only; details in [docs/PRIVACY.md](docs/PRIVACY.md)). No `READ_SMS`, notification-listener, accessibility, contacts, location or app-scanning permission.
 - INTERNET is used only by the Network Guard to pass other apps' DNS lookups on; Expose itself never connects anywhere
   (no analytics, no downloads; `scripts/check_no_own_connections.sh` enforces this in the build).
 - The Guard is off by default, sees only site names, and keeps an encrypted log of names for 30 days.

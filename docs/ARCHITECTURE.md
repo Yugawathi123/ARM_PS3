@@ -12,7 +12,7 @@ The status column shows the state on branch `restructure-v2` after Phase 3. Evid
 1. **The verdict is deterministic.** Rules and calibrated detectors decide it. Llama may only explain it, and can never lower it.
 2. **Instant answer first, a better one later.** The verdict and a template explanation appear in under 150 ms. The Llama text replaces the template only after it passes validation.
 3. **Honest labels.** "No threats found (not verified safe)". Rules report severity. Only ML signals carry a calibrated score, with its measured ECE.
-4. **Least privilege.** Messages: tier 0 only (paste, share and text selection); no SMS, notification or app-scan permissions. The Network Guard adds INTERNET and one foreground VpnService that routes only DNS; the app never opens a connection of its own (docs/DNS_GUARD.md).
+4. **Least privilege.** Messages: paste, share and text selection, plus an optional check of new SMS (`RECEIVE_SMS`, off by default); no notification or app-scan permissions. The Network Guard adds INTERNET and one foreground VpnService that routes only DNS; the app never opens a connection of its own (docs/DNS_GUARD.md).
 5. **Zero exfiltration.** No user content leaves the phone. Suspicious URLs are never opened.
 6. **Measured, not claimed.** Every number comes from a scripted benchmark.
 
@@ -116,7 +116,7 @@ Llama now runs after the verdict with a 120 s budget); peak RAM 1.17 GB with Lla
 
 ## Android app (Phase 6)
 - `yuga.app` (namespace) / application id `in.yuga.threatassistant`. Compose + Material 3, one `MainViewModel`.
-- Ingestion tier 0 only: paste, `ACTION_SEND` text/plain, `ACTION_PROCESS_TEXT`. No SMS, notification-listener,
+- Ingestion tier 0 only: paste, `ACTION_SEND` text/plain, `ACTION_PROCESS_TEXT`. Optional automatic SMS check ([PRIVACY.md](PRIVACY.md)). No notification-listener,
   or app-scan permission (merged manifest checked). INTERNET and one foreground VPN service exist only for the Network Guard,
   which passes on other apps' DNS lookups; Expose opens no connection of its own.
 - Startup loads nothing heavy; the engine assets load in the background, the two `.pte` models on first check

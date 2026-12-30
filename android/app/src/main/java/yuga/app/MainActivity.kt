@@ -15,6 +15,10 @@ import yuga.app.ui.GuardActions
 import yuga.app.ui.GuardAlertScreen
 import yuga.app.ui.GuardHome
 import yuga.app.ui.GuardSimulationScreen
+import yuga.app.sms.FlagPolicy
+import yuga.app.sms.SmsAlert
+import yuga.app.sms.SmsSetting
+import yuga.app.ui.SmsSettings
 import yuga.app.ui.GuardWarningsScreen
 import yuga.app.ui.GuardAppsScreen
 import yuga.app.ui.GuardAboutScreen
@@ -149,7 +153,7 @@ class MainActivity : ComponentActivity() {
                                 (slideOutHorizontally(motion(250)) { -it / 6 * dir } + fadeOut(motion(200)))
                     }
                 }) { tab ->
-                    when (tab) {
+                    if (vm.smsWarning != null) SmsWarningPage() else when (tab) {
                         Tab.Home -> HomeTab(clipHasText, entries)
                         Tab.Network -> NetworkTab()
                         Tab.Learn -> LearnScreen(vm.learn, vm.quizBest, vm::recordQuiz)
@@ -162,6 +166,13 @@ class MainActivity : ComponentActivity() {
                         }, onClearAll = { vm.clearHistory() })
                         Tab.Settings -> {
                             LaunchedEffect(Unit) { vm.refreshLlamaStatus() }
+                            val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+                            val sms = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                                vm.switchSms(granted)
+                                if (!granted) vm.message = "Without the SMS permission, new messages are not checked. You can still paste or share them."
+                                else if (Build.VERSION.SDK_INT >= 33) notify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            smsPermission = { sms.launch(Manifest.permission.RECEIVE_SMS) }
                             if (vm.captureOpen) CaptureView() else SimulationOr {
                               LaunchedEffect(Unit) { vm.refreshGuard() }
                               SettingsScreen(
@@ -174,6 +185,8 @@ class MainActivity : ComponentActivity() {
                                     askUsageAccess = { safeStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
                                     unblock = { vm.unblock(it) }, clearLog = { vm.clearGuardLog() },
                                     demo = { vm.runSimulation() }, capture = { vm.captureOpen = true }),
+                                SmsSettings(vm.smsAuto, toggle = { on -> if (!on) vm.switchSms(false) else askSms() },
+                                    deleteAll = { vm.deleteAllData { vm.message = "All saved data was deleted."; recreate() } }),
                               )
                             }
                         }
@@ -207,10 +220,12 @@ class MainActivity : ComponentActivity() {
                 val shown = vm.alertShown
                 // data-use alerts have no site to block and nothing for the Llama DNS prompt to read
                 val usageAlert = alert.domain.startsWith(GuardRuntime.USAGE_KEY)
-                GuardAlertScreen(alert.label, alert.domain, if (alert.app == "network") alert.domain else alert.qname, alert.verdict, alert.signals.map { it.second },
+                val linked = alert.domain.startsWith(GuardRuntime.LINKED_KEY)
+                val site = if (linked) alert.qname else alert.domain
+                GuardAlertScreen(alert.label, site, if (alert.app == "network") alert.domain else alert.qname, alert.verdict, alert.signals.map { it.second },
                     shown?.headline ?: alert.headline, shown?.actionIds ?: alert.actionIds, vm.alertStatus, vm.alertExplaining,
-                    alert.domain in vm.blockedDomains, vm::actionText, onBack = { vm.closeAlert() },
-                    onExplain = if (usageAlert) null else ({ vm.explainAlert() }), onBlock = if (alert.app == "network" || usageAlert) null else ({ vm.block(alert.domain) }),
+                    site in vm.blockedDomains, vm::actionText, onBack = { vm.closeAlert() },
+                    onExplain = if (usageAlert || linked) null else ({ vm.explainAlert() }), onBlock = if (alert.app == "network" || usageAlert) null else ({ vm.block(site) }),
                     onAppSettings = if (alert.app.contains('.') && !alert.app.startsWith("uid:")) ({ openAppSettings(alert.app) }) else null,
                     onDismiss = { vm.dismissAlert(alert.id) },
                     subtitle = if (usageAlert) "This app used much more data than usual" else null,
@@ -247,6 +262,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The page behind an SMS warning notification. */
+    @Composable
+    private fun SmsWarningPage() {
+        val w = vm.smsWarning ?: return
+        BackHandler { vm.closeSmsWarning() }
+        val st by vm.guardState.collectAsState()
+        val vpn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            if (r.resultCode == RESULT_OK) { vm.wantGuard(true); DnsVpnService.start(this) }
+        }
+        val domain = w.domain?.let(FlagPolicy::defang) ?: ""
+        val shown = vm.smsShown
+        GuardAlertScreen("SMS warning", domain, listOfNotNull(domain.ifEmpty { null }, w.sender.ifEmpty { null }).joinToString("  ·  "),
+            w.verdict, w.facts, shown?.headline ?: "", shown?.actionIds ?: emptyList(), vm.smsStatus, vm.smsExplaining,
+            false, vm::smsActionText, onBack = { vm.closeSmsWarning() }, onExplain = { vm.explainSms() }, onBlock = null,
+            onAppSettings = null, onDismiss = null,
+            subtitle = if (w.domain != null) SmsAlert.TITLE_LINK else SmsAlert.TITLE_NO_LINK,
+            note = if (!st.running && w.domain != null) "Network Guard is off. Turn it on to be warned if an app contacts this site." else null,
+            extra = if (!st.running && w.domain != null) "Turn on Network Guard" to {
+                val ask = VpnService.prepare(this)
+                if (ask != null) vpn.launch(ask) else { vm.wantGuard(true); DnsVpnService.start(this) }
+            } else null)
+    }
+
     /** The demo (simulation) pages while one is open, else [other]. Nothing here is saved or notified. */
     @Composable
     private fun SimulationOr(other: @Composable () -> Unit) {
@@ -277,6 +315,9 @@ class MainActivity : ComponentActivity() {
         NetworkScreen(vm.netChecking, ui, onPick = { pick.launch(arrayOf("*/*")) }, onDemo = { vm.checkDemoCapture() },
             onNew = { vm.newNetCheck() }, onBack = { vm.captureOpen = false })
     }
+
+    private var smsPermission: (() -> Unit)? = null
+    private fun askSms() { smsPermission?.invoke() }
 
     private fun safeStart(i: Intent) { try { startActivity(i) } catch (_: Exception) { vm.message = "This phone has no such settings screen." } }
     private fun openAppSettings(pkg: String) = safeStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
@@ -356,6 +397,7 @@ class MainActivity : ComponentActivity() {
 
     /** Tier-0 ingestion only: text the user explicitly shares to Expose or selects and sends with "Check with Expose". */
     private fun handle(i: Intent?) {
+        SmsAlert.warningFrom(i)?.let { vm.showSmsWarning(it); i?.removeExtra(SmsAlert.EXTRA); return }
         i?.getLongExtra(GuardNotifier.EXTRA_ALERT, -1L)?.takeIf { it >= 0 }?.let { id ->
             vm.tab = Tab.Network
             if (id > 0) vm.openAlertById(id)

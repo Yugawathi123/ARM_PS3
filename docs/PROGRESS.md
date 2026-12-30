@@ -375,3 +375,13 @@ it reads the Llama and phone results). The old hand-written evaluation (data car
   with thread count -1, which leaves the pool alone (undocumented ExecuTorch 1.4.0 behaviour: recheck on upgrade). The
   crash sequence passed 3/3, two complete phone model runs passed 9/9, GuardVpnTest passed; a third run was cut off by
   USB and counts as neither. One earlier crash, with a since-removed reload workaround, was never explained.
+- **Automatic SMS check and Guard link (2026-12-30, branch scam-protection-flow).** `RECEIVE_SMS` (opt-in), masked
+  alerts, flagged-domain store (30 days), one Guard warning per flagged domain, "Delete all my data", targetSdk 36.
+  Validator experiment (PC, 14 synthetic messages, `ml/eval/results/sms_validator_experiment.json`): validator off shows
+  all 14 Llama headlines, including invented claims; on, 8 pass (some of those still read badly). No headline followed an
+  injected instruction in either case, because Llama never receives the message.
+  Phone tests (CPH2553, same day): SmsTest 8/8, GuardScreensTest 10/10, UiAccessibilityTest 6/6, language tests 22/22
+  (LanguageTest 1, LanguageScreensTest 9, LanguageResultTest 1, NoEnglishTest 11), GuardVpnTest 1/1, OnDeviceTest 9/9
+  (one Llama Guard explanation took 97 s). Two test fixes: the permission test no longer revokes a permission (the phone
+  refuses), and "State" (from "State Bank of India") is an allowed name. The made-up number was found in no app file,
+  database or logcat line. **Not run yet:** a real incoming SMS, app closed, phone locked, and the traffic capture.

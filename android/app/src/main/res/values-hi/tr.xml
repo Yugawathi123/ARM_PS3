@@ -219,7 +219,7 @@
   <string name="tr_tap_to_close_775cc3">बंद करने के लिए दबाएँ</string>
   <string name="tr_tap_to_see_what_expose_can_and_cannot_do_28d8db">देखें Expose क्या कर सकता है और क्या नहीं</string>
   <string name="tr_nothing_you_check_is_uploaded_the_intern_d947e7">आप जो जाँचते हैं वह कहीं नहीं भेजा जाता। इंटरनेट अनुमति सिर्फ़ नेटवर्क गार्ड इस्तेमाल करता है, ताकि आपके ऐप की DNS खोज आपके नेटवर्क के DNS सर्वर तक पहुँचे।</string>
-  <string name="tr_no_sms_notification_or_contacts_access_f_d32516">SMS, सूचना या संपर्क की अनुमति नहीं। मैसेज और लिंक में Expose सिर्फ़ वही देखता है जो आप पेस्ट, शेयर या चुनते हैं।</string>
+  <string name="tr_no_notification_or_contacts_access_expos_baa916">सूचना या संपर्क की अनुमति नहीं। \"नए SMS अपने-आप जाँचें\" चालू करने पर ही Expose SMS पढ़ता है: सिर्फ़ नए मैसेज, इसी फ़ोन पर। पुराने मैसेज नहीं पढ़ सकता।</string>
   <string name="tr_network_guard_off_until_you_turn_it_on_s_f28f5b">नेटवर्क गार्ड (आपके चालू करने तक बंद) आपके ऐप की साइट के नाम देखता है और खोज को नेटवर्क के DNS सर्वर तक पहुँचाता है, जहाँ फ़ोन पहले से एन्क्रिप्ट करता है वहाँ एन्क्रिप्टेड।</string>
   <string name="tr_it_also_reads_the_name_of_the_app_that_m_d3f3b1">किस ऐप ने खोज की, उसका नाम भी पढ़ता है। आपके इंस्टॉल ऐप की सूची या जाँच नहीं करता।</string>
   <string name="tr_usage_access_is_optional_expose_reads_on_34d6d7">Usage access वैकल्पिक है: Expose सिर्फ़ यह पढ़ता है कि हर ऐप ने कितना डेटा इस्तेमाल किया, ताकि असामान्य इस्तेमाल पकड़े।</string>
@@ -452,4 +452,26 @@
   <string name="tr_your_aadhaar_has_been_successfully_updat_56f92b">आपका आधार अपडेट हो गया है। नई कॉपी uidai.gov.in से डाउनलोड करें</string>
   <string name="tr_india_post_your_package_could_not_be_del_4f30b4">India Post: अधूरे पते के कारण पार्सल नहीं पहुँचा। पता अपडेट करें: http://indiapost-redelivery.top</string>
   <string name="tr_your_sim_card_will_be_deactivated_within_2cc13e">TRAI आदेश से आपका SIM 2 घंटे में बंद होगा। कस्टमर केयर से बात के लिए 9 दबाएँ।</string>
+  <string name="tr_sms_9e10d4">SMS</string>
+  <string name="tr_check_new_sms_automatically_1e58dc">नए SMS अपने-आप जाँचें</string>
+  <string name="tr_warns_you_about_scam_messages_as_they_ar_937894">धोखे वाले मैसेज आते ही चेतावनी देता है</string>
+  <string name="tr_check_new_sms_automatically_e05e24">नए SMS अपने-आप जाँचें?</string>
+  <string name="tr_android_will_ask_to_let_expose_receive_n_9ad29e">Android पूछेगा कि क्या Expose नए SMS पा सकता है। हर नया मैसेज इसी फ़ोन पर जाँचा जाता है और सेव नहीं होता। Expose पुराने मैसेज नहीं पढ़ सकता और कुछ कहीं नहीं भेजा जाता। मैसेज खतरनाक हो तो सिर्फ़ वेबसाइट का नाम और कारण 30 दिन रखे जाते हैं।</string>
+  <string name="tr_continue_2e0262">आगे बढ़ें</string>
+  <string name="tr_not_now_e45714">अभी नहीं</string>
+  <string name="tr_delete_all_my_data_1af3ad">मेरा सारा डेटा मिटाएँ</string>
+  <string name="tr_delete_all_my_data_1af319">सारा डेटा मिटाएँ?</string>
+  <string name="tr_history_warnings_the_guard_log_blocked_s_d0507b">इतिहास, चेतावनियाँ, गार्ड रिकॉर्ड, ब्लॉक साइटें और आपकी सेटिंग मिट जाएँगी। वापस नहीं आएँगी।</string>
+  <string name="tr_sms_warnings_110602">SMS चेतावनियाँ</string>
+  <string name="tr_sms_warning_a9f75a">SMS चेतावनी</string>
+  <string name="tr_expose_warning_123c65">Expose चेतावनी</string>
+  <string name="tr_do_not_open_this_link_114f49">यह लिंक न खोलें</string>
+  <string name="tr_do_not_reply_or_share_your_otp_b7abcc">जवाब न दें और OTP न बताएँ</string>
+  <string name="tr_network_guard_is_off_turn_it_on_to_be_wa_4d92e5">नेटवर्क गार्ड बंद है। कोई ऐप इस साइट से संपर्क करे तो चेतावनी पाने के लिए इसे चालू करें।</string>
+  <string name="tr_turn_on_network_guard_bfda67">नेटवर्क गार्ड चालू करें</string>
+  <string name="tr_without_the_sms_permission_new_messages__26cdf5">SMS अनुमति के बिना नए मैसेज नहीं जाँचे जाते। आप उन्हें पेस्ट या शेयर कर सकते हैं।</string>
+  <string name="tr_all_saved_data_was_deleted_b49836">सारा सेव डेटा मिट गया।</string>
+  <string name="tr_contacted_a_site_from_a_warned_message_eda832">चेतावनी वाले मैसेज की साइट से संपर्क किया</string>
+  <string name="tr_be_careful_an_app_contacted_a_site_from__a7afa0">सावधान रहें: एक ऐप ने उस मैसेज की साइट से संपर्क किया जिसकी आपको चेतावनी दी गई थी।</string>
+  <string name="tr_0_contacted_1_which_a_message_warned_abo_566bc1">%1$s ने %2$s से संपर्क किया, जिसके बारे में मैसेज की चेतावनी थी: %3$s</string>
 </resources>

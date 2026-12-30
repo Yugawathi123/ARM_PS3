@@ -79,7 +79,7 @@ class GuardSettings(
 )
 
 @Composable
-fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = GuardSettings()) {
+fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = GuardSettings(), sms: SmsSettings = SmsSettings()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         GradientHeader {
             Spacer(Modifier.statusBarsPadding())
@@ -122,6 +122,8 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
                 Toggle(ExposeIcons.Clock, "Save checks in History", "Encrypted, codes hidden, deleted after 30 days", s.saveHistory, a.saveHistory)
             }
 
+            SmsCard(sms)
+
             NetworkGuardCard(g)
 
             ExposeCard {
@@ -146,6 +148,8 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions, g: GuardSettings = Guar
                     Icon(ExposeIcons.Arrow, null)
                 }
             }
+
+            DeleteAllCard(sms.deleteAll)
 
             if (englishUi()) Versions(s.versions + listOfNotNull(s.lastCheckMs?.let { "Last check took $it ms" }))
 
@@ -220,6 +224,39 @@ private fun LanguageCard() {
     }
 }
 
+class SmsSettings(val auto: Boolean = false, val toggle: (Boolean) -> Unit = {}, val deleteAll: () -> Unit = {})
+
+/** Off by default; the reason is shown before Android asks for the permission. */
+@Composable
+private fun SmsCard(s: SmsSettings) {
+    var explain by rememberSaveable { mutableStateOf(false) }
+    ExposeCard {
+        SectionTitle("SMS")
+        Toggle(ExposeIcons.Message, "Check new SMS automatically", "Warns you about scam messages as they arrive", s.auto,
+            { on -> if (on) explain = true else s.toggle(false) })
+    }
+    if (explain) AlertDialog(onDismissRequest = { explain = false },
+        title = { Text("Check new SMS automatically?") },
+        text = { Text("Android will ask to let Expose receive new SMS. Each new message is checked on this phone and is not " +
+            "saved. Expose cannot read your old messages, and nothing is sent anywhere. If a message is dangerous, only the " +
+            "website name and the reason are kept for 30 days.") },
+        confirmButton = { TextButton(onClick = { explain = false; s.toggle(true) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Continue") } },
+        dismissButton = { TextButton(onClick = { explain = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Not now") } })
+}
+
+@Composable
+private fun DeleteAllCard(delete: () -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    ExposeCard {
+        TextButton(onClick = { confirm = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Delete all my data") }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("Delete all my data?") },
+        text = { Text("History, warnings, the Guard log, blocked sites and your settings are deleted. This cannot be undone.") },
+        confirmButton = { TextButton(onClick = { confirm = false; delete() }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") } })
+}
+
 @Composable
 private fun PrivacyCard() {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -238,7 +275,7 @@ private fun PrivacyCard() {
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
                     "Nothing you check is uploaded. The internet permission is used only by the Network Guard, to pass your apps' DNS lookups on to your network's DNS server.",
-                    "No SMS, notification or contacts access. For messages and links, Expose sees only what you paste, share or select.",
+                    "No notification or contacts access. Expose reads SMS only if you turn on Check new SMS automatically: only new messages, checked on this phone. It cannot read your old messages.",
                     "Network Guard (off until you turn it on) sees the site names your apps look up, and passes those lookups to your network's DNS server, encrypted where your phone already encrypts them.",
                     "It also reads the name of the app that made each lookup. It does not list or check your installed apps.",
                     "Usage access is optional: Expose reads only how much data each app used, to notice unusual use.",

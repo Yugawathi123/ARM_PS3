@@ -870,9 +870,9 @@ Nothing you check is uploaded. The internet permission is used only by the Netwo
 आप जो जाँचते हैं वह कहीं नहीं भेजा जाता। इंटरनेट अनुमति सिर्फ़ नेटवर्क गार्ड इस्तेमाल करता है, ताकि आपके ऐप की DNS खोज आपके नेटवर्क के DNS सर्वर तक पहुँचे।
 நீங்கள் சரிபார்ப்பது எதுவும் அனுப்பப்படாது. இணைய அனுமதியை நெட்வொர்க் காவல் மட்டுமே பயன்படுத்தும்: உங்கள் ஆப்களின் DNS தேடலை உங்கள் நெட்வொர்க்கின் DNS சர்வருக்கு அனுப்ப.
 
-No SMS, notification or contacts access. For messages and links, Expose sees only what you paste, share or select.
-SMS, सूचना या संपर्क की अनुमति नहीं। मैसेज और लिंक में Expose सिर्फ़ वही देखता है जो आप पेस्ट, शेयर या चुनते हैं।
-SMS, அறிவிப்பு, தொடர்பு அணுகல் இல்லை. நீங்கள் ஒட்டும், பகிரும், தேர்ந்தெடுப்பதை மட்டுமே Expose பார்க்கும்.
+No notification or contacts access. Expose reads SMS only if you turn on Check new SMS automatically: only new messages, checked on this phone. It cannot read your old messages.
+सूचना या संपर्क की अनुमति नहीं। "नए SMS अपने-आप जाँचें" चालू करने पर ही Expose SMS पढ़ता है: सिर्फ़ नए मैसेज, इसी फ़ोन पर। पुराने मैसेज नहीं पढ़ सकता।
+அறிவிப்பு, தொடர்பு அணுகல் இல்லை. "புதிய SMS-ஐத் தானாகச் சரிபார்" இயக்கினால் மட்டுமே Expose SMS படிக்கும்: புதிய செய்திகள் மட்டும், இந்த ஃபோனிலேயே. பழைய செய்திகளைப் படிக்க முடியாது.
 
 Network Guard (off until you turn it on) sees the site names your apps look up, and passes those lookups to your network's DNS server, encrypted where your phone already encrypts them.
 नेटवर्क गार्ड (आपके चालू करने तक बंद) आपके ऐप की साइट के नाम देखता है और खोज को नेटवर्क के DNS सर्वर तक पहुँचाता है, जहाँ फ़ोन पहले से एन्क्रिप्ट करता है वहाँ एन्क्रिप्टेड।
@@ -1801,3 +1801,91 @@ India Post: முழுமையற்ற முகவரியால் பா
 Your SIM card will be deactivated within 2 hours as per TRAI order. Press 9 to speak to customer care.
 TRAI आदेश से आपका SIM 2 घंटे में बंद होगा। कस्टमर केयर से बात के लिए 9 दबाएँ।
 TRAI உத்தரவின்படி உங்கள் SIM 2 மணி நேரத்தில் முடங்கும். வாடிக்கையாளர் சேவைக்கு 9 அழுத்தவும்.
+
+SMS
+SMS
+SMS
+
+Check new SMS automatically
+नए SMS अपने-आप जाँचें
+புதிய SMS-ஐத் தானாகச் சரிபார்
+
+Warns you about scam messages as they arrive
+धोखे वाले मैसेज आते ही चेतावनी देता है
+மோசடிச் செய்திகள் வரும்போதே எச்சரிக்கும்
+
+Check new SMS automatically?
+नए SMS अपने-आप जाँचें?
+புதிய SMS-ஐத் தானாகச் சரிபார்க்கவா?
+
+Android will ask to let Expose receive new SMS. Each new message is checked on this phone and is not saved. Expose cannot read your old messages, and nothing is sent anywhere. If a message is dangerous, only the website name and the reason are kept for 30 days.
+Android पूछेगा कि क्या Expose नए SMS पा सकता है। हर नया मैसेज इसी फ़ोन पर जाँचा जाता है और सेव नहीं होता। Expose पुराने मैसेज नहीं पढ़ सकता और कुछ कहीं नहीं भेजा जाता। मैसेज खतरनाक हो तो सिर्फ़ वेबसाइट का नाम और कारण 30 दिन रखे जाते हैं।
+Expose புதிய SMS பெற Android அனுமதி கேட்கும். ஒவ்வொரு புதிய செய்தியும் இந்த ஃபோனிலேயே சரிபார்க்கப்படும்; சேமிக்கப்படாது. Expose பழைய செய்திகளைப் படிக்க முடியாது; எதுவும் எங்கும் அனுப்பப்படாது. செய்தி ஆபத்தானால் தளப் பெயரும் காரணமும் மட்டும் 30 நாள் வைக்கப்படும்.
+
+Continue
+आगे बढ़ें
+தொடர்
+
+Not now
+अभी नहीं
+இப்போது வேண்டாம்
+
+Delete all my data
+मेरा सारा डेटा मिटाएँ
+என் எல்லாத் தரவையும் அழி
+
+Delete all my data?
+सारा डेटा मिटाएँ?
+எல்லாத் தரவையும் அழிக்கவா?
+
+History, warnings, the Guard log, blocked sites and your settings are deleted. This cannot be undone.
+इतिहास, चेतावनियाँ, गार्ड रिकॉर्ड, ब्लॉक साइटें और आपकी सेटिंग मिट जाएँगी। वापस नहीं आएँगी।
+வரலாறு, எச்சரிக்கைகள், காவல் பதிவு, தடுத்த தளங்கள், அமைப்புகள் நீங்கும். மீட்க முடியாது.
+
+SMS warnings
+SMS चेतावनियाँ
+SMS எச்சரிக்கைகள்
+
+SMS warning
+SMS चेतावनी
+SMS எச்சரிக்கை
+
+Expose warning
+Expose चेतावनी
+Expose எச்சரிக்கை
+
+Do not open this link
+यह लिंक न खोलें
+இந்த இணைப்பைத் திறக்க வேண்டாம்
+
+Do not reply or share your OTP
+जवाब न दें और OTP न बताएँ
+பதிலளிக்க வேண்டாம், OTP பகிர வேண்டாம்
+
+Network Guard is off. Turn it on to be warned if an app contacts this site.
+नेटवर्क गार्ड बंद है। कोई ऐप इस साइट से संपर्क करे तो चेतावनी पाने के लिए इसे चालू करें।
+நெட்வொர்க் காவல் அணைந்துள்ளது. ஒரு ஆப் இந்தத் தளத்தைத் தொடர்பு கொண்டால் எச்சரிக்கை பெற இயக்கவும்.
+
+Turn on Network Guard
+नेटवर्क गार्ड चालू करें
+நெட்வொர்க் காவலை இயக்கு
+
+Without the SMS permission, new messages are not checked. You can still paste or share them.
+SMS अनुमति के बिना नए मैसेज नहीं जाँचे जाते। आप उन्हें पेस्ट या शेयर कर सकते हैं।
+SMS அனுமதி இல்லாமல் புதிய செய்திகள் சரிபார்க்கப்படாது. ஒட்டியோ பகிர்ந்தோ சரிபார்க்கலாம்.
+
+All saved data was deleted.
+सारा सेव डेटा मिट गया।
+சேமித்த எல்லாத் தரவும் நீக்கப்பட்டது.
+
+Contacted a site from a warned message
+चेतावनी वाले मैसेज की साइट से संपर्क किया
+எச்சரித்த செய்தியின் தளத்தைத் தொடர்பு கொண்டது
+
+Be careful: an app contacted a site from a message you were warned about.
+सावधान रहें: एक ऐप ने उस मैसेज की साइट से संपर्क किया जिसकी आपको चेतावनी दी गई थी।
+கவனம்: உங்களுக்கு எச்சரித்த செய்தியின் தளத்தை ஒரு ஆப் தொடர்பு கொண்டது.
+
+{0} contacted {1}, which a message warned about: {2}
+{0} ने {1} से संपर्क किया, जिसके बारे में मैसेज की चेतावनी थी: {2}
+{0} {1}-ஐத் தொடர்பு கொண்டது; இது எச்சரித்த செய்தியில் இருந்த தளம்: {2}

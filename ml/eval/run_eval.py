@@ -80,7 +80,7 @@ def sec_acceptance(e2e, golden, adv, phone, llama_android):
     perms = re.findall(r'<uses-permission[^>]*android:name="([^"]+)"[^>]*/>', manifest)
     removed = re.findall(r'<uses-permission[^>]*android:name="([^"]+)"[^>]*tools:node="remove"', manifest)
     granted = [p for p in perms if p not in removed]
-    bad = [p for p in granted if re.search(r"SMS|NOTIFICATION_LISTENER|QUERY_ALL_PACKAGES|ACCESSIBILITY|LOCATION|CONTACTS", p)]
+    bad = [p for p in granted if re.search(r"READ_SMS|SEND_SMS|NOTIFICATION_LISTENER|QUERY_ALL_PACKAGES|ACCESSIBILITY|LOCATION|CONTACTS", p)]
     import subprocess
     own = subprocess.run(["bash", str(ROOT / "scripts/check_no_own_connections.sh")], capture_output=True, text=True)
     runs = (phone or {}).get("llama", {}).get("runs", [])
@@ -108,7 +108,7 @@ def sec_acceptance(e2e, golden, adv, phone, llama_android):
          (f"runs on the phone after the verdict; validated and shown within the {L_budget(phone)} budget: "
           f"{in_time}/{len(runs)} benchmark cases (the others keep the template)") if runs else NM,
          "❌" if runs and in_time == 0 else ("✅" if in_time else "–")],
-        ["No SMS, notification-listener, accessibility or app-scanning permission; the app never opens a connection of its own",
+        ["Only RECEIVE_SMS for SMS (opt-in); no READ_SMS, notification-listener, accessibility or app-scanning permission; the app never opens a connection of its own",
          "manifest grants: " + (", ".join(p.split(".")[-1] for p in granted) or "none")
          + ". INTERNET only for the DNS Guard's forwarding of other apps' lookups; scripts/check_no_own_connections.sh: "
          + (own.stdout.strip().splitlines() or ["?"])[-1],

@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- New SMS only, for "Check new SMS automatically" (off by default). No READ_SMS, not the default SMS app. -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- Optional "data use per app" (Level 1); only works after the user grants Usage access in Settings. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
 
@@ -64,6 +67,16 @@
         </activity>
 
         <!-- DNS Guard: DNS-only VPN, started only when the user turns the Guard on. -->
+        <!-- only Android itself (BROADCAST_SMS) can deliver to this receiver -->
+        <receiver
+            android:name="yuga.app.sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="0">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name="yuga.app.guard.DnsVpnService"
             android:exported="false"

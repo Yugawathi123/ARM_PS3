@@ -36,6 +36,8 @@ data class AppId(val pkg: String, val label: String)
 class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
     companion object {
         val NETWORK = AppId("network", "This network")
+        const val LINKED_KEY = "message link: "
+        const val LINKED_HEADLINE = "Be careful: an app contacted a site from a message you were warned about."
         const val USAGE_KEY = "unusual data use"
         val NETWORK_PROBLEM = mapOf("dns.open_wifi" to "Wi-Fi without a password", "dns.resolver_changed" to "DNS server changed",
             "dns.hijack" to "websites redirected")
@@ -116,12 +118,28 @@ class GuardRuntime(private val ctx: Context, private val c: AppContainer) {
         val netOnly = r.counted.isNotEmpty() && r.counted.all { it in g.networkLevel }
         val who = if (netOnly) NETWORK else app
         val key = if (netOnly) NETWORK_PROBLEM[r.counted.first()] ?: r.counted.first() else r.domain.ifEmpty { r.qname }
+        val linked = r.domain.isNotEmpty() && runCatching { linkedToMessage(e, app, r.domain) }.getOrDefault(false)
+        if (linked) newAlert = true
         if (r.show) runCatching {
             val (id, isNew) = store.upsertAlert(who.pkg, who.label, if (netOnly) null else e.uid, key, r.qname, r.verdict,
                 r.ruleId, signalsJson(r), r.template.headline, r.template.actionIds, e.tMs, evidenceJson(r).toString())
-            if (isNew) { newAlert = true; notifier.alert(id, who, r.verdict, r.template.headline, r.qname) }
+            if (isNew) { newAlert = true; if (!linked) notifier.alert(id, who, r.verdict, r.template.headline, r.qname) }
         }
         update { it.copy(lookups = it.lookups + 1, alertsNew = it.alertsNew + if (newAlert) 1 else 0) }
+    }
+
+    /**
+     * A site a warned message named is now being contacted: one alert, once. This adds to Guard's own detection and
+     * changes none of it. "Contacted" only: a lookup does not show that a person opened anything.
+     */
+    fun linkedToMessage(e: DnsEvent, app: AppId, domain: String): Boolean {
+        val f = c.flagged.claim(domain) ?: return false
+        val fact = "${app.label} contacted $domain, which a message warned about: ${f.fact}"
+        val (id, _) = store.upsertAlert(app.pkg, app.label, e.uid, "$LINKED_KEY$domain", domain, f.verdict, "sms.linked",
+            JSONArray().put(JSONObject().put("id", "sms.linked").put("level", "medium").put("fact", fact)),
+            LINKED_HEADLINE, listOf("block_domain", "dont_enter_details", "report_1930"), e.tMs, "{}")
+        notifier.alert(id, AppId("sms:$domain", app.label), f.verdict, LINKED_HEADLINE, fact)
+        return true
     }
 
     /**

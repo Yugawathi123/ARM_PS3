@@ -1,6 +1,13 @@
 package yuga.app
 
 import android.app.Application
+import android.app.NotificationManager
+import android.content.Context
+import threat.v2.llm.LlmEvidence
+import threat.v2.llm.Signal
+import yuga.app.guard.DnsVpnService
+import yuga.app.sms.SmsSetting
+import yuga.app.sms.SmsWarning
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -152,6 +159,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val ev = withContext(Dispatchers.Default) { c.engine.analyze(text, source) }
             lastCheckMs = ev.latencyMs
             val id = if (saveHistory) withContext(Dispatchers.IO) {
+                runCatching { yuga.app.sms.SmsCheck.remember(c, ev) }
                 runCatching { c.history.save(ev, ev.template, "template") }.getOrNull()
             } else null
             result = ResultState(ev, ev.template, "template", historyId = id)
@@ -317,6 +325,59 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun isTestName(q: String) = c.guard.isTestName(q)
     fun actionText(id: String) = c.explainDns.actions[id]?.text ?: id
+
+    // ---- automatic SMS check: the warning on screen exists only in memory (from the notification the user tapped)
+    var smsWarning by mutableStateOf<SmsWarning?>(null)
+    var smsShown by mutableStateOf<Explanation?>(null); private set
+    var smsStatus by mutableStateOf("template"); private set
+    var smsExplaining by mutableStateOf(false); private set
+    var smsAuto by mutableStateOf(SmsSetting.on(app)); private set
+
+    fun showSmsWarning(w: SmsWarning) {
+        smsWarning = w
+        smsShown = c.explain.template(smsEvidence(w))
+        smsStatus = "template"
+    }
+
+    fun closeSmsWarning() { c.llmIfLoaded()?.cancel(); smsWarning = null; smsExplaining = false }
+
+    private fun smsEvidence(w: SmsWarning) = LlmEvidence(w.verdict, w.signalIds.zip(w.facts).map { Signal(it.first, it.second) })
+    fun smsActionText(id: String) = c.explain.actions[id]?.text ?: id
+
+    /** Llama runs only when asked, and only ever sees the reason sentences, never the message. */
+    fun explainSms() {
+        val w = smsWarning ?: return
+        val llm = if (llamaEnabled) c.llm() else null
+        if (llm == null) { smsStatus = "unavailable"; return }
+        smsExplaining = true
+        viewModelScope.launch {
+            val work = viewModelScope.async(Dispatchers.Default) { llm.explain(smsEvidence(w)) }
+            val r = withTimeoutOrNull(c.explain.deadlineMs + 5_000) { work.await() } ?: run { llm.cancel(); null }
+            smsExplaining = false
+            if (smsWarning != w) return@launch
+            smsStatus = r?.status ?: "timeout"
+            if (r?.status == "validated") smsShown = r.text
+        }
+    }
+
+    fun refreshSms() { smsAuto = SmsSetting.on(getApplication()) }
+    fun switchSms(on: Boolean) { SmsSetting.set(getApplication(), on); refreshSms() }
+
+    /** Everything Expose has saved about the user. The downloaded Llama model is not user data and stays. */
+    fun deleteAllData(done: () -> Unit) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        DnsVpnService.stop(app)
+        app.getSystemService(NotificationManager::class.java).cancelAll()
+        withContext(Dispatchers.IO) {
+            runCatching { c.history.clear() }
+            runCatching { c.flagged.clear() }
+            runCatching { c.guard.store.clear(); c.guard.store.blocked().forEach { c.guard.store.unblock(it) } }
+            listOf("settings", "unknown_apps", "language").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
+            app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        }
+        c.guard.refreshBlocked()
+        done()
+    }
 
     fun block(domain: String) = viewModelScope.launch {
         withContext(Dispatchers.IO) { c.guard.store.block(domain) }; c.guard.refreshBlocked(); refreshGuard()

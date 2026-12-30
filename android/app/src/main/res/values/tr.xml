@@ -218,7 +218,7 @@
   <string name="tr_tap_to_close_775cc3">Tap to close</string>
   <string name="tr_tap_to_see_what_expose_can_and_cannot_do_28d8db">Tap to see what Expose can and cannot do</string>
   <string name="tr_nothing_you_check_is_uploaded_the_intern_d947e7">Nothing you check is uploaded. The internet permission is used only by the Network Guard, to pass your apps\' DNS lookups on to your network\'s DNS server.</string>
-  <string name="tr_no_sms_notification_or_contacts_access_f_d32516">No SMS, notification or contacts access. For messages and links, Expose sees only what you paste, share or select.</string>
+  <string name="tr_no_notification_or_contacts_access_expos_baa916">No notification or contacts access. Expose reads SMS only if you turn on Check new SMS automatically: only new messages, checked on this phone. It cannot read your old messages.</string>
   <string name="tr_network_guard_off_until_you_turn_it_on_s_f28f5b">Network Guard (off until you turn it on) sees the site names your apps look up, and passes those lookups to your network\'s DNS server, encrypted where your phone already encrypts them.</string>
   <string name="tr_it_also_reads_the_name_of_the_app_that_m_d3f3b1">It also reads the name of the app that made each lookup. It does not list or check your installed apps.</string>
   <string name="tr_usage_access_is_optional_expose_reads_on_34d6d7">Usage access is optional: Expose reads only how much data each app used, to notice unusual use.</string>
@@ -451,4 +451,26 @@
   <string name="tr_your_aadhaar_has_been_successfully_updat_56f92b">Your Aadhaar has been successfully updated. Download the updated copy from uidai.gov.in</string>
   <string name="tr_india_post_your_package_could_not_be_del_4f30b4">India Post: your package could not be delivered due to incomplete address. Update address here: http://indiapost-redelivery.top</string>
   <string name="tr_your_sim_card_will_be_deactivated_within_2cc13e">Your SIM card will be deactivated within 2 hours as per TRAI order. Press 9 to speak to customer care.</string>
+  <string name="tr_sms_9e10d4">SMS</string>
+  <string name="tr_check_new_sms_automatically_1e58dc">Check new SMS automatically</string>
+  <string name="tr_warns_you_about_scam_messages_as_they_ar_937894">Warns you about scam messages as they arrive</string>
+  <string name="tr_check_new_sms_automatically_e05e24">Check new SMS automatically?</string>
+  <string name="tr_android_will_ask_to_let_expose_receive_n_9ad29e">Android will ask to let Expose receive new SMS. Each new message is checked on this phone and is not saved. Expose cannot read your old messages, and nothing is sent anywhere. If a message is dangerous, only the website name and the reason are kept for 30 days.</string>
+  <string name="tr_continue_2e0262">Continue</string>
+  <string name="tr_not_now_e45714">Not now</string>
+  <string name="tr_delete_all_my_data_1af3ad">Delete all my data</string>
+  <string name="tr_delete_all_my_data_1af319">Delete all my data?</string>
+  <string name="tr_history_warnings_the_guard_log_blocked_s_d0507b">History, warnings, the Guard log, blocked sites and your settings are deleted. This cannot be undone.</string>
+  <string name="tr_sms_warnings_110602">SMS warnings</string>
+  <string name="tr_sms_warning_a9f75a">SMS warning</string>
+  <string name="tr_expose_warning_123c65">Expose warning</string>
+  <string name="tr_do_not_open_this_link_114f49">Do not open this link</string>
+  <string name="tr_do_not_reply_or_share_your_otp_b7abcc">Do not reply or share your OTP</string>
+  <string name="tr_network_guard_is_off_turn_it_on_to_be_wa_4d92e5">Network Guard is off. Turn it on to be warned if an app contacts this site.</string>
+  <string name="tr_turn_on_network_guard_bfda67">Turn on Network Guard</string>
+  <string name="tr_without_the_sms_permission_new_messages__26cdf5">Without the SMS permission, new messages are not checked. You can still paste or share them.</string>
+  <string name="tr_all_saved_data_was_deleted_b49836">All saved data was deleted.</string>
+  <string name="tr_contacted_a_site_from_a_warned_message_eda832">Contacted a site from a warned message</string>
+  <string name="tr_be_careful_an_app_contacted_a_site_from__a7afa0">Be careful: an app contacted a site from a message you were warned about.</string>
+  <string name="tr_0_contacted_1_which_a_message_warned_abo_566bc1">%1$s contacted %2$s, which a message warned about: %3$s</string>
 </resources>

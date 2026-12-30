@@ -25,7 +25,7 @@ a real phone and were not measured are marked TODO.
    match it exactly. JVM tests compare every golden case. Phone tests compare the ExecuTorch `.pte` outputs with
    PyTorch.
 4. **Least privilege, nothing leaves the phone.**
-   - Messages come only from paste, share or selection. No SMS, notification-listener, accessibility, contacts,
+   - Messages come from paste, share, selection or, only if turned on, new SMS (`RECEIVE_SMS`). No notification-listener, accessibility, contacts,
      location or app-list permission.
    - The Guard adds INTERNET plus one foreground VpnService that routes only DNS. The app itself never opens a
      connection, and a build check enforces it.

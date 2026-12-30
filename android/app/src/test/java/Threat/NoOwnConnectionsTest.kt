@@ -31,10 +31,19 @@ class NoOwnConnectionsTest {
         val granted = Regex("""<uses-permission android:name="([^"]+)"\s*(tools:node="remove"|tools:ignore="[^"]*")?\s*/>""")
             .findAll(m).filter { it.groupValues[2] != "tools:node=\"remove\"" }.map { it.groupValues[1].substringAfterLast('.') }.toSet()
         val allowed = setOf("INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE",
-            "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS", "PACKAGE_USAGE_STATS")
+            "FOREGROUND_SERVICE_SPECIAL_USE", "POST_NOTIFICATIONS", "PACKAGE_USAGE_STATS",
+            "RECEIVE_SMS")        // approved: new SMS only, for the automatic check
         assert(granted.isNotEmpty() && allowed.containsAll(granted)) { "unexpected permissions: ${granted - allowed}" }
-        for (f in listOf("SMS", "NOTIFICATION_LISTENER", "QUERY_ALL_PACKAGES", "BIND_ACCESSIBILITY", "READ_CONTACTS", "LOCATION"))
+        for (f in listOf("READ_SMS", "SEND_SMS", "RECEIVE_MMS", "NOTIFICATION_LISTENER", "QUERY_ALL_PACKAGES", "BIND_ACCESSIBILITY", "READ_CONTACTS", "LOCATION"))
             assert(!Regex("""uses-permission android:name="[^"]*$f[^"]*"\s*/>""").containsMatchIn(m)) { "forbidden permission $f" }
         assert(m.contains("android.permission.BIND_VPN_SERVICE"))
+    }
+
+    /** The SMS code has no way to the network and writes nothing to the log: it may not even name those APIs. */
+    @Test fun smsCodeHasNoNetworkAndNoLogging() {
+        val files = File("src/main/java/yuga/app/sms").listFiles().orEmpty().filter { it.name.endsWith(".kt") }
+        assert(files.size >= 5) { "SMS sources not found: $files" }
+        val banned = Regex("java\\.net|javax\\.net|Socket|URLConnection|HttpURL|DownloadManager|WebView|android\\.util\\.Log|\\bLog\\.|println|printStackTrace")
+        for (f in files) assert(banned.find(f.readText()) == null) { "${f.name}: ${banned.find(f.readText())?.value}" }
     }
 }

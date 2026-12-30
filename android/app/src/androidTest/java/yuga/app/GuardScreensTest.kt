@@ -334,7 +334,7 @@ class NoEnglishTest {
     private val names = Regex("https?://\\S+|\\S+\\.(top|com|in|invalid|example|xyz|online|click)\\S*|\\b(Expose|Llama|Chrome|WhatsApp|" +
         "Meesho|ADB|shell|OTP|PIN|CVV|KYC|UPI|SMS|PAN|APK|CBI|TRAI|SBI|FD|RS|Rs|Wi-Fi|DNS|Private|Automatic|Off|Usage|access|Android|" +
         "Telegram|AnyDesk|TeamViewer|Netflix|Flipkart|Boat|Earphones|Tata|Safari|Amazon|Paytm|Uber|Ramesh|Redbus|Python|EB|Lite|" +
-        "Google|CIBIL|India|Post|Bank|of|Baroda|Vi|PHC|Velachery|Chakshu|APK|e-challan|English|MB|km|sbi|co|verify|kyc|paypa1|bit|ly|l|" +
+        "Google|CIBIL|State|India|Post|Bank|of|Baroda|Vi|PHC|Velachery|Chakshu|APK|e-challan|English|MB|km|sbi|co|verify|kyc|paypa1|bit|ly|l|" +
         "login|punycode|IP|SIM|AI)\\b")
 
     private fun english(tag: String, name: String, content: @Composable () -> Unit) {

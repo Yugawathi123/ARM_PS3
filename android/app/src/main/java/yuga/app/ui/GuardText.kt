@@ -53,6 +53,7 @@ object GuardText {
     /** A short plain reason from the signal ids of an alert, the most telling one first. */
     fun reason(signalIds: List<String>, dataUse: Boolean): String = when {
         dataUse -> "Used much more data than usual"
+        "sms.linked" in signalIds -> "Contacted a site from a warned message"
         "dns.known_bad" in signalIds -> "On a list of known dangerous sites"
         "dns.hijack" in signalIds -> "This network may be sending you to a fake site"
         "dns.brand_lookalike" in signalIds -> "Looks like a fake copy of a known brand"

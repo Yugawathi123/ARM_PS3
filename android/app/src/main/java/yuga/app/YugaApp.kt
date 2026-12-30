@@ -130,6 +130,8 @@ class AppContainer(private val ctx: Context) {
     }
 
     val history: HistoryStore by lazy { HistoryStore(ctx) }
+    /** Site names from warned messages, for the Guard to watch for. */
+    val flagged by lazy { yuga.app.sms.FlaggedStore(ctx) }
 
     // ---- DNS Guard (off by default; the Network tab switch starts guard/DnsVpnService)
     val guard: yuga.app.guard.GuardRuntime by lazy { yuga.app.guard.GuardRuntime(ctx, this) }

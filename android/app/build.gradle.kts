@@ -24,7 +24,9 @@ android {
         // Phone security scanners (ColorOS, Play Protect) treat template ids + debug signatures as "risky app" signs.
         applicationId = "in.yuga.threatassistant"
         minSdk = 24
-        targetSdk = 37
+        // 36, not 37: apps targeting Android 17 get OTP texts three hours late unless they are the default SMS app,
+        // which would delay the automatic scam check. compileSdk stays 37.
+        targetSdk = 36
         versionCode = 2
         versionName = "2.0.0"
         ndk { abiFilters += listOf("arm64-v8a") }

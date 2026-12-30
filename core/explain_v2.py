@@ -192,6 +192,15 @@ def _one_line(s):
     return " ".join(str(s).split()).replace("<|", "< |").replace("|>", "| >")
 
 
+_PHONE_RUN = re.compile(r"(?<![\w./-])\+?[0-9](?:[ -]?[0-9]){9,}(?![\w./-])", re.ASCII)
+_OTP_RUN = re.compile(r"\b(otp|code|pin)([^0-9a-z]{0,6})[0-9]{4,8}\b", re.IGNORECASE | re.ASCII)
+
+
+def redact(s):
+    """Phone numbers and one-time codes never reach Llama (same rule as ExplainV2.kt)."""
+    return _OTP_RUN.sub(r"\1\2[OTP]", _PHONE_RUN.sub("[NUMBER]", s))
+
+
 def cards(ev):
     """Signal cards: (id, fact), strongest first, one per id, at most MAX_CARDS.
     Only for HIGH_RISK and SUSPICIOUS: under SAFE_UNVERIFIED or INCONCLUSIVE the signals present (low checks, or an
@@ -206,7 +215,7 @@ def cards(ev):
         if s["id"] in seen:
             continue
         seen.add(s["id"])
-        out.append((s["id"], _one_line(s["fact"])))
+        out.append((s["id"], _one_line(redact(s["fact"]))))
     return out[:MAX_CARDS]
 
 
