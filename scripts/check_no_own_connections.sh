@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Expose must never open a network connection of its own (YUGA_NETWORK_ON_PHONE_PROMPT.md). INTERNET is declared only
+# Expose must never open a network connection of its own (docs/DNS_GUARD.md). INTERNET is declared only
 # so the DNS Guard can pass other apps' DNS lookups on. This fails if:
 #  - any app source outside guard/DnsVpnService.kt and guard/DnsOverTls.kt uses a socket, URL connection, HTTP client or WebView;
 #  - DnsVpnService.kt creates a socket that is not protect()-ed (i.e. not one of the forwarded lookups);

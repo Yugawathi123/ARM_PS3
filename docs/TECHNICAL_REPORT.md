@@ -12,6 +12,8 @@ a real phone and were not measured are marked TODO.
 |---|---|---|
 | Message / link check | text the user pastes, shares or selects | Safe-looking · Suspicious · High risk · Inconclusive, with the reasons, the words that mattered and what to do |
 | Network Guard (live, optional, off by default) | names of sites the phone's apps look up (DNS only) | alerts per app: known phishing site, brand look-alike, machine-generated malware name, timed check-ins, redirected or unsafe network |
+| Automatic SMS check (optional, off by default) | new SMS only (`RECEIVE_SMS`) | a warning with the site name, reason and masked sender; safe messages are not saved |
+| Message → Guard link | site names from warned messages (30 days) | one warning when an app later contacts that site |
 | Capture-file check | a .pcap/.pcapng the user picks | attacks and infected devices in that capture (scans, floods, password guessing, tunnelling, beaconing, ARP spoofing) |
 
 ## 2. Design rules
@@ -136,7 +138,14 @@ OpenPhish was removed: its terms do not allow redistribution. Data cards: `docs/
   (history), and deleted after 30 days.
 - **Backup:** cloud backup and device transfer are disabled.
 
+- **SMS:** off by default; no `READ_SMS`; message text and full phone numbers are not saved ([PRIVACY.md](PRIVACY.md)).
+- **Languages:** English, Hindi and Tamil. The Hindi and Tamil text is AI-written and not checked by a native speaker;
+  Llama is used in English only. On synthetic messages the detector caught Hinglish 12/12 (1 false alarm in 12 normal),
+  Hindi 10/12 (0), Tanglish 7/12 (1) and Tamil 6/12 (0); the models were not retrained.
+
 ## 9. Limitations
+
+- **SMS:** not yet tried with a real incoming message; force-stopped apps receive no SMS; RCS chats are not checked.
 
 - **Messages:** the message test data is old UK/Singapore SMS. Indian performance is covered only by the
   hand-written golden suite, plus a few real messages.

@@ -107,6 +107,13 @@ alerts.
 - Nothing is saved or notified. Made by `ml/network_model/make_dns_replay.py`.
 - The debug build also knows `guard-test.yuga.invalid`, which always gives a HIGH_RISK alert.
 
+## Warnings linked to messages
+When a message is warned about (automatic SMS check, or pasted or shared text), only its site name, reason and time are
+kept, encrypted, for 30 days. Link shorteners, large hosting sites and very popular sites are skipped. If the Guard
+later sees an app look that name up, it raises one alert per name: app, time, the original reason and safe actions. It
+says "contacted", not "opened": a link preview can cause a lookup. Tested with injected events (`SmsTest`), not yet with
+a real SMS followed by real browsing.
+
 ## Tests (N3)
 
 | Test | What it checks | Result |

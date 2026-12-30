@@ -35,6 +35,16 @@ name, never real malware.
 - The demo capture (a home network with 4 attacks) gives High risk with 3 device alerts. Say: "This model was trained on office-network traffic, so it is used
   only for capture files, never for live alerts."
 
+## Scene 4: automatic SMS check (about 30 s)
+Not yet rehearsed with a real SMS: try it before recording.
+- Settings → **Check new SMS automatically** → read the explanation → allow. Say: "Off by default; new messages only."
+- From a second phone, send `Your SBI KYC expired. Update at http://sbi-kyc-test.top or call 9000012345`.
+- Show the warning: site name not tappable, sender masked, no message text saved.
+- With the Guard on, type `sbi-kyc-test.top` in Chrome → one "contacted" warning. Say "contacted", never "hacked".
+
+## Scene 5: language (optional, about 10 s)
+- Settings → Language → தமிழ் or हिन्दी, then open a result.
+
 ## If the test name does not alert in Chrome
 Some browsers refuse `.invalid` names without looking them up (RFC 6761 allows this). This has not been checked on a
 phone yet. If no alert appears, run `adb shell ping -c1 guard-test.yuga.invalid` on camera (the alert then names "ADB

@@ -1,7 +1,7 @@
 """Source of shared/golden/golden_cases.jsonl (run this file to regenerate it).
 
 These are HAND-WRITTEN TEST SPECIFICATIONS, not data: realistic examples of what Expose must get right, written by
-the project (with Claude) from public scam advisories and the shape of everyday Indian SMS. They are never used
+the project (with an AI assistant) from public scam advisories and the shape of everyday Indian SMS. They are never used
 for training or threshold choice, and never reported as accuracy on real messages.
 
 Each case: id, category, input, expect (list of acceptable verdicts), optional fail (detectors to break) and note.

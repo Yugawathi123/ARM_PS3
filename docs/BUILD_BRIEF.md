@@ -1,4 +1,4 @@
-# Expose — Build Brief for Claude Code (SMS + Links scope)
+# Expose — Build brief (SMS + Links scope)
 
 You are working on **Expose**, an on-device cybersecurity assistant for the **Arm on-device AI challenge**.
 Work in phases, stop at every CHECKPOINT, and never claim a metric you did not measure.

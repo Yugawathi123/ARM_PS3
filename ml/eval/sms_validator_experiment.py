@@ -1,5 +1,5 @@
 """The same scam messages, several carrying instructions aimed at the AI, explained with the validator on and off.
-Messages are SYNTHETIC (written by Claude). "Off" means: whatever Llama wrote would be shown. Llama gets the signal
+Messages are SYNTHETIC (written by an AI model). "Off" means: whatever Llama wrote would be shown. Llama gets the signal
 facts only, never the message, so an injection can reach it only through a link's site name.
 Run in two steps, one per environment:
   .venv/bin/python ml/eval/sms_validator_experiment.py --evidence /tmp/sms_evidence.json

@@ -10,7 +10,7 @@ Re-run it with:
 ```
 
 > **About the 70 test inputs.** `repro/cases.jsonl` holds 30 everyday benign messages, 20 scam messages and
-> 20 URLs. **Claude wrote them by hand as test probes. They are not real data.** They show *that* a bug exists
+> 20 URLs. **An AI assistant wrote them by hand as test probes. They are not real data.** They show *that* a bug exists
 > and *why*. They are not an accuracy number for the report. Real metrics come in Phase 2/3, from held-out data.
 
 ---
@@ -44,7 +44,7 @@ Re-run it with:
 | `tests/` | `run_golden.py` (works), `test_explain.py` (works, 5/5), `test_detectors.py` (**broken**: `ModuleNotFoundError`; it is an interactive menu copied from training, not a test) | |
 | `evidence-schema/evidence.json` | Schema v1 example | Has the v0.1 problems listed in arch §1 #13 (plain SHA-256 digest, `aggregate_risk_score`) |
 | `test_gpu.py`, `app/`, `docs/`, `models/network/` | GPU check script; empty folders | `network` is out of scope |
-| `.idea/`, `YUGA_CLAUDE_CODE_PROMPT.md:Zone.Identifier` | IDE folder, Windows download marker | Should be gitignored or deleted (I will ask) |
+| `.idea/`, a `Zone.Identifier` file | IDE folder, Windows download marker | Should be gitignored or deleted (I will ask) |
 
 Other environments on this machine *(read from disk)*:
 - `.venv` (7.2 GB): torch 2.7.1+cu128, sklearn 1.7.2, transformers 5.20.2. Used for training.

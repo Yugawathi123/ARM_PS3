@@ -4,7 +4,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The app never opens a connection of its own (YUGA_NETWORK_ON_PHONE_PROMPT.md). INTERNET is declared only for the DNS
+ * The app never opens a connection of its own (docs/DNS_GUARD.md). INTERNET is declared only for the DNS
  * Guard's forwarding of other apps' lookups, so: no socket / URL / HTTP / WebView use anywhere except
  * guard/DnsVpnService.kt, and every socket there is protect()-ed (a forwarded lookup). Same rules as
  * scripts/check_no_own_connections.sh. Plus the merged permissions stay within what the prompt allows.

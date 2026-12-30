@@ -2,10 +2,12 @@
 
 <h1 align="center">Expose</h1>
 <p align="center"><b>On-device scam message, fake-link and network-attack checker for Arm devices</b><br>
+English · हिन्दी · தமிழ்<br>
 Rules + char-CNNs + flow model + Llama 3.2 1B on ExecuTorch · no cloud</p>
 
 Expose is an Android app that tells you whether an SMS or a link looks like a scam, and shows **why**. All of it
-runs on the phone:
+runs on the phone. It can also check new SMS by itself (optional, off by default) and warn you later if an app
+contacts a site that a message warned about.
 
 - rules and two small character-level neural networks (char-CNNs) decide the verdict in about 16 ms;
 - Llama 3.2 1B, run through [ExecuTorch](https://pytorch.org/executorch/), can then write a plainer headline. A
@@ -59,9 +61,13 @@ History entry is blurred because it is a real bank SMS.</sub></p>
 | **What to do** | Action cards: don't click, block the sender, use the official site, call 1930, report on cybercrime.gov.in. |
 | **Learn** | Cards on common Indian scams (UPI collect, KYC, parcel, digital arrest, fake job) and a swipe quiz, all offline. |
 | **History** | Encrypted (SQLCipher), codes and numbers hidden, deleted after 30 days, can be turned off. |
+| **Automatic SMS check** | Optional, off by default. Checks **new** SMS as they arrive and warns, showing the site name (not tappable), a short reason and a masked sender. Safe messages are not saved. Llama runs only when you tap "Explain". |
+| **Message → network link** | The site from a warned message is remembered for 30 days (name, reason and time only). If the Network Guard later sees an app contact it, you get one warning. Shared sites such as link shorteners are skipped. |
+| **Languages** | English, Hindi and Tamil screens and warnings. The Hindi and Tamil text is AI-written and **not yet checked by a native speaker**. Llama explanations are English only. |
+| **Delete all my data** | One button in Settings removes history, remembered sites, Guard logs and settings. |
 | **Network Guard** | Live: which app looked up a dangerous site, with the reasons, Block, and the app's settings. Optional data use per app. A simulation shows it without real malware. |
 | **Capture file** | Pick a capture file: every device that attacked or behaved like an infected machine is listed with the reasons and what to do. The Pi Sentinel does the same live for a whole network. |
-| **How you check** | Paste the text, share it to Expose, or select it and choose "Check with Expose". The app never reads your SMS or notifications. |
+| **How you check** | Paste the text, share it to Expose, select it and choose "Check with Expose", or turn on the automatic check for new SMS. The app cannot read your old messages, WhatsApp or notifications. |
 
 ## Results (measured: see [docs/EVALUATION.md](docs/EVALUATION.md))
 
@@ -75,8 +81,17 @@ History entry is blurred because it is a real bank SMS.</sub></p>
 | Phone and PC agree | **4818/4818** verdicts (OPPO CPH2553, MediaTek MT6833, 2x Cortex-A76 + 6x Cortex-A55) |
 | Phone speed | verdict median **16 ms** after warm-up (0.9 s on the first check); Llama load 4.6 s; first token ~31 s |
 | Limit (not met) | links: phishing recall 67% on the time-split URL test set, 1 benign link marked High risk |
+| Hindi, Tamil and mixed-script scams (synthetic, 12 scams and 12 normal per language) | caught: Hinglish 12/12 (1 false alarm), Hindi 10/12 (0), Tanglish 7/12 (1), **Tamil 6/12** (0) |
+| Automated tests on the phone (2026-12-30) | 57/57 pass (SMS, screens, accessibility, languages, Guard, models) |
+| Not yet tested | a real incoming SMS, airplane mode on the phone, a capture of the app's traffic |
 | Limit (network) | test captures are synthetic; the Pi 5 has not been benchmarked yet and real-network false-alarm rates are unmeasured |
 | Limit (Llama) | Llama explanations take 66–97 s on this phone; 1 of 5 passed the validator in the benchmark (the others fall back to fixed wording) |
+
+## Size on the phone
+
+About **35 MB** for the app, plus an **optional 0.8 GB** Llama model for AI explanations (measured: test build 30 MB,
+small models and records about 3 MB, Llama and tokenizer 805 MB). Without the model, detection and warnings work the
+same and use fixed explanations.
 
 ## Repository layout
 

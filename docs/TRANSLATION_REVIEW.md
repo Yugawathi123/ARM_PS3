@@ -1,4 +1,4 @@
-# Translation review (NEEDS HUMAN REVIEW: written by Claude, not checked by a native speaker)
+# Translation review (NEEDS HUMAN REVIEW: written by an AI model, not checked by a native speaker)
 
 | # | English | Hindi | Tamil |
 |---|---|---|---|

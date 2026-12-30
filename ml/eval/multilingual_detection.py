@@ -1,4 +1,4 @@
-"""Scam detection on Hindi, Tamil, Hinglish and Tanglish messages. Every message here is SYNTHETIC (written by Claude,
+"""Scam detection on Hindi, Tamil, Hinglish and Tanglish messages. Every message here is SYNTHETIC (written by an AI model,
 not collected, not reviewed by a native speaker) and none is used for training or thresholds: measurement only.
 A message counts as flagged when the verdict is SUSPICIOUS or HIGH_RISK.  Run: .venv/bin/python ml/eval/multilingual_detection.py
 """

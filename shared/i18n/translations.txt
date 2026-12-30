@@ -1,5 +1,5 @@
 # Screen text in English, Hindi, Tamil. Blocks of 3 lines (en, hi, ta) separated by a blank line.
-# {0} {1} are values (app, site, number). Hindi and Tamil are NEEDS HUMAN REVIEW: written by Claude, not checked by a native speaker.
+# {0} {1} are values (app, site, number). Hindi and Tamil are NEEDS HUMAN REVIEW: written by an AI model, not checked by a native speaker.
 # Build the app's strings.xml files with: python3 scripts/make_strings.py
 
 Home
